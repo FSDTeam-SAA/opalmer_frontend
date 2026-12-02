@@ -67,6 +67,7 @@ class BehaviorRecord {
     if (avatar is Map && avatar['url'] != null) {
       return avatar['url'].toString();
     }
+    if (avatar is String) return avatar;
     return '';
   }
 

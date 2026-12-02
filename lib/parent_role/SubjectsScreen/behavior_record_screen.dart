@@ -12,11 +12,18 @@ class BehaviorRecordScreen extends StatefulWidget {
   final String childId;
   final String childName;
 
+  /// Subject teacher shown on the previous screen; used when the behavior
+  /// API response doesn't include the teacher's avatar.
+  final String teacherName;
+  final String teacherAvatar;
+
   const BehaviorRecordScreen({
     super.key,
     required this.subjectName,
     required this.childId,
     required this.childName,
+    this.teacherName = '',
+    this.teacherAvatar = '',
   });
 
   @override
@@ -285,28 +292,41 @@ class _BehaviorRecordScreenState extends State<BehaviorRecordScreen> {
   }
 
   Widget _buildTeacherAvatar(BehaviorRecord record) {
-    if (record.teacherAvatar.isEmpty) {
-      final initial = record.teacherName.trim().isNotEmpty
-          ? record.teacherName.trim()[0].toUpperCase()
-          : 'T';
-      return CircleAvatar(
-        radius: 18,
-        backgroundColor: Colors.grey.shade200,
-        child: Text(
-          initial,
-          style: const TextStyle(
-            fontSize: 13,
-            fontWeight: FontWeight.w600,
-            color: Color(0xFF666666),
-          ),
+    final initial = record.teacherName.trim().isNotEmpty
+        ? record.teacherName.trim()[0].toUpperCase()
+        : 'T';
+    final fallback = CircleAvatar(
+      radius: 18,
+      backgroundColor: Colors.grey.shade200,
+      child: Text(
+        initial,
+        style: const TextStyle(
+          fontSize: 13,
+          fontWeight: FontWeight.w600,
+          color: Color(0xFF666666),
         ),
-      );
+      ),
+    );
+
+    var avatarUrl = record.teacherAvatar;
+    if (avatarUrl.isEmpty &&
+        widget.teacherAvatar.isNotEmpty &&
+        (widget.teacherName.isEmpty ||
+            widget.teacherName.trim().toLowerCase() ==
+                record.teacherName.trim().toLowerCase())) {
+      avatarUrl = widget.teacherAvatar;
     }
 
-    return CircleAvatar(
-      radius: 18,
-      backgroundImage: NetworkImage(record.teacherAvatar),
-      backgroundColor: Colors.grey.shade200,
+    if (avatarUrl.isEmpty) return fallback;
+
+    return ClipOval(
+      child: Image.network(
+        avatarUrl,
+        width: 36,
+        height: 36,
+        fit: BoxFit.cover,
+        errorBuilder: (_, _, _) => fallback,
+      ),
     );
   }
 }

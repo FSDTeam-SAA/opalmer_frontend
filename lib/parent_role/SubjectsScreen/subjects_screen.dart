@@ -196,6 +196,8 @@ class _SubjectsScreenState extends State<SubjectsScreen> {
         subjectName: subject.name,
         childId: childId,
         childName: childName,
+        teacherName: subject.teacherName,
+        teacherAvatar: subject.teacherAvatar,
       ),
       ParentStudyFeature.documents => AcademicDocumentsScreen(
         subjectName: subject.name,

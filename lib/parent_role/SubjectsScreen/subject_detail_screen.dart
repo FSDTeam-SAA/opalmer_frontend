@@ -237,6 +237,8 @@ class _SubjectDetailScreenState extends ConsumerState<SubjectDetailScreen> {
                           subjectName: subject.name,
                           childId: studentId,
                           childName: studentName,
+                          teacherName: subject.teacherName,
+                          teacherAvatar: subject.teacherAvatar,
                         ),
                       ),
                     );
