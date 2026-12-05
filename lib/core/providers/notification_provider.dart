@@ -5,6 +5,8 @@ import 'package:opalmer_education/core/providers/auth_provider.dart';
 import 'package:opalmer_education/core/services/notification_service.dart';
 import 'package:opalmer_education/core/services/notification_socket_service.dart';
 import 'student_provider.dart';
+import 'teacher_provider.dart' as teacher;
+import '../services/realtime_bus.dart';
 import '../../parent_role/providers/parent_children_provider.dart';
 
 final notificationServiceProvider = Provider<NotificationService>(
@@ -61,8 +63,26 @@ class NotificationNotifier extends StateNotifier<NotificationState> {
       if (user == null) return;
       final type = event['type']?.toString().toLowerCase();
       if (type == 'message') return;
+      // Plain StatefulWidget screens listen here (see RealtimeRefresh).
+      RealtimeBus.publish(event);
       if (user.type == 'parent') {
         _ref.read(parentChildrenRevisionProvider.notifier).state++;
+      } else if (user.type == 'teacher') {
+        // Teacher lists update as soon as students submit or grades change.
+        if (['submission', 'homework', 'assignment_grade', 'class'].contains(type)) {
+          _ref.invalidate(teacher.classHomeworkProvider);
+          _ref.invalidate(teacher.classGradebookProvider);
+        }
+        if (['quiz_result', 'grade', 'class'].contains(type)) {
+          _ref.invalidate(teacher.teacherQuizzesProvider);
+          _ref.invalidate(teacher.classGradebookProvider);
+          _ref.invalidate(teacher.classStudentsProvider);
+        }
+        if (type == 'behavior') _ref.invalidate(teacher.studentBehaviorsProvider);
+        if (type == 'attendance') {
+          _ref.invalidate(teacher.classAttendanceProvider);
+          _ref.invalidate(teacher.classAttendanceStatsProvider);
+        }
       } else if (user.type == 'student') {
         if (['grade', 'quiz_result', 'class'].contains(type)) {
           _ref.invalidate(studentQuizResultsProvider);

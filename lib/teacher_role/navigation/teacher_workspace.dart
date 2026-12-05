@@ -19,6 +19,7 @@ import '../Classes_Screen/student_profile.dart';
 import '../Quiz_Screen/quiz_details.dart';
 import '../../core/providers/grading_provider.dart';
 import 'teacher_materials.dart';
+import 'gradebook_grid.dart';
 
 enum TeacherFeature {
   assignments('Assignments', 'Create and manage class assignments'),
@@ -391,6 +392,8 @@ class TeacherGradebook extends ConsumerWidget {
       child: ListView(
         padding: const EdgeInsets.all(16),
         children: [
+          GradebookGrid(classData: classData),
+          const SizedBox(height: 12),
           ListTile(
             leading: const Icon(Icons.person_outline),
             title: const Text('Individual student grades'),

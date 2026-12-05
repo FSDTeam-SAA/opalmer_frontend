@@ -191,7 +191,9 @@ class _BehaviorRecordScreenState extends ConsumerState<BehaviorRecordScreen> {
                   borderRadius: BorderRadius.circular(4),
                 ),
                 child: Text(
-                  isPositive ? "Positive" : "Negative",
+                  behavior['code'] != null
+                      ? '#${behavior['code']} ${behavior['codeLabel'] ?? ''}'.trim()
+                      : (isPositive ? "Positive" : "Negative"),
                   style: TextStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.w600,
@@ -267,6 +269,9 @@ class _BehaviorRecordScreenState extends ConsumerState<BehaviorRecordScreen> {
                             behaviorId: behavior['_id'],
                             initialMessage: behavior['message'],
                             initialState: behavior['state'],
+                            initialCode: int.tryParse(
+                              behavior['code']?.toString() ?? '',
+                            ),
                           ),
                         ),
                       ),

@@ -14,6 +14,7 @@ import '../../notification/notification.dart';
 import '../Classes_Screen/widgets/teacher_class_card.dart';
 import '../navigation/teacher_menu.dart';
 import '../Quiz_Screen/grading_tool.dart';
+import 'teacher_quick_actions.dart';
 
 class HomeDashboard extends ConsumerStatefulWidget {
   final VoidCallback? onOpenMenu;
@@ -337,6 +338,10 @@ class _HomeDashboardState extends ConsumerState<HomeDashboard>
                       ),
                     ),
 
+                    const SizedBox(height: 24),
+
+                    // ── Quick actions: gradebook, add behavior/assignment ──
+                    const TeacherQuickActions(),
                     const SizedBox(height: 24),
 
                     // ── Quizzes Section ──

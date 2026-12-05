@@ -1,3 +1,4 @@
+import 'package:opalmer_education/core/services/realtime_bus.dart';
 import 'package:opalmer_education/core/responsive/responsive.dart';
 import 'package:opalmer_education/core/widgets/app_home_button.dart';
 import 'package:dio/dio.dart';
@@ -30,7 +31,18 @@ class BehaviorRecordScreen extends StatefulWidget {
   State<BehaviorRecordScreen> createState() => _BehaviorRecordScreenState();
 }
 
-class _BehaviorRecordScreenState extends State<BehaviorRecordScreen> {
+class _BehaviorRecordScreenState extends State<BehaviorRecordScreen>
+    with RealtimeRefresh<BehaviorRecordScreen> {
+  // Realtime: reload as soon as the teacher changes something.
+  @override
+  Set<String> get realtimeTypes => const {'behavior'};
+
+  @override
+  String? get realtimeStudentId => widget.childId;
+
+  @override
+  void onRealtimeChange() => _load();
+
   final ApiClient _api = ApiClient();
 
   List<BehaviorRecord> _records = [];

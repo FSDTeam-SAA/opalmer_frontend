@@ -1,3 +1,4 @@
+import 'package:opalmer_education/core/services/realtime_bus.dart';
 import 'package:opalmer_education/core/responsive/responsive.dart';
 import 'package:opalmer_education/core/widgets/app_home_button.dart';
 import 'package:dio/dio.dart';
@@ -25,7 +26,18 @@ class AttendanceScreen extends StatefulWidget {
   State<AttendanceScreen> createState() => _AttendanceScreenState();
 }
 
-class _AttendanceScreenState extends State<AttendanceScreen> {
+class _AttendanceScreenState extends State<AttendanceScreen>
+    with RealtimeRefresh<AttendanceScreen> {
+  // Realtime: reload as soon as the teacher changes something.
+  @override
+  Set<String> get realtimeTypes => const {'attendance'};
+
+  @override
+  String? get realtimeStudentId => widget.studentId;
+
+  @override
+  void onRealtimeChange() => _load();
+
   final ApiClient _api = ApiClient();
 
   List<AttendanceRecord> _records = [];

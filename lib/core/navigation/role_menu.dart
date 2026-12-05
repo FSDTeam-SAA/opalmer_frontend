@@ -49,7 +49,7 @@ List<RoleMenuItem> roleMenuItems(String role) {
     ] else ...[
       const RoleMenuItem('Subjects', Icons.school_outlined, 'LEARNING', tab: 1),
       RoleMenuItem(
-        'Homework & Groups',
+        'Assignments & Groups',
         Icons.assignment_outlined,
         'LEARNING',
         page: () => const StudentHomeworkScreen(),

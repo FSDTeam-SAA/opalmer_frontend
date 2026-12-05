@@ -639,7 +639,7 @@ class _SubjectDetailScreenState extends ConsumerState<SubjectDetailScreen> {
   Widget _buildOptionsList(BuildContext context) {
     final options = [
       {
-        "title": "Home Work",
+        "title": "Assignments",
         "icon": Icons.home_work_rounded,
         "color": const Color(0xFF6C5CE7),
       },
@@ -723,7 +723,7 @@ class _SubjectDetailScreenState extends ConsumerState<SubjectDetailScreen> {
           color: Colors.grey.shade400,
         ),
         onTap: () {
-          if (title == "Home Work") {
+          if (title == "Assignments") {
             Navigator.push(
               context,
               MaterialPageRoute(

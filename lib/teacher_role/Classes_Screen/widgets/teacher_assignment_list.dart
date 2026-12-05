@@ -18,13 +18,20 @@ class _TeacherAssignmentListState extends ConsumerState<TeacherAssignmentList> {
   bool _archived = false;
   final Set<String> _busy = {};
 
-  Future<void> _edit([Map<String, dynamic>? homework]) async {
+  Future<void> _edit([
+    Map<String, dynamic>? homework,
+    Map<String, dynamic>? copyFrom,
+  ]) async {
     await Navigator.push(
       context,
       MaterialPageRoute(
         builder: (_) => TeacherContextFrame.carry(
           context,
-          AddHomeworkScreen(classId: widget.classId, homework: homework),
+          AddHomeworkScreen(
+            classId: widget.classId,
+            homework: homework,
+            copyFrom: copyFrom,
+          ),
         ),
       ),
     );
@@ -156,7 +163,7 @@ class _TeacherAssignmentListState extends ConsumerState<TeacherAssignmentList> {
                           ),
                         ),
                         Text(
-                          '${hw['status'] == 'draft' ? 'Draft' : 'Published'} · ${hw['pointsPossible'] ?? 100} points${due == null ? '' : ' · Due ${due.toString().split(' ').first}'}',
+                          '${hw['status'] == 'draft' ? 'Draft' : 'Published'} · ${hw['pointsPossible'] ?? 100} points${due == null ? '' : ' · Due ${due.toString().split(' ').first}'}${hw['standards'] is List && (hw['standards'] as List).isNotEmpty ? ' · ${(hw['standards'] as List).length} standard(s)' : ''}',
                           style: const TextStyle(
                             fontSize: 12,
                             color: Colors.grey,
@@ -169,6 +176,13 @@ class _TeacherAssignmentListState extends ConsumerState<TeacherAssignmentList> {
                             TextButton(
                               onPressed: busy ? null : () => _edit(hw),
                               child: const Text('Edit'),
+                            ),
+                            // Client: add the same standards daily.
+                            TextButton(
+                              onPressed: busy
+                                  ? null
+                                  : () => _edit(null, hw),
+                              child: const Text('Duplicate for today'),
                             ),
                             TextButton(
                               onPressed: busy ? null : () => _change(hw),

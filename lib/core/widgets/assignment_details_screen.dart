@@ -301,6 +301,16 @@ class _AssignmentDetailsScreenState
                       'Due: ${DateTime.tryParse(homework['dueDate'])?.toLocal()}',
                     ),
                   Text('Points possible: ${homework['pointsPossible'] ?? 100}'),
+                  if (homework['standards'] is List &&
+                      (homework['standards'] as List).isNotEmpty) ...[
+                    const SizedBox(height: 8),
+                    const Text(
+                      'Standards',
+                      style: TextStyle(fontWeight: FontWeight.w600),
+                    ),
+                    for (final standard in homework['standards'] as List)
+                      Text('• $standard'),
+                  ],
                   HomeworkHelpPanel(
                     homeworkId: widget.homeworkId,
                     studentId: widget.childId,

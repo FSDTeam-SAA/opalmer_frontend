@@ -128,7 +128,7 @@ class _StudentHomeworkScreenState extends ConsumerState<StudentHomeworkScreen> {
         ),
       ),
       title: const Text(
-        "Homework",
+        "Assignments",
         style: TextStyle(
           fontSize: 22,
           fontWeight: FontWeight.bold,

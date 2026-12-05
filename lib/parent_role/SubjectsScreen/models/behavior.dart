@@ -8,6 +8,9 @@ class BehaviorRecord {
   final String teacherAvatar;
   final String date;
   final String studentName;
+  final int? code;
+  final String? codeLabel;
+  final String state;
 
   const BehaviorRecord({
     required this.id,
@@ -17,10 +20,14 @@ class BehaviorRecord {
     required this.teacherAvatar,
     required this.date,
     required this.studentName,
+    this.code,
+    this.codeLabel,
+    this.state = 'positive',
   });
 
-  String get typeText =>
-      type == BehaviorType.positive ? "Positive" : "Negative";
+  String get typeText => code != null
+      ? '#$code ${codeLabel ?? ''}'.trim()
+      : (type == BehaviorType.positive ? "Positive" : "Negative");
 
   factory BehaviorRecord.fromJson(
     Map<String, dynamic> json, {
@@ -41,11 +48,14 @@ class BehaviorRecord {
         fallback: studentNameFallback,
       ),
       date: _formatDate(json['created_at']) ?? '—',
+      code: int.tryParse(json['code']?.toString() ?? ''),
+      codeLabel: json['codeLabel']?.toString(),
+      state: (json['state'] ?? 'positive').toString(),
     );
   }
 
   static BehaviorType _parseType(dynamic raw) {
-    return raw.toString().toLowerCase() == 'negative'
+    return ['negative', 'corrective'].contains(raw.toString().toLowerCase())
         ? BehaviorType.negative
         : BehaviorType.positive;
   }

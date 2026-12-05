@@ -142,12 +142,12 @@ class _SubjectDetailScreenState extends ConsumerState<SubjectDetailScreen> {
                           ),
                         ),
                       ),
+                      // The phone button did nothing (no teacher number in
+                      // the data); chat is the supported way to reach them.
                       _buildContactButton(
                         Icons.chat_bubble_rounded,
                         onTap: _openTeacherChat,
                       ),
-                      const SizedBox(width: 12),
-                      _buildContactButton(Icons.phone_rounded, onTap: () {}),
                     ],
                   ),
                 ),
@@ -182,7 +182,7 @@ class _SubjectDetailScreenState extends ConsumerState<SubjectDetailScreen> {
                   ),
                 ),
                 _buildActionTile(
-                  "Home Work",
+                  "Assignments",
                   onTap: () {
                     Navigator.push(
                       context,

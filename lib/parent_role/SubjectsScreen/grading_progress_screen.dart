@@ -1,3 +1,4 @@
+import 'package:opalmer_education/core/services/realtime_bus.dart';
 import 'package:opalmer_education/core/responsive/responsive.dart';
 import 'package:opalmer_education/core/widgets/app_home_button.dart';
 import 'package:dio/dio.dart';
@@ -23,7 +24,18 @@ class GradingProgressScreen extends StatefulWidget {
   State<GradingProgressScreen> createState() => _GradingProgressScreenState();
 }
 
-class _GradingProgressScreenState extends State<GradingProgressScreen> {
+class _GradingProgressScreenState extends State<GradingProgressScreen>
+    with RealtimeRefresh<GradingProgressScreen> {
+  // Realtime: reload as soon as the teacher changes something.
+  @override
+  Set<String> get realtimeTypes => const {'grade', 'assignment_grade', 'quiz_result', 'submission', 'homework'};
+
+  @override
+  String? get realtimeStudentId => widget.childId;
+
+  @override
+  void onRealtimeChange() => _loadProgress();
+
   final ApiClient _api = ApiClient();
 
   GradingProgressData? _progress;

@@ -18,7 +18,7 @@ import 'grading_progress_screen.dart';
 
 enum ParentStudyFeature {
   subjects('Subjects', Icons.school_outlined),
-  homework('Homework & Groups', Icons.assignment_outlined),
+  homework('Assignments & Groups', Icons.assignment_outlined),
   attendance('Attendance', Icons.how_to_reg_outlined),
   lessons('Lessons', Icons.menu_book_outlined),
   behavior('Behavior Records', Icons.star_outline),

@@ -1,3 +1,4 @@
+import 'package:opalmer_education/core/services/realtime_bus.dart';
 import 'package:opalmer_education/core/responsive/responsive.dart';
 import 'package:opalmer_education/core/widgets/app_home_button.dart';
 import 'package:opalmer_education/core/widgets/assignment_details_screen.dart';
@@ -27,7 +28,18 @@ class HomeworkScreen extends StatefulWidget {
   State<HomeworkScreen> createState() => _HomeworkScreenState();
 }
 
-class _HomeworkScreenState extends State<HomeworkScreen> {
+class _HomeworkScreenState extends State<HomeworkScreen>
+    with RealtimeRefresh<HomeworkScreen> {
+  // Realtime: reload as soon as the teacher changes something.
+  @override
+  Set<String> get realtimeTypes => const {'homework', 'submission', 'assignment_grade', 'homework_help'};
+
+  @override
+  String? get realtimeStudentId => widget.childId;
+
+  @override
+  void onRealtimeChange() => _loadAll();
+
   late final ApiClient _api;
 
   HomeworkTab activeTab = HomeworkTab.classTab;
@@ -123,7 +135,7 @@ class _HomeworkScreenState extends State<HomeworkScreen> {
                     ),
                     const SizedBox(width: 16),
                     const Text(
-                      "Homework",
+                      "Assignments",
                       style: TextStyle(
                         fontSize: 22,
                         fontWeight: FontWeight.bold,

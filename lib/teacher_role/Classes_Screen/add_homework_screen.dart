@@ -3,6 +3,7 @@ import 'package:opalmer_education/core/widgets/app_home_button.dart';
 import 'package:dio/dio.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/providers/auth_provider.dart';
 import '../../core/providers/teacher_provider.dart';
@@ -11,7 +12,15 @@ import '../../core/services/attachment_service.dart';
 class AddHomeworkScreen extends ConsumerStatefulWidget {
   final String classId;
   final Map<String, dynamic>? homework;
-  const AddHomeworkScreen({super.key, required this.classId, this.homework});
+
+  /// Values copied from another assignment ("Duplicate"); saved as new.
+  final Map<String, dynamic>? copyFrom;
+  const AddHomeworkScreen({
+    super.key,
+    required this.classId,
+    this.homework,
+    this.copyFrom,
+  });
   @override
   ConsumerState<AddHomeworkScreen> createState() => _AddHomeworkScreenState();
 }
@@ -20,6 +29,8 @@ class _AddHomeworkScreenState extends ConsumerState<AddHomeworkScreen> {
   final _title = TextEditingController();
   final _instructions = TextEditingController();
   final _points = TextEditingController(text: '100');
+  // Client: teachers copy and paste standards and add them daily.
+  final _standards = TextEditingController();
   DateTime? _due;
   List<PlatformFile> _files = [];
   bool _notifyStudent = true,
@@ -31,8 +42,18 @@ class _AddHomeworkScreenState extends ConsumerState<AddHomeworkScreen> {
   @override
   void initState() {
     super.initState();
+    final copy = widget.copyFrom;
+    if (copy != null) {
+      _title.text = copy['title']?.toString() ?? '';
+      _instructions.text = copy['description']?.toString() ?? '';
+      _points.text = '${copy['pointsPossible'] ?? 100}';
+      _standards.text = _standardsText(copy['standards']);
+      final now = DateTime.now();
+      _due = DateTime(now.year, now.month, now.day, 23, 59);
+    }
     final homework = widget.homework;
     if (homework == null) return;
+    _standards.text = _standardsText(homework['standards']);
     _title.text = homework['title']?.toString() ?? '';
     _instructions.text = homework['description']?.toString() ?? '';
     _points.text = '${homework['pointsPossible'] ?? 100}';
@@ -45,7 +66,55 @@ class _AddHomeworkScreenState extends ConsumerState<AddHomeworkScreen> {
     _title.dispose();
     _instructions.dispose();
     _points.dispose();
+    _standards.dispose();
     super.dispose();
+  }
+
+  static String _standardsText(dynamic value) => value is List
+      ? value.map((item) => item.toString()).join('\n')
+      : (value?.toString() ?? '');
+
+  List<String> get _standardLines => _standards.text
+      .split(RegExp(r'\r?\n|;'))
+      .map((line) => line.trim())
+      .where((line) => line.isNotEmpty)
+      .toList();
+
+  Future<void> _pasteStandards() async {
+    final clip = await Clipboard.getData(Clipboard.kTextPlain);
+    final text = clip?.text?.trim() ?? '';
+    if (text.isEmpty || !mounted) return;
+    setState(() {
+      final current = _standards.text.trim();
+      _standards.text = current.isEmpty ? text : '$current\n$text';
+    });
+  }
+
+  /// Fills standards from the newest assignment in this class that has any.
+  Future<void> _useLastStandards() async {
+    try {
+      final rows = await ref.read(classHomeworkProvider(widget.classId).future);
+      final withStandards = rows
+          .whereType<Map>()
+          .where((row) => row['_id'] != widget.homework?['_id'])
+          .where((row) => row['standards'] is List && (row['standards'] as List).isNotEmpty)
+          .toList()
+        ..sort((a, b) => (b['created_at'] ?? b['createdAt'] ?? '').toString().compareTo((a['created_at'] ?? a['createdAt'] ?? '').toString()));
+      if (!mounted) return;
+      if (withStandards.isEmpty) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('No earlier assignment has standards yet.')),
+        );
+        return;
+      }
+      setState(() => _standards.text = _standardsText(withStandards.first['standards']));
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Could not load earlier assignments.')),
+        );
+      }
+    }
   }
 
   Future<void> _save() async {
@@ -70,6 +139,8 @@ class _AddHomeworkScreenState extends ConsumerState<AddHomeworkScreen> {
         'title': _title.text.trim(),
         'description': _instructions.text.trim(),
         'pointsPossible': points,
+        // One standard per line; the server splits and cleans them.
+        'standards': _standardLines.join('\n'),
         'status': _draft ? 'draft' : 'published',
         'notifyStudent': _notifyStudent,
         'notifyParent': _notifyParent,
@@ -129,6 +200,32 @@ class _AddHomeworkScreenState extends ConsumerState<AddHomeworkScreen> {
             controller: _points,
             keyboardType: TextInputType.number,
             decoration: const InputDecoration(labelText: 'Points possible'),
+          ),
+          const SizedBox(height: 16),
+          TextField(
+            controller: _standards,
+            minLines: 2,
+            maxLines: 6,
+            decoration: const InputDecoration(
+              labelText: 'Standards',
+              hintText: 'Paste standards, one per line',
+              alignLabelWithHint: true,
+            ),
+          ),
+          Wrap(
+            spacing: 8,
+            children: [
+              TextButton.icon(
+                onPressed: _busy ? null : _pasteStandards,
+                icon: const Icon(Icons.content_paste, size: 18),
+                label: const Text('Paste'),
+              ),
+              TextButton.icon(
+                onPressed: _busy ? null : _useLastStandards,
+                icon: const Icon(Icons.history, size: 18),
+                label: const Text('Use last standards'),
+              ),
+            ],
           ),
           ListTile(
             contentPadding: EdgeInsets.zero,

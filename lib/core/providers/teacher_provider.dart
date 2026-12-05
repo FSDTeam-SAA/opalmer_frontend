@@ -187,6 +187,19 @@ final classHomeworkProvider = FutureProvider.family<List<dynamic>, String>((
   return [];
 });
 
+/// Students × assignments/assessments with colored scores for one class.
+final classGradebookProvider =
+    FutureProvider.family<Map<String, dynamic>, String>((ref, classId) async {
+      final apiClient = ref.read(apiClientProvider);
+      final response = await apiClient.get('/grading/gradebook/$classId');
+      if (response.statusCode == 200 &&
+          response.data['success'] == true &&
+          response.data['data'] is Map) {
+        return Map<String, dynamic>.from(response.data['data']);
+      }
+      throw Exception('Gradebook unavailable');
+    });
+
 final userRoomsProvider = FutureProvider<List<dynamic>>((ref) async {
   final user = ref.watch(authStateProvider);
   if (user == null) return [];

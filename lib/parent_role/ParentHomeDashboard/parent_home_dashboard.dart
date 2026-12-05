@@ -9,18 +9,16 @@ import 'package:opalmer_education/core/models/user_model.dart';
 import 'package:opalmer_education/core/services/secure_storage_service.dart';
 import 'package:opalmer_education/core/services/api_client.dart';
 import 'package:opalmer_education/core/theme/app_colors.dart';
-import '../widgets/parent_child_summary_card.dart';
-import 'package:opalmer_education/core/widgets/learning_tip_card.dart';
+import '../widgets/parent_child_overview_card.dart';
 import 'package:opalmer_education/core/widgets/dashboard_header.dart';
-import 'package:opalmer_education/parent_role/LearningTipsScreen/models/learning_tip.dart';
-import 'package:opalmer_education/parent_role/services/learning_tips_service.dart';
 import 'package:opalmer_education/notification/notification.dart';
-import 'package:opalmer_education/parent_role/LearningTipsScreen/learning_tips_screen.dart';
-import 'package:opalmer_education/parent_role/LearningTipsScreen/learning_tip_detail_screen.dart';
 import 'package:opalmer_education/parent_role/ChildsProfilesScreen/childs_profiles_screen.dart';
 import 'package:opalmer_education/parent_role/ChildsProfilesScreen/models/child_profile.dart';
-import 'package:opalmer_education/parent_role/SubjectsScreen/subjects_screen.dart';
 
+/// Parent home: everything on one screen (client request, Dec 3).
+/// Each child card shows grades, behavior, a Message button and an
+/// Assignments button. Learning tips moved to the menu to cut clutter.
+/// Cards reload in real time when a teacher enters something.
 class ParentHomeDashboard extends ConsumerStatefulWidget {
   final VoidCallback? onOpenMenu;
   const ParentHomeDashboard({super.key, this.onOpenMenu});
@@ -30,46 +28,43 @@ class ParentHomeDashboard extends ConsumerStatefulWidget {
       _ParentHomeDashboardState();
 }
 
-class _ParentHomeDashboardState extends ConsumerState<ParentHomeDashboard> {
+class _ParentHomeDashboardState extends ConsumerState<ParentHomeDashboard>
+    with WidgetsBindingObserver {
   bool _isLoading = true;
   bool _isLoadingProfiles = true;
-  bool _isLoadingTips = true;
   List<ChildProfile> _profiles = [];
-  List<LearningTip> _tips = [];
   final ApiClient _apiClient = ApiClient();
   final SecureStorageService _storage = SecureStorageService();
 
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     _loadUserFromStorageIfEmpty();
     _loadProfiles();
-    _loadTips();
   }
 
-  Future<void> _loadTips() async {
-    try {
-      final tips = await LearningTipsService.instance.fetch();
-      if (mounted) {
-        setState(() {
-          _tips = tips;
-        });
-      }
-    } catch (e) {
-      debugPrint('Failed to load dashboard learning tips: $e');
-    } finally {
-      if (mounted) {
-        setState(() {
-          _isLoadingTips = false;
-        });
-      }
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  // Socket events can be missed while the app is in the background, so
+  // refresh everything when the parent comes back to the app.
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed && mounted) {
+      ref.read(parentChildrenRevisionProvider.notifier).state++;
     }
   }
 
-  Future<void> _loadProfiles() async {
-    setState(() {
-      _isLoadingProfiles = true;
-    });
+  Future<void> _loadProfiles({bool silent = false}) async {
+    if (!silent) {
+      setState(() {
+        _isLoadingProfiles = true;
+      });
+    }
     try {
       String? userData = await _storage.getUserData();
       if (userData != null) {
@@ -123,13 +118,27 @@ class _ParentHomeDashboardState extends ConsumerState<ParentHomeDashboard> {
     });
   }
 
+  Future<void> _refresh() async {
+    ref.read(parentChildrenRevisionProvider.notifier).state++;
+    await _loadProfiles(silent: true);
+  }
+
+  void _manageChildren() {
+    Navigator.push(
+      context,
+      MaterialPageRoute(builder: (context) => const ChildsProfilesScreen()),
+    ).then((_) => _loadProfiles());
+  }
+
   @override
   Widget build(BuildContext context) {
     ref.listen(parentChildrenRevisionProvider, (_, _) {
-      _loadProfiles();
-      _loadTips();
+      _loadProfiles(silent: true);
     });
     final user = ref.watch(authStateProvider);
+    final children = _profiles
+        .where((profile) => (profile.mongoId ?? '').isNotEmpty)
+        .toList();
 
     return Scaffold(
       backgroundColor: Colors.white,
@@ -140,7 +149,7 @@ class _ParentHomeDashboardState extends ConsumerState<ParentHomeDashboard> {
           DashboardHeader(
             name: _isLoading ? '...' : user?.username ?? 'Parent',
             workspace: 'Parent workspace',
-            subtitle: "Stay connected with your child's learning.",
+            subtitle: "Grades, behavior and assignments at a glance.",
             onOpenMenu: widget.onOpenMenu,
             unreadCount: ref.watch(unreadNotificationCountProvider),
             onNotifications: () => Navigator.of(context).push(
@@ -148,189 +157,77 @@ class _ParentHomeDashboardState extends ConsumerState<ParentHomeDashboard> {
             ),
           ),
 
-          // Content below header gracefully fills remaining space
           Expanded(
-            child: Container(
-              color: Colors.white,
-              width: double.infinity,
+            child: RefreshIndicator(
+              color: AppColors.primaryMid,
+              onRefresh: _refresh,
               child: ResponsiveBody(
                 maxWidth: Responsive.dashboardMaxWidth,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+                child: ListView(
+                  physics: const AlwaysScrollableScrollPhysics(),
+                  padding: const EdgeInsets.fromLTRB(20, 20, 20, 24),
                   children: [
-                    const SizedBox(height: 20),
-
-                    // ── My Students ──
-                    Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 20),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          const Text(
-                            "My Students",
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        const Text(
+                          "My Students",
+                          style: TextStyle(
+                            fontSize: 18,
+                            fontWeight: FontWeight.bold,
+                            color: Colors.black87,
+                          ),
+                        ),
+                        GestureDetector(
+                          onTap: _manageChildren,
+                          child: Text(
+                            children.isEmpty ? "Add student" : "Manage",
                             style: TextStyle(
-                              fontSize: 18,
-                              fontWeight: FontWeight.bold,
-                              color: Colors.black87,
+                              fontSize: 13,
+                              fontWeight: FontWeight.w600,
+                              color: AppColors.primaryMid,
+                              decoration: TextDecoration.underline,
                             ),
                           ),
-                          GestureDetector(
-                            onTap: () {
-                              Navigator.push(
-                                context,
-                                MaterialPageRoute(
-                                  builder: (context) =>
-                                      const ChildsProfilesScreen(),
-                                ),
-                              ).then((_) => _loadProfiles());
-                            },
-                            child: Text(
-                              "View All",
-                              style: TextStyle(
-                                fontSize: 13,
-                                fontWeight: FontWeight.w600,
-                                color: AppColors.primaryMid,
-                                decoration: TextDecoration.underline,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
+                        ),
+                      ],
                     ),
                     const SizedBox(height: 16),
-                    _isLoadingProfiles
-                        ? const SizedBox(
-                            height: 120,
-                            child: Center(
-                              child: CircularProgressIndicator(
-                                color: AppColors.primaryMid,
-                              ),
-                            ),
-                          )
-                        : _profiles.isEmpty
-                        ? const SizedBox(
-                            height: 120,
-                            child: Center(
-                              child: Text(
-                                "No children added yet.\nTap 'View All' to add.",
-                                textAlign: TextAlign.center,
-                                style: TextStyle(
-                                  fontSize: 14,
-                                  color: Colors.grey,
-                                ),
-                              ),
-                            ),
-                          )
-                        : Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 20),
-                            child: Padding(
-                              padding: const EdgeInsets.only(bottom: 12),
-                              child: ResponsiveWrapGrid(
-                                minTileWidth: 340,
-                                spacing: 12,
-                                runSpacing: 12,
-                                children: [
-                                  for (final profile in _profiles.take(3))
-                                    _buildChildCard(profile),
-                                ],
-                              ),
-                            ),
+                    if (_isLoadingProfiles && _profiles.isEmpty)
+                      const SizedBox(
+                        height: 160,
+                        child: Center(
+                          child: CircularProgressIndicator(
+                            color: AppColors.primaryMid,
                           ),
-
-                    const SizedBox(height: 32),
-
-                    // ── Learning Tips ──
-                    Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 20),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        ),
+                      )
+                    else if (children.isEmpty)
+                      const SizedBox(
+                        height: 160,
+                        child: Center(
+                          child: Text(
+                            "No children added yet.\nTap 'Add student' to link your child.",
+                            textAlign: TextAlign.center,
+                            style: TextStyle(fontSize: 14, color: Colors.grey),
+                          ),
+                        ),
+                      )
+                    else
+                      ResponsiveWrapGrid(
+                        minTileWidth: 360,
+                        spacing: 16,
+                        runSpacing: 0,
                         children: [
-                          const Text(
-                            "Learning Tips",
-                            style: TextStyle(
-                              fontSize: 18,
-                              fontWeight: FontWeight.bold,
-                              color: Colors.black87,
+                          for (final profile in children)
+                            ParentChildOverviewCard(
+                              key: ValueKey(profile.mongoId),
+                              childId: profile.mongoId!,
+                              childName: profile.name,
+                              avatarUrl: profile.imageUrl,
                             ),
-                          ),
-                          GestureDetector(
-                            onTap: () {
-                              Navigator.push(
-                                context,
-                                MaterialPageRoute(
-                                  builder: (context) =>
-                                      const LearningTipsScreen(),
-                                ),
-                              );
-                            },
-                            child: Text(
-                              "View All",
-                              style: TextStyle(
-                                fontSize: 13,
-                                fontWeight: FontWeight.w600,
-                                color: AppColors.primaryMid,
-                                decoration: TextDecoration.underline,
-                              ),
-                            ),
-                          ),
                         ],
                       ),
-                    ),
-                    const SizedBox(height: 16),
-                    Expanded(
-                      child: _isLoadingTips
-                          ? const Center(
-                              child: CircularProgressIndicator(
-                                color: AppColors.primaryMid,
-                              ),
-                            )
-                          : _tips.isEmpty
-                          ? const Center(
-                              child: Padding(
-                                padding: EdgeInsets.symmetric(horizontal: 32),
-                                child: Text(
-                                  'No learning tips available yet.',
-                                  textAlign: TextAlign.center,
-                                  style: TextStyle(
-                                    fontSize: 14,
-                                    color: Colors.grey,
-                                  ),
-                                ),
-                              ),
-                            )
-                          : SingleChildScrollView(
-                              padding: const EdgeInsets.only(bottom: 20),
-                              child: Padding(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 20,
-                                ),
-                                child: ResponsiveWrapGrid(
-                                  minTileWidth: 340,
-                                  spacing: 12,
-                                  runSpacing: 0,
-                                  children: [
-                                    ..._tips.take(5).map((tip) {
-                                      return LearningTipCard(
-                                        title: tip.title,
-                                        imageUrl: tip.imageUrl,
-                                        onTap: () {
-                                          Navigator.push(
-                                            context,
-                                            MaterialPageRoute(
-                                              builder: (context) =>
-                                                  LearningTipDetailScreen(
-                                                    tip: tip,
-                                                  ),
-                                            ),
-                                          );
-                                        },
-                                      );
-                                    }),
-                                  ],
-                                ),
-                              ),
-                            ),
-                    ),
                   ],
                 ),
               ),
@@ -340,21 +237,4 @@ class _ParentHomeDashboardState extends ConsumerState<ParentHomeDashboard> {
       ),
     );
   }
-
-  Widget _buildChildCard(ChildProfile profile) => ParentChildSummaryCard(
-    profile: profile,
-    onTap: () {
-      final childId = profile.mongoId;
-      if (childId == null || childId.isEmpty) return;
-      Navigator.push(
-        context,
-        MaterialPageRoute(
-          builder: (_) => SubjectsScreen(
-            initialChildId: childId,
-            initialChildName: profile.name,
-          ),
-        ),
-      );
-    },
-  );
 }
