@@ -1,5 +1,5 @@
 import 'package:opalmer_education/core/responsive/responsive.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:opalmer_education/core/widgets/data_avatar.dart';
 import 'package:opalmer_education/chat/screens/call.dart';
 import 'package:opalmer_education/teacher_role/profile_screen/language.dart';

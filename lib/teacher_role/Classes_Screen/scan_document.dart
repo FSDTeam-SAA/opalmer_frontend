@@ -2,7 +2,7 @@ import 'package:opalmer_education/core/widgets/app_home_button.dart';
 import 'dart:async';
 import 'package:camera/camera.dart';
 import 'package:file_picker/file_picker.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:google_mlkit_text_recognition/google_mlkit_text_recognition.dart';
 import 'ocr_result_screen.dart';
 

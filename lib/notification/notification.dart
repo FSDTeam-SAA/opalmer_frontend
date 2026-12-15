@@ -1,6 +1,6 @@
 import 'package:opalmer_education/core/responsive/responsive.dart';
 import 'package:opalmer_education/core/widgets/app_home_button.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../core/providers/auth_provider.dart';
 import '../core/models/student_models.dart';
 import '../core/widgets/assignment_details_screen.dart';

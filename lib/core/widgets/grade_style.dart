@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Grade colors from the client's gradebook picture:
 /// 90–100 green, 80–89 blue, 70–79 yellow, below 70 red, missing grey.

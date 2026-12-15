@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/widgets/data_avatar.dart';
 import '../../core/widgets/pressable_card.dart';

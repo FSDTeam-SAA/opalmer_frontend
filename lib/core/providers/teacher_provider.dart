@@ -57,7 +57,9 @@ final teacherClassesProvider = FutureProvider<List<TeacherClassModel>>((
       }),
     );
 
-    return updatedClasses;
+    // Today's classes first, then period order (teachers with several
+    // classes a day see them in the order they teach them).
+    return TeacherClassModel.dayOrder(updatedClasses);
   }
 
   return [];

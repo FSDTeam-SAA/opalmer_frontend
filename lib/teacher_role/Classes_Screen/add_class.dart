@@ -1,7 +1,7 @@
 import 'package:opalmer_education/core/responsive/responsive.dart';
 import 'package:opalmer_education/core/widgets/app_home_button.dart';
 import 'package:opalmer_education/core/widgets/app_dropdown_field.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/models/teacher_class_model.dart';
 import '../../core/providers/teacher_provider.dart';
@@ -22,6 +22,7 @@ class _AddClassScreenState extends ConsumerState<AddClassScreen> {
   final TextEditingController _sectionController = TextEditingController();
 
   int? _selectedGrade;
+  int? _selectedPeriod;
   final Set<String> _selectedDays = {};
   TimeOfDay? _startTime;
   TimeOfDay? _endTime;
@@ -50,6 +51,7 @@ class _AddClassScreenState extends ConsumerState<AddClassScreen> {
     _classNameController.text = classToEdit.subject;
     _sectionController.text = classToEdit.section ?? '';
     _selectedGrade = classToEdit.grade;
+    _selectedPeriod = classToEdit.period;
     _hydrateSchedule(classToEdit.schedule);
   }
 
@@ -106,6 +108,8 @@ class _AddClassScreenState extends ConsumerState<AddClassScreen> {
         'subject': className,
         if (_isEditing || section.isNotEmpty) 'section': section,
         'schedule': _scheduleText,
+        // null clears a period the teacher removed while editing.
+        if (_isEditing || _selectedPeriod != null) 'period': _selectedPeriod,
       };
 
       final response = _isEditing
@@ -242,6 +246,32 @@ class _AddClassScreenState extends ConsumerState<AddClassScreen> {
                     hintText: 'Example: A',
                     textCapitalization: TextCapitalization.characters,
                     textInputAction: TextInputAction.done,
+                  ),
+                  const SizedBox(height: 24),
+                  _buildLabel("Period (optional)"),
+                  const SizedBox(height: 8),
+                  _buildDropdown<int?>(
+                    value: _selectedPeriod,
+                    hintText: 'Select period',
+                    items: [
+                      const DropdownMenuItem<int?>(
+                        value: null,
+                        child: Text('No period'),
+                      ),
+                      for (var period = 1; period <= 12; period++)
+                        DropdownMenuItem<int?>(
+                          value: period,
+                          child: Text('Period $period'),
+                        ),
+                    ],
+                    onChanged: (newValue) {
+                      setState(() => _selectedPeriod = newValue);
+                    },
+                  ),
+                  const SizedBox(height: 6),
+                  const Text(
+                    'Teaching several classes a day? The period keeps them apart and in order.',
+                    style: TextStyle(fontSize: 12, color: Color(0xFF888888)),
                   ),
                   const SizedBox(height: 24),
                   _buildLabel("Schedule"),

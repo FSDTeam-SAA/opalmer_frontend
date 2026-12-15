@@ -1,6 +1,6 @@
 import 'dart:math' as math;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Layout breakpoints and helpers for adapting phone layouts to tablets
 /// (iPad, Android tablets) in both orientations.

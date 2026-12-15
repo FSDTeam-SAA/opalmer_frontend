@@ -1,7 +1,7 @@
 import 'package:opalmer_education/core/responsive/responsive.dart';
 import 'dart:convert';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:opalmer_education/chat/widgets/chat_session_slidable_item.dart';
 import 'package:opalmer_education/notification/notification.dart';

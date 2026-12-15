@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../constants/api_constants.dart';
 
 /// A user photo must come from the API. Missing/broken photos use a neutral icon.

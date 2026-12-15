@@ -1,16 +1,22 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import '../../core/models/teacher_class_model.dart';
 import '../../core/providers/teacher_provider.dart';
 import '../../core/widgets/assignment_details_screen.dart';
 import '../../core/widgets/grade_style.dart';
+import '../Quiz_Screen/student_detail.dart';
+import 'grade_entry_sheet.dart';
 import 'teacher_workspace.dart' show TeacherContextFrame;
 
 /// Colored gradebook like the client's picture: one row per student, one
 /// column per assignment or assessment, scores colored by band, and an
 /// average column that combines assignments and assessments.
 /// Updates in real time (notification_provider invalidates it).
+///
+/// This is the one place teachers add grades: tap any assignment cell to
+/// grade that student (handed in online or not), tap a quiz cell to review
+/// the attempt, and publish an assignment's draft grades from its column.
 class GradebookGrid extends ConsumerWidget {
   final TeacherClassModel classData;
   const GradebookGrid({super.key, required this.classData});
@@ -19,6 +25,8 @@ class GradebookGrid extends ConsumerWidget {
   static const double _nameWidth = 150;
   static const double _avgWidth = 72;
   static const double _cellWidth = 76;
+  // Title, kind/date and an optional "Publish N" line.
+  static const double _headerHeight = 66;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -94,7 +102,7 @@ class GradebookGrid extends ConsumerWidget {
         header,
         const SizedBox(height: 4),
         const Text(
-          'Tap an assignment score to review or grade it.',
+          'Tap any cell to grade it, including work handed in on paper.',
           style: TextStyle(fontSize: 12, color: Color(0xFF888888)),
         ),
         const SizedBox(height: 10),
@@ -149,7 +157,8 @@ class GradebookGrid extends ConsumerWidget {
                   children: [
                     Row(
                       children: [
-                        for (final column in columns) _columnHeader(column),
+                        for (final column in columns)
+                          _columnHeader(context, ref, column, students),
                       ],
                     ),
                     for (final student in students)
@@ -158,7 +167,7 @@ class GradebookGrid extends ConsumerWidget {
                         child: Row(
                           children: [
                             for (final column in columns)
-                              _cell(context, student, column),
+                              _cell(context, ref, student, column),
                           ],
                         ),
                       ),
@@ -170,13 +179,142 @@ class GradebookGrid extends ConsumerWidget {
         ),
         const SizedBox(height: 12),
         const GradeLegend(),
+        const SizedBox(height: 6),
+        const Row(
+          children: [
+            _DraftMark(),
+            SizedBox(width: 6),
+            Expanded(
+              child: Text(
+                'Draft grade: counted here, not visible to students or parents until published.',
+                style: TextStyle(fontSize: 11, color: Color(0xFF777777)),
+              ),
+            ),
+          ],
+        ),
       ],
     );
   }
 
+  Map<String, dynamic>? _cellOf(
+    Map<String, dynamic> student,
+    Map<String, dynamic> column,
+  ) {
+    final cells = student['cells'];
+    final cell = cells is Map ? cells[column['itemId']] : null;
+    return cell is Map ? Map<String, dynamic>.from(cell) : null;
+  }
+
+  /// Graded but not published, for one assignment column.
+  int _draftCount(
+    List<Map<String, dynamic>> students,
+    Map<String, dynamic> column,
+  ) => students.where((student) {
+    final cell = _cellOf(student, column);
+    return cell?['status'] == 'graded' && cell?['released'] != true;
+  }).length;
+
+  Future<void> _publishColumn(
+    BuildContext context,
+    WidgetRef ref,
+    Map<String, dynamic> column,
+    int count,
+  ) async {
+    final title = column['title']?.toString() ?? 'this assignment';
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialog) => AlertDialog(
+        title: const Text('Publish grades?'),
+        content: Text(
+          '$count draft ${count == 1 ? 'grade' : 'grades'} for "$title" will '
+          'become visible to the students and their parents.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialog, false),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(dialog, true),
+            child: const Text('Publish'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !context.mounted) return;
+    final messenger = ScaffoldMessenger.of(context);
+    try {
+      await ref
+          .read(apiClientProvider)
+          .post('/homework/${column['itemId']}/release');
+      ref.invalidate(classGradebookProvider(classData.id));
+      messenger.showSnackBar(
+        SnackBar(content: Text('Grades for "$title" published.')),
+      );
+    } catch (_) {
+      messenger.showSnackBar(
+        const SnackBar(content: Text('Could not publish grades. Retry.')),
+      );
+    }
+  }
+
+  void _openSubmission(BuildContext context, Map<String, dynamic> column) {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => TeacherContextFrame(
+          classData: classData,
+          child: AssignmentDetailsScreen(
+            homeworkId: column['itemId'].toString(),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Future<void> _onCellTap(
+    BuildContext context,
+    WidgetRef ref,
+    Map<String, dynamic> student,
+    Map<String, dynamic> column,
+    Map<String, dynamic>? cell,
+  ) async {
+    final resultId = cell?['resultId']?.toString();
+    if (column['kind'] == 'assessment') {
+      if (resultId == null || resultId.isEmpty) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('This student has not taken this quiz yet.'),
+          ),
+        );
+        return;
+      }
+      await Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (_) => StudentDetailScreen(resultId: resultId),
+        ),
+      );
+      ref.invalidate(classGradebookProvider(classData.id));
+      return;
+    }
+    final points = column['pointsPossible'];
+    final saved = await showGradeEntrySheet(
+      context,
+      homeworkId: column['itemId'].toString(),
+      assignmentTitle: column['title']?.toString() ?? 'Assignment',
+      studentId: student['_id'].toString(),
+      studentName: student['username']?.toString() ?? 'Student',
+      pointsPossible: points is num && points > 0 ? points : 100,
+      onOpenSubmission: () => _openSubmission(context, column),
+      api: ref.read(apiClientProvider),
+    );
+    if (saved) ref.invalidate(classGradebookProvider(classData.id));
+  }
+
   Widget _headerCell(String text, {required double width}) => SizedBox(
     width: width,
-    height: 52,
+    height: _headerHeight,
     child: Align(
       alignment: Alignment.centerLeft,
       child: Text(
@@ -190,12 +328,18 @@ class GradebookGrid extends ConsumerWidget {
     ),
   );
 
-  Widget _columnHeader(Map<String, dynamic> column) {
+  Widget _columnHeader(
+    BuildContext context,
+    WidgetRef ref,
+    Map<String, dynamic> column,
+    List<Map<String, dynamic>> students,
+  ) {
     final isAssessment = column['kind'] == 'assessment';
     final date = DateTime.tryParse(column['date']?.toString() ?? '')?.toLocal();
+    final drafts = isAssessment ? 0 : _draftCount(students, column);
     return SizedBox(
       width: _cellWidth,
-      height: 52,
+      height: _headerHeight,
       child: Tooltip(
         message: column['title']?.toString() ?? '',
         child: Column(
@@ -214,6 +358,19 @@ class GradebookGrid extends ConsumerWidget {
               ].join(' · '),
               style: const TextStyle(fontSize: 10, color: Color(0xFF888888)),
             ),
+            if (drafts > 0)
+              InkWell(
+                onTap: () => _publishColumn(context, ref, column, drafts),
+                child: Text(
+                  'Publish $drafts',
+                  style: const TextStyle(
+                    fontSize: 10,
+                    fontWeight: FontWeight.w700,
+                    color: Color(0xFF871DAD),
+                    decoration: TextDecoration.underline,
+                  ),
+                ),
+              ),
           ],
         ),
       ),
@@ -222,24 +379,36 @@ class GradebookGrid extends ConsumerWidget {
 
   Widget _cell(
     BuildContext context,
+    WidgetRef ref,
     Map<String, dynamic> student,
     Map<String, dynamic> column,
   ) {
-    final cells = student['cells'];
-    final cell = cells is Map ? cells[column['itemId']] : null;
-    final status = cell is Map ? cell['status']?.toString() : null;
-    final percentage = cell is Map
-        ? GradeStyle.readPercentage(cell['percentage'])
-        : null;
+    final cell = _cellOf(student, column);
+    final status = cell?['status']?.toString();
+    final percentage = cell == null
+        ? null
+        : GradeStyle.readPercentage(cell['percentage']);
 
     Widget content;
     switch (status) {
       case 'graded':
-        content = GradePill(
+        final pill = GradePill(
           percentage: percentage,
           fontSize: 12,
           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
         );
+        content = cell?['released'] == true
+            ? pill
+            : Tooltip(
+                message: 'Draft grade, not published yet',
+                child: Stack(
+                  clipBehavior: Clip.none,
+                  children: [
+                    Opacity(opacity: 0.6, child: pill),
+                    const Positioned(right: -4, top: -4, child: _DraftMark()),
+                  ],
+                ),
+              );
       case 'missing':
         content = const GradePill(
           percentage: null,
@@ -254,31 +423,43 @@ class GradebookGrid extends ConsumerWidget {
         );
       case 'upcoming':
         content = const Text('—', style: TextStyle(color: Color(0xFFAAAAAA)));
+      case 'not_assigned':
+        content = const Tooltip(
+          message: 'Not assigned to this student',
+          child: Text(
+            'n/a',
+            style: TextStyle(fontSize: 11, color: Color(0xFFBBBBBB)),
+          ),
+        );
       default:
         content = const Text('', style: TextStyle(fontSize: 11));
     }
 
-    final canOpen =
-        column['kind'] == 'assignment' && status != 'not_assigned';
+    final canOpen = status != 'not_assigned';
     return SizedBox(
       width: _cellWidth,
       height: _rowHeight,
       child: InkWell(
         onTap: canOpen
-            ? () => Navigator.push(
-                context,
-                MaterialPageRoute(
-                  builder: (_) => TeacherContextFrame(
-                    classData: classData,
-                    child: AssignmentDetailsScreen(
-                      homeworkId: column['itemId'].toString(),
-                    ),
-                  ),
-                ),
-              )
+            ? () => _onCellTap(context, ref, student, column, cell)
             : null,
         child: Center(child: content),
       ),
     );
   }
+}
+
+/// Small "not published yet" marker used on draft grades and in the legend.
+class _DraftMark extends StatelessWidget {
+  const _DraftMark();
+
+  @override
+  Widget build(BuildContext context) => Container(
+    padding: const EdgeInsets.all(2),
+    decoration: const BoxDecoration(
+      color: Colors.white,
+      shape: BoxShape.circle,
+    ),
+    child: const Icon(Icons.visibility_off, size: 11, color: Color(0xFF8D6E00)),
+  );
 }

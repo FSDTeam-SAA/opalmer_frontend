@@ -1,5 +1,5 @@
 import 'package:opalmer_education/core/responsive/responsive.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class ParentBottomNavigationBar extends StatelessWidget {
   final int currentIndex;

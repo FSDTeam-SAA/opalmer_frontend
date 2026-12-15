@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/models/teacher_class_model.dart';
@@ -97,6 +97,8 @@ class TeacherClassCard extends ConsumerWidget {
                           'Grade ${classData.grade}',
                           if (section != null && section.isNotEmpty)
                             'Section $section',
+                          if (classData.periodLabel != null)
+                            classData.periodLabel!,
                         ].join(' - '),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
@@ -109,6 +111,26 @@ class TeacherClassCard extends ConsumerWidget {
                     ],
                   ),
                 ),
+                if (classData.meetsOn(DateTime.now()))
+                  Container(
+                    margin: const EdgeInsets.only(left: 8),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 3,
+                    ),
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    child: Text(
+                      'Today',
+                      style: TextStyle(
+                        fontSize: 11,
+                        fontWeight: FontWeight.w700,
+                        color: color,
+                      ),
+                    ),
+                  ),
               ],
             ),
             const SizedBox(height: 14),
@@ -122,7 +144,8 @@ class TeacherClassCard extends ConsumerWidget {
             _InfoRow(
               icon: Icons.people_outline,
               text: studentsAsync.when(
-                data: (students) => '${students.length} ${students.length == 1 ? 'Student' : 'Students'}',
+                data: (students) =>
+                    '${students.length} ${students.length == 1 ? 'Student' : 'Students'}',
                 loading: () => 'Loading students...',
                 error: (_, _) => 'Student count unavailable',
               ),
@@ -135,7 +158,8 @@ class TeacherClassCard extends ConsumerWidget {
                     child: _Metric(
                       label: 'Attendance',
                       value: attendanceStatsAsync.when(
-                        data: (percentage) => percentage == null ? 'N/A' : '$percentage%',
+                        data: (percentage) =>
+                            percentage == null ? 'N/A' : '$percentage%',
                         loading: () => '...',
                         error: (_, _) => 'N/A',
                       ),
@@ -170,10 +194,7 @@ class _InfoRow extends StatelessWidget {
   final IconData icon;
   final String text;
 
-  const _InfoRow({
-    required this.icon,
-    required this.text,
-  });
+  const _InfoRow({required this.icon, required this.text});
 
   @override
   Widget build(BuildContext context) {
@@ -202,10 +223,7 @@ class _Metric extends StatelessWidget {
   final String label;
   final String value;
 
-  const _Metric({
-    required this.label,
-    required this.value,
-  });
+  const _Metric({required this.label, required this.value});
 
   @override
   Widget build(BuildContext context) {

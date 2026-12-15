@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:opalmer_education/core/widgets/pressable_card.dart';
 
 class LearningTipCard extends StatelessWidget {

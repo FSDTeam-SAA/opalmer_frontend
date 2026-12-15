@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:opalmer_education/parent_role/ChildsProfilesScreen/models/child_profile.dart';
 import 'package:opalmer_education/parent_role/widgets/parent_child_summary_card.dart';
 

@@ -1,5 +1,5 @@
 import 'package:opalmer_education/core/responsive/responsive.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:opalmer_education/chat/widgets/block_user_form.dart';
 import 'package:opalmer_education/chat/widgets/chat_simple_app_bar.dart';
 import 'package:opalmer_education/core/services/api_client.dart';

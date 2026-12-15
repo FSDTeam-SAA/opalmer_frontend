@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Shows only measured assessment values; missing days remain gaps.
 class PerformanceChart extends StatelessWidget {

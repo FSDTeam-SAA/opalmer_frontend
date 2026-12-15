@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../navigation/role_navigation.dart';
 
 /// Marks tab content so a previous authentication route is never a tab's back target.

@@ -3,7 +3,7 @@ import 'package:opalmer_education/core/widgets/app_home_button.dart';
 import 'dart:convert';
 import 'dart:io';
 import 'package:dio/dio.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:opalmer_education/authentication_screen/registration_successful_screen.dart';

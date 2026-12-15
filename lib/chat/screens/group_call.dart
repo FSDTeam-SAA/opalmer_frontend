@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:opalmer_education/chat/widgets/chat_message_input_bar.dart';
 import 'package:opalmer_education/chat/widgets/chat_simple_app_bar.dart';
 import 'package:opalmer_education/chat/widgets/group_chat_message_list.dart';

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:opalmer_education/chat/models/chat_role.dart';
 import 'package:opalmer_education/chat/screens/chat_dashboard.dart';
@@ -61,9 +61,7 @@ class _TeacherQuickActionsState extends ConsumerState<TeacherQuickActions> {
                     Padding(
                       padding: const EdgeInsets.only(right: 8),
                       child: ChoiceChip(
-                        label: Text(
-                          '${cls.subject} · Gr ${cls.grade}${cls.section == null || cls.section!.isEmpty ? '' : ' ${cls.section}'}',
-                        ),
+                        label: Text(cls.shortLabel),
                         selected: cls.id == selected.id,
                         selectedColor: AppColors.primaryVeryLight,
                         onSelected: (_) => setState(() => _classId = cls.id),
@@ -107,8 +105,7 @@ class _TeacherQuickActionsState extends ConsumerState<TeacherQuickActions> {
                 () => Navigator.push(
                   context,
                   MaterialPageRoute(
-                    builder: (_) =>
-                        const ChatDashboard(role: ChatRole.teacher),
+                    builder: (_) => const ChatDashboard(role: ChatRole.teacher),
                   ),
                 ),
               ),

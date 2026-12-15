@@ -1,6 +1,6 @@
 import 'package:opalmer_education/core/responsive/responsive.dart';
 import '../../core/widgets/dashboard_header.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:opalmer_education/core/models/student_models.dart';
 import 'package:opalmer_education/core/providers/auth_provider.dart';
