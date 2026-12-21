@@ -1,17 +1,29 @@
 import 'package:opalmer_education/core/responsive/responsive.dart';
 import 'package:material_ui/material_ui.dart';
 
+/// Parent tabs, in bottom-bar order.
+abstract final class ParentTab {
+  static const home = 0;
+  static const grades = 1;
+  static const messages = 2;
+  static const notifications = 3;
+  static const more = 4;
+}
+
 class ParentBottomNavigationBar extends StatelessWidget {
   final int currentIndex;
   final ValueChanged<int> onTap;
+
+  /// Unread notifications, shown as a badge on the Notifications tab.
+  final int unreadNotifications;
 
   const ParentBottomNavigationBar({
     super.key,
     required this.currentIndex,
     required this.onTap,
+    this.unreadNotifications = 0,
   });
 
-  static const String _iconPath = 'assets/images/bottom_navigation_bar_icon';
   static const Color _activeColor = Color(0xFF871DAD);
   static const Color _inactiveColor = Color(0xFF666666);
 
@@ -38,24 +50,35 @@ class ParentBottomNavigationBar extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.spaceAround,
               children: [
                 _buildNavItem(
-                  iconAsset: '$_iconPath/home.png',
-                  label: "Home",
-                  index: 0,
+                  icon: Icons.home_outlined,
+                  activeIcon: Icons.home_rounded,
+                  label: 'Home',
+                  index: ParentTab.home,
                 ),
                 _buildNavItem(
-                  iconAsset: '$_iconPath/teacher.png',
-                  label: "Child's",
-                  index: 1,
+                  icon: Icons.grading_outlined,
+                  activeIcon: Icons.grading,
+                  label: 'Grades',
+                  index: ParentTab.grades,
                 ),
                 _buildNavItem(
-                  iconAsset: '$_iconPath/message.png',
-                  label: "Chat",
-                  index: 2,
+                  icon: Icons.chat_bubble_outline_rounded,
+                  activeIcon: Icons.chat_bubble_rounded,
+                  label: 'Messages',
+                  index: ParentTab.messages,
                 ),
                 _buildNavItem(
-                  iconAsset: '$_iconPath/frofile.png',
-                  label: "Profile",
-                  index: 3,
+                  icon: Icons.notifications_none_rounded,
+                  activeIcon: Icons.notifications_rounded,
+                  label: 'Notifications',
+                  index: ParentTab.notifications,
+                  badge: unreadNotifications,
+                ),
+                _buildNavItem(
+                  icon: Icons.menu_rounded,
+                  activeIcon: Icons.menu_open_rounded,
+                  label: 'More',
+                  index: ParentTab.more,
                 ),
               ],
             ),
@@ -66,43 +89,54 @@ class ParentBottomNavigationBar extends StatelessWidget {
   }
 
   Widget _buildNavItem({
-    required String iconAsset,
+    required IconData icon,
+    required IconData activeIcon,
     required String label,
     required int index,
+    int badge = 0,
   }) {
     final bool isSelected = currentIndex == index;
+    final color = isSelected ? _activeColor : _inactiveColor;
 
-    return GestureDetector(
-      onTap: () => onTap(index),
-      behavior: HitTestBehavior.opaque,
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Image.asset(
-              iconAsset,
-              width: 24,
-              height: 24,
-              color: isSelected ? _activeColor : _inactiveColor,
-            ),
-            Padding(
-              padding: const EdgeInsets.only(top: 4.0),
-              child: isSelected
-                  ? Text(
-                      label,
-                      style: TextStyle(
-                        fontSize: 10,
-                        fontWeight: FontWeight.w600,
-                        color: _activeColor,
-                      ),
-                    )
-                  : const SizedBox(
-                      height: 12,
-                    ), // Placeholder to maintain vertical alignment
-            ),
-          ],
+    return Expanded(
+      child: Semantics(
+        button: true,
+        selected: isSelected,
+        label: badge > 0 ? '$label, $badge unread' : label,
+        child: GestureDetector(
+          onTap: () => onTap(index),
+          behavior: HitTestBehavior.opaque,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Badge(
+                isLabelVisible: badge > 0,
+                label: Text(badge > 99 ? '99+' : '$badge'),
+                backgroundColor: _activeColor,
+                child: Icon(
+                  isSelected ? activeIcon : icon,
+                  size: 24,
+                  color: color,
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.only(top: 4.0),
+                child: isSelected
+                    ? Text(
+                        label,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          fontSize: 10,
+                          fontWeight: FontWeight.w600,
+                          color: _activeColor,
+                        ),
+                      )
+                    : const SizedBox(height: 12),
+              ),
+            ],
+          ),
         ),
       ),
     );

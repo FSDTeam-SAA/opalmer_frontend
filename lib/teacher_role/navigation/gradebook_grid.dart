@@ -1,3 +1,4 @@
+import 'package:opalmer_education/core/services/api_client.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
@@ -251,9 +252,16 @@ class GradebookGrid extends ConsumerWidget {
       messenger.showSnackBar(
         SnackBar(content: Text('Grades for "$title" published.')),
       );
-    } catch (_) {
+    } catch (error) {
       messenger.showSnackBar(
-        const SnackBar(content: Text('Could not publish grades. Retry.')),
+        SnackBar(
+          content: Text(
+            ApiClient.errorMessage(
+              error,
+              fallback: 'Could not publish grades. Retry.',
+            ),
+          ),
+        ),
       );
     }
   }

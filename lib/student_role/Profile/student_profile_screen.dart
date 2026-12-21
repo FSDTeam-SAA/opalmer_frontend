@@ -6,7 +6,7 @@ import '../../core/widgets/app_back_button.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:opalmer_education/core/providers/auth_provider.dart';
 import 'package:opalmer_education/notification/notification.dart';
-import 'package:opalmer_education/teacher_role/profile_screen/rewards_badges.dart';
+import 'package:opalmer_education/student_role/Achievements/student_achievements_screen.dart';
 import 'package:opalmer_education/user_role_screen/user_role_screen.dart';
 import 'package:opalmer_education/teacher_role/profile_screen/notification_setting.dart';
 import 'package:opalmer_education/teacher_role/profile_screen/about_us.dart';
@@ -171,9 +171,9 @@ class _StudentProfileScreenState extends ConsumerState<StudentProfileScreen> {
               child: Column(
                 children: [
                   _buildMenuTile(
-                    "Rewards/Badges",
+                    "Achievements",
                     Icons.workspace_premium_outlined,
-                    const RewardsBadgesScreen(),
+                    const StudentAchievementsScreen(),
                   ),
                   _buildMenuTile(
                     "Notifications Settings",

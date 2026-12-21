@@ -87,7 +87,7 @@ void main() {
     },
   );
 
-  testWidgets('teacher navigation has only the four daily destinations', (
+  testWidgets('teacher navigation has the four daily destinations and More', (
     tester,
   ) async {
     int? selection;
@@ -101,12 +101,14 @@ void main() {
         ),
       ),
     );
-    for (final title in ['Home', 'Classes', 'Assignments', 'Grades']) {
+    for (final title in ['Home', 'Classes', 'Assignments', 'Grades', 'More']) {
       expect(find.text(title), findsOneWidget);
     }
     expect(find.byKey(const ValueKey('teacher-nav-Menu')), findsNothing);
     await tester.tap(find.text('Grades'));
     expect(selection, 3);
+    await tester.tap(find.text('More'));
+    expect(selection, 4);
   });
 
   testWidgets('menu search opens attendance through a direct class picker', (

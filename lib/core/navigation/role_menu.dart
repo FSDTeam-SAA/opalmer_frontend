@@ -6,12 +6,21 @@ import '../widgets/access_guide_screen.dart';
 import '../widgets/drawer_logout_button.dart';
 import '../../notification/notification.dart';
 import '../../parent_role/LearningTipsScreen/learning_tips_screen.dart';
+import '../../parent_role/ChildsProfilesScreen/childs_profiles_screen.dart';
+import '../../parent_role/Feed/homework_help_screen.dart';
+import '../../parent_role/Feed/parent_announcements_screen.dart';
+import '../../parent_role/ProfileScreen/parent_profile_screen.dart';
 import '../../parent_role/SubjectsScreen/subjects_screen.dart' as parent;
-import '../../student_role/Subjects/student_homework_screen.dart';
 import '../../student_role/Subjects/student_attendance_screen.dart';
 import '../../student_role/Subjects/student_lessons_screen.dart';
 import '../../student_role/Subjects/student_academic_notes_screen.dart';
 import '../../student_role/Subjects/student_grading_progress_screen.dart';
+import '../../student_role/Subjects/subjects_screen.dart';
+import '../../student_role/Quizzes/student_quiz_main_screen.dart';
+import '../../student_role/Profile/student_profile_screen.dart';
+import '../../student_role/Feed/student_announcements_screen.dart';
+import '../../student_role/Feed/student_resources_screen.dart';
+import '../../student_role/Achievements/student_achievements_screen.dart';
 
 class RoleMenuItem {
   final String label;
@@ -27,11 +36,12 @@ List<RoleMenuItem> roleMenuItems(String role) {
   return [
     const RoleMenuItem('Home', Icons.home_outlined, 'LEARNING', tab: 0),
     if (role == 'parent') ...[
-      const RoleMenuItem(
+      // Parent tabs: 0 Home, 1 Grades, 2 Messages, 3 Notifications, 4 More.
+      RoleMenuItem(
         'My Students',
         Icons.people_outline,
         'LEARNING',
-        tab: 1,
+        page: () => const ChildsProfilesScreen(),
       ),
       for (final feature in parent.ParentStudyFeature.values)
         RoleMenuItem(
@@ -46,13 +56,25 @@ List<RoleMenuItem> roleMenuItems(String role) {
         'LEARNING',
         page: () => const LearningTipsScreen(),
       ),
-    ] else ...[
-      const RoleMenuItem('Subjects', Icons.school_outlined, 'LEARNING', tab: 1),
       RoleMenuItem(
+        'Homework Help',
+        Icons.support_outlined,
+        'LEARNING',
+        page: () => const HomeworkHelpScreen(),
+      ),
+    ] else ...[
+      // Student tabs: 0 Home, 1 Assignments, 2 Grades, 3 Messages, 4 More.
+      RoleMenuItem(
+        'Subjects',
+        Icons.school_outlined,
+        'LEARNING',
+        page: () => const SubjectsScreen(),
+      ),
+      const RoleMenuItem(
         'Assignments & Groups',
         Icons.assignment_outlined,
         'LEARNING',
-        page: () => const StudentHomeworkScreen(),
+        tab: 1,
       ),
       RoleMenuItem(
         'Lessons',
@@ -60,12 +82,36 @@ List<RoleMenuItem> roleMenuItems(String role) {
         'LEARNING',
         page: () => const StudentLessonsScreen(),
       ),
-      const RoleMenuItem('Quizzes', Icons.quiz_outlined, 'LEARNING', tab: 3),
+      RoleMenuItem(
+        'Quizzes',
+        Icons.quiz_outlined,
+        'LEARNING',
+        page: () => const StudentQuizMainScreen(),
+      ),
+      const RoleMenuItem('Grades', Icons.grading_outlined, 'LEARNING', tab: 2),
       RoleMenuItem(
         'Grades & Progress',
         Icons.insights_outlined,
         'LEARNING',
         page: () => const StudentGradingProgressScreen(),
+      ),
+      RoleMenuItem(
+        'Resources',
+        Icons.folder_shared_outlined,
+        'LEARNING',
+        page: () => const StudentResourcesScreen(),
+      ),
+      RoleMenuItem(
+        'Homework Help',
+        Icons.support_outlined,
+        'LEARNING',
+        page: () => const StudentHomeworkHelpScreen(),
+      ),
+      RoleMenuItem(
+        'Achievements',
+        Icons.workspace_premium_outlined,
+        'LEARNING',
+        page: () => const StudentAchievementsScreen(),
       ),
       RoleMenuItem(
         'Attendance',
@@ -80,12 +126,26 @@ List<RoleMenuItem> roleMenuItems(String role) {
         page: () => const StudentAcademicNotesScreen(),
       ),
     ],
-    const RoleMenuItem(
+    RoleMenuItem(
       'Messages',
       Icons.chat_bubble_outline,
       'COMMUNICATION',
-      tab: 2,
+      tab: role == 'student' ? 3 : 2,
     ),
+    if (role == 'student')
+      RoleMenuItem(
+        'Announcements',
+        Icons.campaign_outlined,
+        'COMMUNICATION',
+        page: () => const StudentAnnouncementsScreen(),
+      ),
+    if (role == 'parent')
+      RoleMenuItem(
+        'Announcements',
+        Icons.campaign_outlined,
+        'COMMUNICATION',
+        page: () => const ParentAnnouncementsScreen(),
+      ),
     RoleMenuItem(
       'Notifications',
       Icons.notifications_none_outlined,
@@ -102,7 +162,9 @@ List<RoleMenuItem> roleMenuItems(String role) {
       'Profile & settings',
       Icons.settings_outlined,
       'ACCOUNT',
-      tab: role == 'parent' ? 3 : 4,
+      page: role == 'parent'
+          ? () => const ParentProfileScreen()
+          : () => const StudentProfileScreen(),
     ),
   ];
 }

@@ -1,3 +1,4 @@
+import 'package:opalmer_education/core/services/api_client.dart';
 import 'package:opalmer_education/core/responsive/responsive.dart';
 import 'package:opalmer_education/core/widgets/app_home_button.dart';
 import 'dart:async';
@@ -202,9 +203,16 @@ class _StudentQuizQuestionsScreenState
       }
     } catch (e) {
       if (!mounted) return;
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text("Error: $e")));
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            ApiClient.errorMessage(
+              e,
+              fallback: 'Failed to submit quiz. Please try again.',
+            ),
+          ),
+        ),
+      );
     } finally {
       if (mounted) setState(() => _isSubmitting = false);
     }

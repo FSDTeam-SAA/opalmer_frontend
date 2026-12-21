@@ -16,6 +16,7 @@ import 'package:opalmer_education/core/theme/app_theme.dart';
 import 'package:opalmer_education/core/widgets/brand_logo.dart';
 import 'package:opalmer_education/teacher_role/navigation/teacher_activity.dart';
 import 'package:opalmer_education/teacher_role/navigation/teacher_workspace.dart';
+import 'package:opalmer_education/teacher_role/teacher_tools_api.dart';
 
 final _class = TeacherClassModel(
   id: 'class-a',
@@ -68,6 +69,29 @@ Future<void> _shell(WidgetTester tester, {VoidCallback? onActivityLoad}) async {
           ),
         ),
         teacherClassesProvider.overrideWith((ref) async => [_class]),
+        teacherHomeProvider.overrideWith(
+          (ref) async => {
+            'teacher': {
+              'username': 'Ozzie Palmer',
+              'classes': [
+                {'_id': 'class-a', 'subject': 'Mathematics', 'gradeLevel': 6},
+              ],
+            },
+            'counts': {'pendingReview': 1},
+            'recentSubmissions': [],
+            'autoGraded': [
+              {
+                'resultId': 'result-1',
+                'quizTitle': 'Fractions check-in',
+                'student': {'_id': 'student-a', 'username': 'Mia', 'Id': 'TEST-1001'},
+                'score': 4,
+                'total': 5,
+                'gradeStatus': 'pending_review',
+              },
+            ],
+            'recentMessages': [],
+          },
+        ),
         teacherQuizzesProvider.overrideWith(
           (ref) async => [
             QuizModel.fromJson({
@@ -180,7 +204,11 @@ void main() {
     _phone(tester);
     var activityLoads = 0;
     await _shell(tester, onActivityLoad: () => activityLoads++);
-    expect(find.text('Quick actions'), findsNothing);
+    // Client: home has quick buttons and the recent-work feeds.
+    expect(find.text('Quick actions'), findsOneWidget);
+    expect(find.text('Ozzie Palmer · Mathematics · Grade 6'), findsOneWidget);
+    expect(find.text('No new submissions.'), findsOneWidget);
+    expect(find.textContaining('Mia · ID TEST-1001'), findsOneWidget);
     expect(find.text('Recent activity'), findsNothing);
     expect(find.text('Unable to load activity. Retry'), findsNothing);
     expect(activityLoads, 0);

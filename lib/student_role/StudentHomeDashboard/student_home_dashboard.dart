@@ -6,11 +6,13 @@ import 'package:opalmer_education/core/models/student_models.dart';
 import 'package:opalmer_education/core/providers/auth_provider.dart';
 import 'package:opalmer_education/core/providers/notification_provider.dart';
 import 'package:opalmer_education/core/providers/student_provider.dart';
-import 'package:opalmer_education/core/providers/navigation_provider.dart';
 import 'package:opalmer_education/core/theme/app_colors.dart';
 import 'package:opalmer_education/student_role/Subjects/widgets/subject_card.dart';
 import 'package:opalmer_education/notification/notification.dart';
 import '../Quizzes/quiz_summary_card.dart';
+import '../Quizzes/student_quiz_main_screen.dart';
+import '../Subjects/subjects_screen.dart';
+import 'student_home_cards.dart';
 
 class StudentHomeDashboard extends ConsumerWidget {
   final VoidCallback? onOpenMenu;
@@ -38,6 +40,8 @@ class StudentHomeDashboard extends ConsumerWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   const SizedBox(height: 10),
+                  const StudentHomeCards(),
+                  const SizedBox(height: 18),
                   _buildSectionHeader(context, ref, "Classes"),
                   const SizedBox(height: 16),
                   _buildClassesList(ref),
@@ -87,11 +91,13 @@ class StudentHomeDashboard extends ConsumerWidget {
           ),
           TextButton(
             onPressed: () {
-              if (title == "Classes") {
-                ref.read(studentTabIndexProvider.notifier).state = 1;
-              } else if (title == "Quizzes") {
-                ref.read(studentTabIndexProvider.notifier).state = 3;
-              }
+              Navigator.of(context).push(
+                MaterialPageRoute(
+                  builder: (_) => title == "Classes"
+                      ? const SubjectsScreen()
+                      : const StudentQuizMainScreen(),
+                ),
+              );
             },
             child: const Text(
               "View All",

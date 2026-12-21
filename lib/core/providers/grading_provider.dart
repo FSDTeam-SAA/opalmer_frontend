@@ -49,6 +49,7 @@ class GradingNotifier extends StateNotifier<AsyncValue<void>> {
     required List<Map<String, dynamic>> questions,
     int? time,
     String? image,
+    String? resultsMode,
     bool publish = false,
   }) async {
     state = const AsyncValue.loading();
@@ -59,6 +60,7 @@ class GradingNotifier extends StateNotifier<AsyncValue<void>> {
         title: title,
         time: time,
         image: image,
+        resultsMode: resultsMode,
       );
 
       final sessionId = session['_id'];
@@ -91,6 +93,7 @@ class GradingNotifier extends StateNotifier<AsyncValue<void>> {
     required String title,
     required List<Map<String, dynamic>> questions,
     int? time,
+    String? resultsMode,
     bool publish = false,
   }) async {
     state = const AsyncValue.loading();
@@ -99,6 +102,7 @@ class GradingNotifier extends StateNotifier<AsyncValue<void>> {
         sessionId: sessionId,
         title: title,
         time: time,
+        resultsMode: resultsMode,
       );
 
       await _service.upsertQuestions(

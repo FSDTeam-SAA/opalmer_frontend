@@ -137,7 +137,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
     return Scaffold(
       backgroundColor: Colors.white,
       appBar: ChatScreenAppBar(
-        title: widget.session.title,
+        title: widget.session.displayTitle,
         avatarUrl: widget.session.avatarUrl,
         showActions: widget.session.type == ChatSessionType.direct && !blocked,
         onBack: () => Navigator.pop(context),

@@ -108,7 +108,9 @@ class _ContactTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final name = contact['username'] ?? contact['name'] ?? 'User';
+    final baseName = contact['username'] ?? contact['name'] ?? 'User';
+    final schoolId = contact['Id']?.toString().trim() ?? '';
+    final name = schoolId.isEmpty ? baseName : '$baseName · ID $schoolId';
     final rawAvatar = contact['avatar'] ?? contact['imageUrl'];
     String? avatarUrl;
     if (rawAvatar is String) {
@@ -133,7 +135,8 @@ class _ContactTile extends StatelessWidget {
                     radius: 28,
                     backgroundColor: Colors.grey.shade200,
                     backgroundImage: NetworkImage(
-                        ApiConstants.buildImageUrl(avatarUrl)),
+                      ApiConstants.buildImageUrl(avatarUrl),
+                    ),
                     onBackgroundImageError: (error, stackTrace) {},
                   )
                 else

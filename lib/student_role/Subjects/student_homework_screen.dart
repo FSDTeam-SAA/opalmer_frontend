@@ -1,5 +1,4 @@
 import 'package:opalmer_education/core/responsive/responsive.dart';
-import 'package:opalmer_education/core/widgets/app_home_button.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:opalmer_education/core/models/student_models.dart';
@@ -7,6 +6,7 @@ import 'package:opalmer_education/core/providers/student_provider.dart';
 import 'package:opalmer_education/core/theme/app_colors.dart';
 import 'package:opalmer_education/student_role/Subjects/widgets/homework_card.dart';
 import 'package:opalmer_education/student_role/Subjects/widgets/group_member_card.dart';
+import 'package:opalmer_education/student_role/widgets/student_page.dart';
 
 class StudentHomeworkScreen extends ConsumerStatefulWidget {
   const StudentHomeworkScreen({super.key});
@@ -102,41 +102,9 @@ class _StudentHomeworkScreenState extends ConsumerState<StudentHomeworkScreen> {
     );
   }
 
-  PreferredSizeWidget _buildAppBar(BuildContext context) {
-    return AppBar(
-      actions: [const AppHomeButton()],
-      backgroundColor: Colors.white,
-      elevation: 0,
-      leading: Padding(
-        padding: const EdgeInsets.only(left: 16),
-        child: Center(
-          child: GestureDetector(
-            onTap: () => Navigator.pop(context),
-            child: Container(
-              padding: const EdgeInsets.all(8),
-              decoration: const BoxDecoration(
-                color: AppColors.primaryMid,
-                shape: BoxShape.circle,
-              ),
-              child: const Icon(
-                Icons.arrow_back,
-                color: Colors.white,
-                size: 20,
-              ),
-            ),
-          ),
-        ),
-      ),
-      title: const Text(
-        "Assignments",
-        style: TextStyle(
-          fontSize: 22,
-          fontWeight: FontWeight.bold,
-          color: AppColors.textPrimary,
-        ),
-      ),
-    );
-  }
+  // Works both as the Assignments tab (no back action) and pushed.
+  PreferredSizeWidget _buildAppBar(BuildContext context) =>
+      studentAppBar('Assignments');
 
   Widget _buildTabToggle() {
     return Center(

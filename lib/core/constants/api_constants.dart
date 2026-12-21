@@ -84,6 +84,11 @@ class ApiConstants {
   static const String callLogs = '/call-logs';
   static const String myCallLogs = '/call-logs/my-logs';
 
+  // Student / parent feeds (all take ?studentId=)
+  static const String feedAnnouncements = '/feed/announcements';
+  static const String feedResources = '/feed/resources';
+  static const String feedHomeworkHelp = '/feed/homework-help';
+
   static String buildImageUrl(String? path) {
     if (path == null || path.isEmpty) return '';
     if (path.startsWith('http')) return path;

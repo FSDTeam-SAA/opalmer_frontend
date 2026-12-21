@@ -174,7 +174,8 @@ class _ChatSessionSlidableItemState extends State<ChatSessionSlidableItem>
                       CircleAvatar(
                         radius: 28,
                         backgroundImage: NetworkImage(
-                            ApiConstants.buildImageUrl(session.avatarUrl!)),
+                          ApiConstants.buildImageUrl(session.avatarUrl!),
+                        ),
                       )
                     else
                       Container(
@@ -198,12 +199,16 @@ class _ChatSessionSlidableItemState extends State<ChatSessionSlidableItem>
                           Row(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
-                              Text(
-                                session.title,
-                                style: const TextStyle(
-                                  fontWeight: FontWeight.bold,
-                                  fontSize: 16,
-                                  color: Color(0xFF222222),
+                              Flexible(
+                                child: Text(
+                                  session.displayTitle,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: const TextStyle(
+                                    fontWeight: FontWeight.bold,
+                                    fontSize: 16,
+                                    color: Color(0xFF222222),
+                                  ),
                                 ),
                               ),
                               Text(

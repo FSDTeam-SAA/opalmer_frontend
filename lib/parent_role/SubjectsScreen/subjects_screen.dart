@@ -1,13 +1,13 @@
 import 'package:opalmer_education/core/responsive/responsive.dart';
-import 'package:opalmer_education/core/widgets/app_home_button.dart';
-import 'dart:convert';
-
 import 'package:material_ui/material_ui.dart';
 import 'package:opalmer_education/core/constants/api_constants.dart';
 import 'package:opalmer_education/core/services/api_client.dart';
-import 'package:opalmer_education/core/services/secure_storage_service.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:opalmer_education/parent_role/providers/selected_child_provider.dart';
+import 'package:opalmer_education/parent_role/widgets/parent_page_header.dart';
 import 'package:opalmer_education/core/theme/app_colors.dart';
-import 'package:opalmer_education/parent_role/SubjectsScreen/models/subject.dart';
+import 'package:opalmer_education/parent_role/SubjectsScreen/models/subject.dart'
+    hide ChildProfile;
 import 'package:opalmer_education/parent_role/SubjectsScreen/subject_detail_screen.dart';
 import 'homework_screen.dart';
 import 'attendance_screen.dart';
@@ -30,7 +30,11 @@ enum ParentStudyFeature {
   const ParentStudyFeature(this.title, this.icon);
 }
 
-class SubjectsScreen extends StatefulWidget {
+/// Subjects of the selected child (global [selectedChildProvider]); tapping
+/// one opens the page for [feature]. Used as the parent "Grades" tab and for
+/// the Assignments / Attendance / Behavior / ... menu entries.
+class SubjectsScreen extends ConsumerStatefulWidget {
+  /// When set, this child becomes the selected child for every parent screen.
   final String initialChildId;
   final String? initialChildName;
   final ParentStudyFeature feature;
@@ -43,77 +47,51 @@ class SubjectsScreen extends StatefulWidget {
   });
 
   @override
-  State<SubjectsScreen> createState() => _SubjectsScreenState();
+  ConsumerState<SubjectsScreen> createState() => _SubjectsScreenState();
 }
 
-class _SubjectsScreenState extends State<SubjectsScreen> {
+class _SubjectsScreenState extends ConsumerState<SubjectsScreen> {
   final ApiClient _api = ApiClient();
-  final SecureStorageService _storage = SecureStorageService();
 
-  late String _selectedChildId;
-  List<ChildProfile> _children = [];
+  /// Child whose subjects are loaded (or loading); null before the first load.
+  String? _loadedFor;
   List<Subject> _subjects = [];
-  bool _isLoadingChildren = true;
   bool _isLoadingSubjects = true;
   String? _loadError;
+
+  String get _selectedChildId => ref.read(selectedChildIdValueProvider);
 
   @override
   void initState() {
     super.initState();
-    _selectedChildId = widget.initialChildId;
-    _loadChildren();
-    if (_selectedChildId.isNotEmpty) _loadSubjects(_selectedChildId);
+    if (widget.initialChildId.isNotEmpty) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        ref
+            .read(selectedChildIdProvider.notifier)
+            .select(widget.initialChildId);
+      });
+    }
   }
 
-  Future<void> _loadChildren() async {
-    if (mounted) setState(() => _loadError = null);
-    try {
-      final userData = await _storage.getUserData();
-      if (userData == null) throw StateError('Sign in required');
-      final parentId =
-          (jsonDecode(userData)['id'] ?? jsonDecode(userData)['_id'])
-              .toString();
-
-      final response = await _api.get(ApiConstants.childrenByParent(parentId));
-      final List relations =
-          (response.data is Map && response.data['data'] is Map)
-          ? (response.data['data']['children'] as List? ?? const [])
-          : const [];
-
-      final children = relations
-          .map((rel) {
-            final child = rel['childId'];
-            if (child is! Map) return null;
-            return ChildProfile.fromJson(Map<String, dynamic>.from(child));
-          })
-          .whereType<ChildProfile>()
-          .toList();
-
-      if (!mounted) return;
-      setState(() {
-        _children = children;
-      });
-      if (_selectedChildId.isEmpty && children.isNotEmpty) {
-        _selectedChildId = children.first.id;
-        await _loadSubjects(_selectedChildId);
-      } else if (children.isEmpty) {
-        setState(() => _isLoadingSubjects = false);
-      }
-    } catch (e) {
-      debugPrint('Failed to load children list: $e');
-      if (mounted) {
-        setState(
-          () => _loadError = 'Unable to load students. Please try again.',
-        );
-      }
-    } finally {
-      if (mounted) {
-        setState(() {
-          _isLoadingChildren = false;
-          if (_selectedChildId.isEmpty) _isLoadingSubjects = false;
-        });
-      }
+  void _syncSelection(String childId) {
+    if (childId == _loadedFor) return;
+    _loadedFor = childId;
+    if (childId.isEmpty) {
+      _subjects = [];
+      _isLoadingSubjects = false;
+      return;
     }
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted && childId == _selectedChildId) _loadSubjects(childId);
+    });
+  }
+
+  Future<void> _reloadChildren() async {
+    ref.invalidate(linkedChildrenProvider);
+    try {
+      await ref.read(linkedChildrenProvider.future);
+    } catch (_) {}
   }
 
   Future<void> _loadSubjects(String childId) async {
@@ -141,11 +119,11 @@ class _SubjectsScreenState extends State<SubjectsScreen> {
       if (mounted && childId == _selectedChildId) {
         setState(() {
           _subjects = [];
-          _loadError = 'Unable to load subjects. Please try again.';
+          _loadError = ApiClient.errorMessage(
+            e,
+            fallback: 'Unable to load subjects. Please try again.',
+          );
         });
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text('Failed to load subjects: $e')));
       }
     } finally {
       if (mounted && childId == _selectedChildId) {
@@ -154,17 +132,10 @@ class _SubjectsScreenState extends State<SubjectsScreen> {
     }
   }
 
-  void _onSelectChild(String childId) {
-    if (childId == _selectedChildId) return;
-    setState(() => _selectedChildId = childId);
-    _loadSubjects(childId);
-  }
-
   String _selectedChildName() {
-    for (final c in _children) {
-      if (c.id == _selectedChildId) return c.name;
-    }
-    return widget.initialChildName ?? '';
+    return ref.read(selectedChildProvider)?.name ??
+        widget.initialChildName ??
+        '';
   }
 
   void _openSubjectDetail(Subject subject) {
@@ -232,82 +203,40 @@ class _SubjectsScreenState extends State<SubjectsScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final childrenAsync = ref.watch(linkedChildrenProvider);
+    final childId = ref.watch(selectedChildIdValueProvider);
+    _syncSelection(childId);
+    final waitingForChildren = childId.isEmpty && childrenAsync.isLoading;
+    final childrenError = childId.isEmpty && childrenAsync.hasError
+        ? ApiClient.errorMessage(
+            childrenAsync.error!,
+            fallback: 'Unable to load students. Please try again.',
+          )
+        : null;
+    final loadError = childrenError ?? _loadError;
     return Scaffold(
       backgroundColor: const Color(0xFFFAFAFA),
       body: ResponsiveBody(
         child: SafeArea(
           child: Column(
             children: [
-              // ── Header ──
-              Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 20,
-                  vertical: 16,
-                ),
-                child: AppPageHeader(
-                  children: [
-                    GestureDetector(
-                      onTap: () => Navigator.pop(context),
-                      child: Container(
-                        width: 40,
-                        height: 40,
-                        decoration: const BoxDecoration(
-                          color: AppColors.primaryMid,
-                          shape: BoxShape.circle,
-                        ),
-                        child: const Icon(
-                          Icons.arrow_back,
-                          color: Colors.white,
-                          size: 24,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 16),
-                    Text(
-                      widget.feature.title,
-                      style: TextStyle(
-                        fontSize: 22,
-                        fontWeight: FontWeight.bold,
-                        color: Color(0xFF222222),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
+              ParentPageHeader(title: widget.feature.title),
 
-              // ── Child Selector ──
-              SizedBox(
-                height: 56,
-                child: _isLoadingChildren && _children.isEmpty
-                    ? const Center(
-                        child: SizedBox(
-                          width: 24,
-                          height: 24,
-                          child: CircularProgressIndicator(strokeWidth: 2),
-                        ),
-                      )
-                    : ListView.builder(
-                        scrollDirection: Axis.horizontal,
-                        padding: const EdgeInsets.symmetric(horizontal: 20),
-                        itemCount: _children.length,
-                        itemBuilder: (context, index) =>
-                            _buildChildChip(_children[index]),
-                      ),
-              ),
-
-              const SizedBox(height: 12),
+              const SizedBox(height: 4),
 
               // ── Subjects List ──
               Expanded(
-                child: _isLoadingSubjects
+                child:
+                    (_isLoadingSubjects && childId.isNotEmpty) ||
+                        waitingForChildren
                     ? const Center(child: CircularProgressIndicator())
-                    : _loadError != null
+                    : loadError != null
                     ? Center(
                         child: TextButton(
-                          onPressed: () => _selectedChildId.isEmpty
-                              ? _loadChildren()
-                              : _loadSubjects(_selectedChildId),
-                          child: Text('$_loadError Retry'),
+                          onPressed: () => childId.isEmpty
+                              ? _reloadChildren()
+                              : _loadSubjects(childId),
+                          child: Text('$loadError Retry'),
                         ),
                       )
                     : _subjects.isEmpty
@@ -333,72 +262,9 @@ class _SubjectsScreenState extends State<SubjectsScreen> {
     );
   }
 
-  /// Selectable pill (avatar + name) for each linked child.
-  Widget _buildChildChip(ChildProfile child) {
-    final isSelected = _selectedChildId == child.id;
-    return Semantics(
-      label: 'Select ${child.name}',
-      button: true,
-      selected: isSelected,
-      child: GestureDetector(
-        onTap: () => _onSelectChild(child.id),
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 200),
-          margin: const EdgeInsets.only(right: 10, top: 4, bottom: 4),
-          padding: const EdgeInsets.fromLTRB(4, 4, 16, 4),
-          decoration: BoxDecoration(
-            color: isSelected ? AppColors.primaryMid : Colors.white,
-            borderRadius: BorderRadius.circular(30),
-            border: Border.all(
-              color: isSelected
-                  ? AppColors.primaryMid
-                  : AppColors.primaryMid.withValues(alpha: 0.2),
-            ),
-            boxShadow: isSelected
-                ? [
-                    BoxShadow(
-                      color: AppColors.primaryMid.withValues(alpha: 0.25),
-                      blurRadius: 10,
-                      offset: const Offset(0, 3),
-                    ),
-                  ]
-                : null,
-          ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              CircleAvatar(
-                radius: 18,
-                backgroundImage: _avatarProvider(child.imageUrl),
-                backgroundColor: Colors.grey.shade200,
-                child: child.imageUrl.isEmpty
-                    ? _initialFallback(child.name)
-                    : null,
-              ),
-              const SizedBox(width: 8),
-              ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 140),
-                child: Text(
-                  child.name,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w600,
-                    color: isSelected ? Colors.white : const Color(0xFF333333),
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
   /// Friendly empty state; pull down or tap Refresh to check again.
   Widget _buildEmptyState() {
-    final noChildren = _children.isEmpty;
+    final noChildren = _selectedChildId.isEmpty;
     final name = _selectedChildName();
     final title = noChildren ? 'No linked students' : 'No subjects yet';
     final message = noChildren
@@ -408,7 +274,7 @@ class _SubjectsScreenState extends State<SubjectsScreen> {
 
     return RefreshIndicator(
       onRefresh: () =>
-          noChildren ? _loadChildren() : _loadSubjects(_selectedChildId),
+          noChildren ? _reloadChildren() : _loadSubjects(_selectedChildId),
       child: LayoutBuilder(
         builder: (context, constraints) => SingleChildScrollView(
           physics: const AlwaysScrollableScrollPhysics(),
@@ -458,7 +324,7 @@ class _SubjectsScreenState extends State<SubjectsScreen> {
                     const SizedBox(height: 20),
                     OutlinedButton.icon(
                       onPressed: () => noChildren
-                          ? _loadChildren()
+                          ? _reloadChildren()
                           : _loadSubjects(_selectedChildId),
                       icon: const Icon(Icons.refresh, size: 18),
                       label: const Text('Refresh'),

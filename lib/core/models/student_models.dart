@@ -345,6 +345,10 @@ class QuizResultModel {
   final String status;
   final DateTime? createdAt;
 
+  /// The result as the server sent it (answers, totals, grade status), so a
+  /// released grade can be reviewed question by question.
+  final Map<String, dynamic> raw;
+
   QuizResultModel({
     required this.id,
     this.quizId,
@@ -354,6 +358,7 @@ class QuizResultModel {
     required this.percentage,
     required this.status,
     this.createdAt,
+    this.raw = const {},
   });
 
   factory QuizResultModel.fromJson(Map<String, dynamic> json) {
@@ -383,6 +388,7 @@ class QuizResultModel {
       createdAt: json['createdAt'] != null
           ? DateTime.parse(json['createdAt'])
           : null,
+      raw: json,
     );
   }
 }
@@ -394,22 +400,45 @@ class QuizSubmissionResult {
   final double percentage;
   final List<QuizAnswerSummary> answers;
 
+  /// True when the server graded and released the result on submit
+  /// (quiz `resultsMode: 'immediate'`).
+  final bool autoGraded;
+  final String? resultId;
+  final String? quizTitle;
+
   QuizSubmissionResult({
     this.gradeStatus = 'pending_review',
     required this.correctCount,
     required this.totalQuestions,
     required this.percentage,
     required this.answers,
+    this.autoGraded = false,
+    this.resultId,
+    this.quizTitle,
   });
+
+  bool get isReleased => gradeStatus == 'released';
 
   factory QuizSubmissionResult.fromJson(Map<String, dynamic> json) {
     var answerList = json['answers'] as List? ?? [];
+    final progress = json['progress'];
+    final quiz = json['quizId'];
     return QuizSubmissionResult(
       gradeStatus: json['gradeStatus']?.toString() ?? 'pending_review',
-      correctCount: (json['correctCount'] ?? 0).toInt(),
-      totalQuestions: (json['totalQuestions'] ?? 0).toInt(),
+      correctCount: (json['correctCount'] ?? json['score'] ?? 0).toInt(),
+      totalQuestions:
+          (json['totalQuestions'] ??
+                  (progress is Map ? progress['totalQuestions'] : null) ??
+                  0)
+              .toInt(),
       percentage: (json['percentage'] ?? 0).toDouble(),
-      answers: answerList.map((e) => QuizAnswerSummary.fromJson(e)).toList(),
+      answers: answerList
+          .whereType<Map>()
+          .map((e) => QuizAnswerSummary.fromJson(Map<String, dynamic>.from(e)))
+          .toList(),
+      autoGraded: json['autoGraded'] == true,
+      resultId: json['_id']?.toString(),
+      quizTitle: quiz is Map ? quiz['title']?.toString() : null,
     );
   }
 }

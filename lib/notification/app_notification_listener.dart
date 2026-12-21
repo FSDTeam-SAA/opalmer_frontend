@@ -4,7 +4,8 @@ import 'package:opalmer_education/core/navigation/app_navigator.dart';
 import 'package:opalmer_education/core/providers/auth_provider.dart';
 import 'package:opalmer_education/core/providers/notification_provider.dart';
 import 'package:opalmer_education/core/theme/app_colors.dart';
-import 'notification.dart';
+import 'package:opalmer_education/core/models/notification_model.dart';
+import 'notification_router.dart';
 
 /// Keeps the notification stream alive for the whole signed-in session.
 ///
@@ -57,7 +58,8 @@ class _AppNotificationListenerState
     });
   }
 
-  void _showToast(String message) {
+  void _showToast(NotificationModel notification) {
+    final message = notification.message;
     final messenger = ScaffoldMessenger.maybeOf(context);
     if (messenger == null) return;
     messenger
@@ -92,9 +94,12 @@ class _AppNotificationListenerState
           action: SnackBarAction(
             label: 'View',
             textColor: Colors.white,
-            onPressed: () => appNavigatorKey.currentState?.push(
-              MaterialPageRoute(builder: (_) => const NotificationScreen()),
-            ),
+            // Opens the item the notification is about (deep link).
+            onPressed: () {
+              final navContext = appNavigatorKey.currentContext;
+              if (navContext == null) return;
+              openNotification(navContext, ref, notification);
+            },
           ),
         ),
       );
@@ -119,7 +124,7 @@ class _AppNotificationListenerState
       // A full reload replaces the list; only a pushed item lands at the top
       // while the previous list was already populated.
       if (isNew && next.items.length == previous.items.length + 1) {
-        _showToast(newest.message);
+        _showToast(newest);
       }
     });
 

@@ -1,7 +1,7 @@
 import 'package:opalmer_education/core/responsive/responsive.dart';
 import 'package:opalmer_education/core/widgets/app_home_button.dart';
 import 'package:material_ui/material_ui.dart';
-import 'scan_document.dart';
+import 'scan_grade_screen.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import '../../core/providers/teacher_provider.dart';
@@ -63,12 +63,15 @@ class _GradingProgressScreenState extends ConsumerState<GradingProgressScreen> {
             padding: const EdgeInsets.only(right: 20),
             child: Center(
               child: IconButton(
-                tooltip: 'Scan document',
+                tooltip: 'Scan answer sheet to grade',
                 onPressed: () {
                   Navigator.push(
                     context,
                     MaterialPageRoute(
-                      builder: (_) => const ScanDocumentScreen(),
+                      builder: (_) => ScanToGradeScreen(
+                        classId: widget.classId,
+                        studentId: widget.studentId,
+                      ),
                     ),
                   );
                 },

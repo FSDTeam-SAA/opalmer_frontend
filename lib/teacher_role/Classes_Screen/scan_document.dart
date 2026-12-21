@@ -8,7 +8,17 @@ import 'ocr_result_screen.dart';
 
 class ScanDocumentScreen extends StatefulWidget {
   final Future<List<CameraDescription>> Function()? loadCameras;
-  const ScanDocumentScreen({super.key, this.loadCameras});
+
+  /// When true the screen only captures: it pops with the image path
+  /// instead of running on-device text recognition (used by scan-to-grade).
+  final bool returnImagePath;
+  final String title;
+  const ScanDocumentScreen({
+    super.key,
+    this.loadCameras,
+    this.returnImagePath = false,
+    this.title = 'Scan Document',
+  });
 
   @override
   State<ScanDocumentScreen> createState() => _ScanDocumentScreenState();
@@ -184,6 +194,10 @@ class _ScanDocumentScreenState extends State<ScanDocumentScreen>
 
   Future<void> _processImage(String path) async {
     if (!mounted) return;
+    if (widget.returnImagePath) {
+      Navigator.pop(context, path);
+      return;
+    }
     setState(() => _isProcessing = true);
 
     final textRecognizer = TextRecognizer(script: TextRecognitionScript.latin);
@@ -229,8 +243,8 @@ class _ScanDocumentScreenState extends State<ScanDocumentScreen>
           onPressed: () => Navigator.pop(context),
           icon: const Icon(Icons.arrow_back, color: Color(0xFF871DAD)),
         ),
-        title: const Text(
-          "Scan Document",
+        title: Text(
+          widget.title,
           style: TextStyle(color: Colors.black, fontWeight: FontWeight.bold),
         ),
       ),

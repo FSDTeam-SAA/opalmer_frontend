@@ -148,7 +148,9 @@ class AttendedStudentsScreen extends ConsumerWidget {
                         },
                   child: _buildStudentCard(
                     name: name,
-                    details: "Grade $grade",
+                    details: student is Map && student['Id'] != null
+                        ? "ID ${student['Id']} · Grade $grade"
+                        : "Grade $grade",
                     progress: progress,
                     sideColor: sideColor,
                     imageUrl: imageUrl,

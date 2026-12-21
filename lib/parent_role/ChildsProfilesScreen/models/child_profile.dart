@@ -5,6 +5,9 @@ class ChildProfile {
   final String? relationId;
   final String? mongoId; // Mongo ObjectId for API endpoints that use findById
   final String? studentId;
+
+  /// School-issued student ID (`Id` from the API); shown next to the name.
+  final String? schoolId;
   final String name;
   final String gradeAge;
   final double progress;
@@ -19,6 +22,7 @@ class ChildProfile {
     this.relationId,
     this.mongoId,
     this.studentId,
+    this.schoolId,
     required this.name,
     required this.gradeAge,
     required this.progress,
@@ -64,6 +68,9 @@ class ChildProfile {
       relationId: relationId,
       mongoId: json['_id']?.toString(),
       studentId: json['Id'] ?? json['_id'],
+      schoolId: (json['Id']?.toString().trim().isNotEmpty ?? false)
+          ? json['Id'].toString().trim()
+          : null,
       name: json['username'] ?? 'Unknown',
       gradeAge:
           'Grade ${json['gradeLevel'] ?? 'N/A'} - Age ${json['age'] ?? 'N/A'}',
@@ -73,10 +80,11 @@ class ChildProfile {
       tagColor: tColor,
       barColor: AppColors.primaryMid,
       leftBorderColor: lBorderColor,
-      imageUrl:
-          (json['avatar'] != null &&
-              json['avatar']['url'] != null &&
-              json['avatar']['url'].toString().isNotEmpty)
+      imageUrl: json['avatar'] is String
+          ? json['avatar'] as String
+          : (json['avatar'] is Map &&
+                json['avatar']['url'] != null &&
+                json['avatar']['url'].toString().isNotEmpty)
           ? json['avatar']['url']
           : '',
     );

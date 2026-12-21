@@ -34,7 +34,9 @@ class _StudentDetailScreenState extends State<StudentDetailScreen> {
     super.dispose();
   }
 
-  Future<void> _load() async {
+  /// Fetches the result. With [resetForm] false only the stored state
+  /// (status, saved score) refreshes and the teacher's typing is kept.
+  Future<void> _load({bool resetForm = true}) async {
     try {
       final response = await _api.get('/grading/results/${widget.resultId}');
       final result = Map<String, dynamic>.from(response.data['data']['result']);
@@ -42,21 +44,77 @@ class _StudentDetailScreenState extends State<StudentDetailScreen> {
       setState(() {
         _result = result;
         _error = null;
-        _score.text = '${result['score'] ?? 0}';
-        _feedback.text = result['feedback']?.toString() ?? '';
+        if (resetForm) {
+          _score.text = '${result['score'] ?? 0}';
+          _feedback.text = result['feedback']?.toString() ?? '';
+        }
       });
-    } catch (_) {
-      if (mounted) setState(() => _error = 'Unable to load this submission.');
+    } catch (error) {
+      if (mounted && (resetForm || _result == null)) {
+        setState(
+          () => _error = ApiClient.errorMessage(
+            error,
+            fallback: 'Unable to load this submission.',
+          ),
+        );
+      }
     }
   }
 
-  Future<void> _save(bool release) async {
+  String get _status => _result?['gradeStatus']?.toString() ?? 'pending_review';
+
+  bool get _scoreChanged {
+    final saved = (_result?['score'] as num?)?.toDouble();
+    return double.tryParse(_score.text.trim()) != saved;
+  }
+
+  /// True when the form differs from what the server has stored.
+  bool get _edited =>
+      _scoreChanged ||
+      _feedback.text != (_result?['feedback']?.toString() ?? '');
+
+  /// Checks the form before sending it; returns a message or null.
+  String? _validate() {
+    final score = double.tryParse(_score.text.trim());
+    final total =
+        (_result?['progress']?['totalQuestions'] as num?) ??
+        ((_result?['answers'] as List?)?.length ?? 0);
+    if (score == null) return 'Enter a score.';
+    if (score < 0 || score > total) {
+      return 'The score must be between 0 and $total.';
+    }
+    if (_scoreChanged && _reason.text.trim().length < 3) {
+      return 'You changed the score: enter a reason for the change.';
+    }
+    return null;
+  }
+
+  Future<void> _review() => _api.patch(
+    '/grading/results/${widget.resultId}/review',
+    data: {
+      'score': double.tryParse(_score.text.trim()),
+      'feedback': _feedback.text,
+      'reason': _reason.text.trim(),
+    },
+  );
+
+  /// Saves the review, and with [publish] also releases the grade to the
+  /// student and parents. A grade must be reviewed before it can be
+  /// released, so publishing saves the review first whenever it is needed.
+  Future<void> _submit({required bool publish}) async {
+    final problem = _validate();
+    if (problem != null) {
+      setState(() => _error = problem);
+      return;
+    }
+    final wasReleased = _status == 'released';
     setState(() {
       _busy = true;
       _error = null;
     });
     try {
-      if (release) {
+      if (!publish || _status != 'reviewed' || _edited) await _review();
+      if (publish) {
         await _api.post(
           '/grading/results/${widget.resultId}/release',
           data: {
@@ -64,33 +122,57 @@ class _StudentDetailScreenState extends State<StudentDetailScreen> {
             'notifyParent': _notifyParent,
           },
         );
-      } else {
-        await _api.dio.patch(
-          '/grading/results/${widget.resultId}/review',
-          data: {
-            'score': double.tryParse(_score.text),
-            'feedback': _feedback.text,
-            'reason': _reason.text,
-          },
-        );
       }
+      _reason.clear();
       await _load();
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(release ? 'Grade published' : 'Review saved')),
+          SnackBar(
+            content: Text(
+              publish
+                  ? 'Grade published. The student and parents can see it now.'
+                  : wasReleased
+                  ? 'Changes saved. The student and parents see the updated grade.'
+                  : 'Review saved. Publish it when the student and parents should see it.',
+            ),
+          ),
         );
       }
     } catch (error) {
+      // A review saved before a failed release is still on the server:
+      // reload so the screen shows the real status.
+      await _load(resetForm: false);
       if (mounted) {
         setState(
-          () => _error =
-              'Unable to save. Check the score and enter a reason for an override.',
+          () => _error = ApiClient.errorMessage(
+            error,
+            fallback: publish
+                ? 'The grade could not be published. Please retry.'
+                : 'The review could not be saved. Please retry.',
+          ),
         );
       }
     } finally {
       if (mounted) setState(() => _busy = false);
     }
   }
+
+  String get _statusLabel => switch (_status) {
+    'released' => 'Published: the student and parents can see this grade.',
+    'reviewed' => 'Reviewed, not published yet: only teachers can see it.',
+    _ => 'Needs review: auto-graded, not visible to the student or parents.',
+  };
+
+  String get _publishHint => switch (_status) {
+    'released' when _edited =>
+      'This grade is published: saved changes are visible to the student '
+          'and parents right away.',
+    'released' => 'Already published.',
+    'reviewed' when !_edited => 'Ready to publish.',
+    _ =>
+      'Publishing saves your review first, then shows the grade to the '
+          'student and parents.',
+  };
 
   @override
   Widget build(BuildContext context) {
@@ -123,10 +205,20 @@ class _StudentDetailScreenState extends State<StudentDetailScreen> {
                     '${result['studentId']?['username'] ?? 'Student'} · ${result['studentId']?['Id'] ?? ''}',
                     style: Theme.of(context).textTheme.titleLarge,
                   ),
-                  Text('Status: ${result['gradeStatus'] ?? 'pending_review'}'),
+                  const SizedBox(height: 8),
+                  Text(
+                    _statusLabel,
+                    style: TextStyle(
+                      color: _status == 'released'
+                          ? Colors.green.shade700
+                          : Colors.orange.shade800,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
                   const SizedBox(height: 16),
                   TextField(
                     controller: _score,
+                    onChanged: (_) => setState(() {}),
                     keyboardType: const TextInputType.numberWithOptions(
                       decimal: true,
                     ),
@@ -137,12 +229,16 @@ class _StudentDetailScreenState extends State<StudentDetailScreen> {
                   ),
                   TextField(
                     controller: _reason,
-                    decoration: const InputDecoration(
+                    decoration: InputDecoration(
                       labelText: 'Reason for overriding the score',
+                      helperText: _scoreChanged
+                          ? 'Required because you changed the score'
+                          : null,
                     ),
                   ),
                   TextField(
                     controller: _feedback,
+                    onChanged: (_) => setState(() {}),
                     maxLines: 3,
                     decoration: const InputDecoration(
                       labelText: 'Feedback for student and parent',
@@ -165,10 +261,6 @@ class _StudentDetailScreenState extends State<StudentDetailScreen> {
                   if (_error != null)
                     Text(_error!, style: const TextStyle(color: Colors.red)),
                   const SizedBox(height: 12),
-                  FilledButton(
-                    onPressed: _busy ? null : () => _save(false),
-                    child: const Text('Save review'),
-                  ),
                   CheckboxListTile(
                     value: _notifyStudent,
                     onChanged: (value) =>
@@ -181,12 +273,40 @@ class _StudentDetailScreenState extends State<StudentDetailScreen> {
                         setState(() => _notifyParent = value ?? true),
                     title: const Text('Notify parent'),
                   ),
-                  FilledButton(
-                    onPressed: _busy || result['gradeStatus'] != 'reviewed'
-                        ? null
-                        : () => _save(true),
-                    child: const Text('Publish reviewed grade'),
+                  Text(
+                    _publishHint,
+                    style: Theme.of(context).textTheme.bodySmall,
                   ),
+                  const SizedBox(height: 8),
+                  FilledButton(
+                    onPressed: _busy || (_status == 'released' && !_edited)
+                        ? null
+                        // A published grade stays published when edited.
+                        : () => _submit(publish: _status != 'released'),
+                    child: _busy
+                        ? const SizedBox.square(
+                            dimension: 18,
+                            child: CircularProgressIndicator(strokeWidth: 2),
+                          )
+                        : Text(
+                            _status != 'released'
+                                ? 'Review & publish'
+                                : _edited
+                                ? 'Save changes'
+                                : 'Published',
+                          ),
+                  ),
+                  const SizedBox(height: 8),
+                  if (_status != 'released')
+                    OutlinedButton(
+                      onPressed:
+                          _busy || (_status != 'pending_review' && !_edited)
+                          ? null
+                          : () => _submit(publish: false),
+                      child: const Text(
+                        'Save review only (don\'t publish yet)',
+                      ),
+                    ),
                 ],
               ),
       ),

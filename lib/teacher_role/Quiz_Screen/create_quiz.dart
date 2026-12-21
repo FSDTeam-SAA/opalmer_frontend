@@ -9,6 +9,7 @@ import 'package:opalmer_education/core/providers/grading_provider.dart';
 import 'package:opalmer_education/core/providers/teacher_provider.dart';
 import '../../core/services/attachment_service.dart';
 import 'edit_quiz.dart';
+import 'results_mode_selector.dart';
 
 class CreateQuizScreen extends ConsumerStatefulWidget {
   const CreateQuizScreen({super.key});
@@ -25,6 +26,7 @@ class _CreateQuizScreenState extends ConsumerState<CreateQuizScreen> {
   bool _isGenerating = false;
   bool _isCreatingManual = false;
   String? _selectedClassId;
+  String _resultsMode = ResultsMode.teacherReview;
   final ImagePicker _imagePicker = ImagePicker();
   String _coverImageUrl = '';
   bool _isUploadingCover = false;
@@ -188,6 +190,7 @@ class _CreateQuizScreenState extends ConsumerState<CreateQuizScreen> {
           questions: questionsPayload,
           time: int.tryParse(_timeController.text),
           image: _effectiveCoverImage,
+          resultsMode: _resultsMode,
           publish: publish,
         );
 
@@ -227,6 +230,7 @@ class _CreateQuizScreenState extends ConsumerState<CreateQuizScreen> {
             title: title,
             time: time,
             image: _coverImageUrl,
+            resultsMode: _resultsMode,
           );
       ref.invalidate(teacherSessionsProvider);
       if (!mounted) return;
@@ -443,6 +447,14 @@ class _CreateQuizScreenState extends ConsumerState<CreateQuizScreen> {
                     imageUrl: q['imageUrl']?.toString() ?? '',
                   );
                 }),
+
+                const SizedBox(height: 24),
+                _buildInputLabel("Results"),
+                const SizedBox(height: 8),
+                ResultsModeSelector(
+                  value: _resultsMode,
+                  onChanged: (mode) => setState(() => _resultsMode = mode),
+                ),
               ],
             ),
 

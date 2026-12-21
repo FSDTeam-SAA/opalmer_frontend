@@ -19,6 +19,10 @@ class ChatSessionModel {
   final List<String> blockedBy;
   final List<String> mutedBy;
 
+  /// School ID (`Id`) of the other person in a direct chat, when they
+  /// have one (students). Shown next to the name.
+  final String? peerSchoolId;
+
   const ChatSessionModel({
     required this.id,
     required this.type,
@@ -35,7 +39,14 @@ class ChatSessionModel {
     this.isBlocked = false,
     this.blockedBy = const [],
     this.mutedBy = const [],
+    this.peerSchoolId,
   });
+
+  /// Title with the school ID appended, e.g. "Alex · ID TEST-1002".
+  String get displayTitle {
+    final id = peerSchoolId?.trim() ?? '';
+    return id.isEmpty ? title : '$title · ID $id';
+  }
 
   factory ChatSessionModel.fromJson(
     Map<String, dynamic> json, [
@@ -44,6 +55,7 @@ class ChatSessionModel {
     final type = _parseType(json['type']);
     String title = json['name'] ?? '';
     String? avatar = json['avatar'];
+    String? peerSchoolId;
 
     if (avatar != null && avatar.isEmpty) {
       avatar = null;
@@ -62,7 +74,7 @@ class ChatSessionModel {
         .toList();
 
     // If it's a direct room and title/avatar are missing, try to find the other participant's info
-    if (type == ChatSessionType.direct && (title.isEmpty || avatar == null)) {
+    if (type == ChatSessionType.direct) {
       final otherParticipant = rawParticipants.firstWhere((p) {
         final userData = p['userId'];
         final id = userData is Map
@@ -73,6 +85,8 @@ class ChatSessionModel {
 
       if (otherParticipant != null && otherParticipant['userId'] is Map) {
         final userData = otherParticipant['userId'] as Map;
+        final schoolId = userData['Id']?.toString().trim();
+        if (schoolId != null && schoolId.isNotEmpty) peerSchoolId = schoolId;
         if (title.isEmpty) title = userData['username'] ?? '';
         avatar ??= userData['avatar'] is Map
             ? userData['avatar']['url']
@@ -104,6 +118,7 @@ class ChatSessionModel {
       mutedBy: (json['mutedBy'] as List? ?? [])
           .map((id) => id.toString())
           .toList(),
+      peerSchoolId: peerSchoolId,
     );
   }
 
@@ -143,6 +158,7 @@ class ChatSessionModel {
       'isBlocked': isBlocked,
       'blockedBy': blockedBy,
       'mutedBy': mutedBy,
+      'peerSchoolId': peerSchoolId,
     };
   }
 
@@ -162,6 +178,7 @@ class ChatSessionModel {
     bool? isBlocked,
     List<String>? blockedBy,
     List<String>? mutedBy,
+    String? peerSchoolId,
   }) {
     return ChatSessionModel(
       id: id ?? this.id,
@@ -179,6 +196,7 @@ class ChatSessionModel {
       isBlocked: isBlocked ?? this.isBlocked,
       blockedBy: blockedBy ?? this.blockedBy,
       mutedBy: mutedBy ?? this.mutedBy,
+      peerSchoolId: peerSchoolId ?? this.peerSchoolId,
     );
   }
 }

@@ -15,6 +15,8 @@ import '../Classes_Screen/widgets/teacher_class_card.dart';
 import '../navigation/teacher_menu.dart';
 import '../Quiz_Screen/grading_tool.dart';
 import 'teacher_quick_actions.dart';
+import 'teacher_home_feed.dart';
+import '../teacher_tools_api.dart';
 
 class HomeDashboard extends ConsumerStatefulWidget {
   final VoidCallback? onOpenMenu;
@@ -198,6 +200,14 @@ class _HomeDashboardState extends ConsumerState<HomeDashboard>
     final classesAsync = ref.watch(teacherClassesProvider);
     final quizzesAsync = ref.watch(teacherQuizzesProvider);
     final user = ref.watch(authStateProvider);
+    final home = ref.watch(teacherHomeProvider).valueOrNull;
+    final homeTeacher = home?['teacher'];
+    final teacherName =
+        '${homeTeacher is Map ? homeTeacher['username'] ?? '' : ''}'.trim();
+    final subjectLine = teacherSubjectLine(
+      home,
+      classesAsync.valueOrNull ?? const [],
+    );
 
     return Scaffold(
       backgroundColor: AppColors.scaffoldBg,
@@ -207,9 +217,14 @@ class _HomeDashboardState extends ConsumerState<HomeDashboard>
           children: [
             // Keep navigation in the header; classes remain the first content.
             DashboardHeader(
-              name: user?.username ?? 'Teacher',
+              name: teacherName.isNotEmpty
+                  ? teacherName
+                  : user?.username ?? 'Teacher',
               workspace: 'Teacher workspace',
-              subtitle: 'Inspire progress, one lesson at a time.',
+              // e.g. "Ms. Johnson · Math · Grade 6"
+              subtitle: subjectLine.isEmpty
+                  ? 'Inspire progress, one lesson at a time.'
+                  : '${teacherName.isNotEmpty ? teacherName : user?.username ?? 'Teacher'} · $subjectLine',
               menuKey: const ValueKey('teacher-header-menu'),
               onOpenMenu:
                   widget.onOpenMenu ??
@@ -343,6 +358,10 @@ class _HomeDashboardState extends ConsumerState<HomeDashboard>
                     // ── Quick actions: gradebook, add behavior/assignment ──
                     const TeacherQuickActions(),
                     const SizedBox(height: 24),
+
+                    // ── Recent submissions, auto-graded, messages ──
+                    const TeacherHomeFeed(),
+                    const SizedBox(height: 4),
 
                     // ── Quizzes Section ──
                     Padding(

@@ -34,7 +34,8 @@ class ApiClient {
 
           final token = await _storage.getToken();
           final requestUri = options.uri;
-          final isApiRequest = !isExternalPath &&
+          final isApiRequest =
+              !isExternalPath &&
               (requestUri.host.isEmpty ||
                   requestUri.host == _apiBaseUri.host ||
                   requestUri.host == _apiOriginUri.host);
@@ -51,15 +52,19 @@ class ApiClient {
           debugPrint(
             'ApiClient: [${response.requestOptions.method}] RESPONSE from: ${response.requestOptions.uri}',
           );
-          debugPrint('ApiClient: [${response.requestOptions.method}] Status Code: ${response.statusCode}');
+          debugPrint(
+            'ApiClient: [${response.requestOptions.method}] Status Code: ${response.statusCode}',
+          );
           return handler.next(response);
         },
         onError: (DioException e, handler) {
           debugPrint(
             'ApiClient: [${e.requestOptions.method}] ERROR from: ${e.requestOptions.uri}',
           );
-          debugPrint('ApiClient: [${e.requestOptions.method}] Message: ${e.message}');
-          
+          debugPrint(
+            'ApiClient: [${e.requestOptions.method}] Message: ${e.message}',
+          );
+
           if (e.response?.statusCode == 401) {
             // Handle token expiration - e.g., redirect to login or refresh token
           }
@@ -71,8 +76,44 @@ class ApiClient {
 
   Dio get dio => _dio;
 
+  /// Turns a failed request into a message a person can act on: the
+  /// server's own `message` when it sent one, otherwise a reason based on
+  /// the kind of failure, otherwise [fallback].
+  static String errorMessage(
+    Object error, {
+    String fallback = 'Something went wrong. Please try again.',
+  }) {
+    if (error is! DioException) return fallback;
+    final body = error.response?.data;
+    if (body is Map && body['message'] is String) {
+      final message = (body['message'] as String).trim();
+      if (message.isNotEmpty) return message;
+    }
+    switch (error.response?.statusCode) {
+      case 401:
+        return 'Your session has expired. Please sign in again.';
+      case 403:
+        return 'You do not have permission to do this.';
+      case 404:
+        return 'This item was not found. It may have been deleted.';
+    }
+    switch (error.type) {
+      case DioExceptionType.connectionTimeout:
+      case DioExceptionType.sendTimeout:
+      case DioExceptionType.receiveTimeout:
+        return 'The request timed out. Check your connection and retry.';
+      case DioExceptionType.connectionError:
+        return 'Unable to connect. Check your internet connection and retry.';
+      default:
+        return fallback;
+    }
+  }
+
   // Generic request methods for convenience
-  Future<Response> get(String path, {Map<String, dynamic>? queryParameters}) async {
+  Future<Response> get(
+    String path, {
+    Map<String, dynamic>? queryParameters,
+  }) async {
     try {
       return await _dio.get(path, queryParameters: queryParameters);
     } catch (e) {
@@ -105,7 +146,6 @@ class ApiClient {
   }
 
   Future<Response> delete(String path) async {
-
     try {
       return await _dio.delete(path);
     } catch (e) {

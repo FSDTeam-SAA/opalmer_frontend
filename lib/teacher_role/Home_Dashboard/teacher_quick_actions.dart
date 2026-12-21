@@ -5,7 +5,10 @@ import 'package:opalmer_education/chat/screens/chat_dashboard.dart';
 import '../../core/models/teacher_class_model.dart';
 import '../../core/providers/teacher_provider.dart';
 import '../../core/theme/app_colors.dart';
+import '../navigation/teacher_materials.dart';
 import '../navigation/teacher_workspace.dart';
+import '../Quiz_Screen/create_quiz.dart';
+import '../Classes_Screen/scan_grade_screen.dart';
 
 /// Teacher home shortcuts (client: teachers see the same things as parents
 /// and can add to them, without going through many screens). Pick a class
@@ -36,6 +39,8 @@ class _TeacherQuickActionsState extends ConsumerState<TeacherQuickActions> {
       (cls) => cls.id == _classId,
       orElse: () => classes.first,
     );
+    void push(Widget page) =>
+        Navigator.push(context, MaterialPageRoute(builder: (_) => page));
 
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 20),
@@ -72,17 +77,32 @@ class _TeacherQuickActionsState extends ConsumerState<TeacherQuickActions> {
             ),
           const SizedBox(height: 10),
           GridView.count(
-            crossAxisCount: MediaQuery.of(context).size.width > 700 ? 5 : 3,
+            crossAxisCount: MediaQuery.of(context).size.width > 700 ? 4 : 3,
             shrinkWrap: true,
             physics: const NeverScrollableScrollPhysics(),
             mainAxisSpacing: 10,
             crossAxisSpacing: 10,
-            childAspectRatio: 1.25,
+            childAspectRatio: 1.1,
             children: [
               _action(
                 Icons.grid_on,
                 'Gradebook',
                 () => _open(TeacherFeature.grades, selected),
+              ),
+              _action(
+                Icons.quiz_outlined,
+                '+ Assessment',
+                () => push(const CreateQuizScreen()),
+              ),
+              _action(
+                Icons.campaign_outlined,
+                'Send Announcement',
+                () => push(TeacherAnnouncementsScreen(classData: selected)),
+              ),
+              _action(
+                Icons.document_scanner_outlined,
+                'Scan & Grade',
+                () => push(ScanToGradeScreen(classId: selected.id)),
               ),
               _action(
                 Icons.add_task,
@@ -130,6 +150,8 @@ class _TeacherQuickActionsState extends ConsumerState<TeacherQuickActions> {
             const SizedBox(height: 6),
             Text(
               label,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
               textAlign: TextAlign.center,
               style: const TextStyle(
                 fontSize: 13,

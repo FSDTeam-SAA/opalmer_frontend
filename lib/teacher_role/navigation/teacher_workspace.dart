@@ -20,6 +20,7 @@ import '../Quiz_Screen/quiz_details.dart';
 import '../../core/providers/grading_provider.dart';
 import 'teacher_materials.dart';
 import 'gradebook_grid.dart';
+import 'class_report_section.dart';
 
 enum TeacherFeature {
   assignments('Assignments', 'Create and manage class assignments'),
@@ -520,6 +521,8 @@ class TeacherReportsScreen extends ConsumerWidget {
             'Assessment performance',
             ref.watch(classPerformanceProvider(classData.id)),
           ),
+          ClassReportSection(classData: classData),
+          const SizedBox(height: 12),
           ListTile(
             title: const Text('Student performance trends'),
             subtitle: const Text(

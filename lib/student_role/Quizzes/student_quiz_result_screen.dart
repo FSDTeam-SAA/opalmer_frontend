@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/widgets/app_back_button.dart';
 import 'package:opalmer_education/core/models/student_models.dart';
 import 'package:opalmer_education/core/theme/app_colors.dart';
+import 'package:opalmer_education/student_role/Quizzes/student_quiz_review_screen.dart';
 
 class StudentQuizResultScreen extends StatelessWidget {
   final QuizSubmissionResult result;
@@ -11,7 +12,7 @@ class StudentQuizResultScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (result.gradeStatus != 'released') {
+    if (!result.isReleased) {
       return Scaffold(
         appBar: AppBar(
           actions: [const AppHomeButton()],
@@ -31,8 +32,20 @@ class StudentQuizResultScreen extends StatelessWidget {
                   ),
                   const SizedBox(height: 20),
                   const Text(
-                    'Your answers have been saved. Your grade will appear after your teacher reviews and publishes it.',
+                    'Submitted — waiting for your teacher',
                     textAlign: TextAlign.center,
+                    style: TextStyle(
+                      fontSize: 20,
+                      fontWeight: FontWeight.bold,
+                      color: AppColors.textPrimary,
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  const Text(
+                    'Your answers have been saved. Your grade will appear after your teacher reviews and publishes it. '
+                    'You will get a notification when it is ready, and it will show under Grades.',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(height: 1.4),
                   ),
                   const SizedBox(height: 20),
                   FilledButton(
@@ -92,7 +105,40 @@ class StudentQuizResultScreen extends StatelessWidget {
                     fontWeight: FontWeight.bold,
                   ),
                 ),
-                const SizedBox(height: 40),
+                const SizedBox(height: 12),
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 6,
+                  ),
+                  decoration: BoxDecoration(
+                    color: Colors.white.withValues(alpha: .18),
+                    borderRadius: BorderRadius.circular(20),
+                  ),
+                  child: Text(
+                    studentScoreLabel(result),
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 16),
+                OutlinedButton.icon(
+                  onPressed: () => Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) => StudentQuizReviewScreen(result: result),
+                    ),
+                  ),
+                  icon: const Icon(Icons.fact_check_outlined),
+                  label: const Text('Review answers'),
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: Colors.white,
+                    side: const BorderSide(color: Colors.white),
+                  ),
+                ),
+                const SizedBox(height: 24),
 
                 // Answer Summary
                 Expanded(

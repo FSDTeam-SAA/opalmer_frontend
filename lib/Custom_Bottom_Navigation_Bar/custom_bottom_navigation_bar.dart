@@ -16,6 +16,7 @@ class CustomBottomNavigationBar extends StatelessWidget {
     (Icons.people_outline_rounded, Icons.people_rounded, 'Classes'),
     (Icons.assignment_outlined, Icons.assignment_rounded, 'Assignments'),
     (Icons.fact_check_outlined, Icons.fact_check_rounded, 'Grades'),
+    (Icons.more_horiz_rounded, Icons.more_horiz_rounded, 'More'),
   ];
 
   @override

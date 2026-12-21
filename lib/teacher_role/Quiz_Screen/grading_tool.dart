@@ -9,7 +9,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:opalmer_education/core/providers/grading_provider.dart';
 import 'package:opalmer_education/teacher_role/Quiz_Screen/quiz_details.dart';
 import 'package:opalmer_education/teacher_role/Quiz_Screen/create_quiz.dart';
-import 'package:opalmer_education/teacher_role/Classes_Screen/scan_document.dart';
+import 'package:opalmer_education/teacher_role/Quiz_Screen/quiz_results.dart';
+import 'package:opalmer_education/teacher_role/Classes_Screen/scan_grade_screen.dart';
 
 class GradingToolScreen extends ConsumerStatefulWidget {
   const GradingToolScreen({super.key});
@@ -138,6 +139,17 @@ class _GradingToolScreenState extends ConsumerState<GradingToolScreen> {
                               onPublish: _isDraftTab && sessionId.isNotEmpty
                                   ? () => _publishDraft(sessionId)
                                   : null,
+                              onResults: !_isDraftTab && sessionId.isNotEmpty
+                                  ? () => Navigator.push(
+                                      context,
+                                      MaterialPageRoute(
+                                        builder: (_) => QuizResultsScreen(
+                                          sessionId: sessionId,
+                                          title: session['title']?.toString(),
+                                        ),
+                                      ),
+                                    )
+                                  : null,
                             ),
                           );
                         },
@@ -185,12 +197,12 @@ class _GradingToolScreenState extends ConsumerState<GradingToolScreen> {
           ),
           if (!_isDraftTab)
             IconButton(
-              tooltip: 'Scan document',
+              tooltip: 'Scan answer sheet to grade',
               onPressed: () {
                 Navigator.push(
                   context,
                   MaterialPageRoute(
-                    builder: (context) => const ScanDocumentScreen(),
+                    builder: (context) => const ScanToGradeScreen(),
                   ),
                 );
               },
@@ -281,6 +293,7 @@ class _GradingToolScreenState extends ConsumerState<GradingToolScreen> {
     required String status,
     required String imageUrl,
     VoidCallback? onPublish,
+    VoidCallback? onResults,
     bool isPublishing = false,
   }) {
     final bool isDraft = status == "Draft";
@@ -350,6 +363,33 @@ class _GradingToolScreenState extends ConsumerState<GradingToolScreen> {
                   ),
                 ),
               ),
+              if (onResults != null) ...[
+                const SizedBox(height: 8),
+                SizedBox(
+                  height: 34,
+                  child: OutlinedButton.icon(
+                    key: ValueKey('assessment-results-$title'),
+                    onPressed: onResults,
+                    style: OutlinedButton.styleFrom(
+                      minimumSize: const Size(0, 34),
+                      foregroundColor: const Color(0xFF871DAD),
+                      side: const BorderSide(color: Color(0xFF871DAD)),
+                      padding: const EdgeInsets.symmetric(horizontal: 10),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                    ),
+                    icon: const Icon(Icons.fact_check_outlined, size: 16),
+                    label: const Text(
+                      'Results',
+                      style: TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ),
+                ),
+              ],
               if (onPublish != null) ...[
                 const SizedBox(height: 8),
                 SizedBox(

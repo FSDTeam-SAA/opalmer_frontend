@@ -18,6 +18,7 @@ class GradingService {
     String? description,
     int? time,
     String? image,
+    String? resultsMode,
   }) async {
     final response = await _apiClient.post(
       '/grading/sessions',
@@ -27,6 +28,7 @@ class GradingService {
         'description': description ?? '',
         'time': time ?? 5,
         if (image != null && image.isNotEmpty) 'image': image,
+        'resultsMode': ?resultsMode,
       },
     );
     return response.data['data'] as Map<String, dynamic>;
@@ -37,6 +39,7 @@ class GradingService {
     required String title,
     int? time,
     String? image,
+    String? resultsMode,
   }) async {
     final response = await _apiClient.patch(
       '/grading/sessions/$sessionId',
@@ -44,6 +47,7 @@ class GradingService {
         'title': title,
         'time': time ?? 5,
         'image': ?image,
+        'resultsMode': ?resultsMode,
       },
     );
     return response.data['data'] as Map<String, dynamic>;

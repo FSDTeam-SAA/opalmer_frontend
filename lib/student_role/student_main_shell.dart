@@ -3,11 +3,11 @@ import '../core/widgets/app_back_button.dart';
 import '../core/navigation/role_menu.dart';
 import 'package:opalmer_education/student_role/StudentHomeDashboard/student_home_dashboard.dart';
 import 'package:opalmer_education/student_role/widgets/student_bottom_navbar.dart';
-import 'package:opalmer_education/student_role/Quizzes/student_quiz_main_screen.dart';
-import 'package:opalmer_education/student_role/Subjects/subjects_screen.dart';
+import 'package:opalmer_education/student_role/Subjects/student_homework_screen.dart';
+import 'package:opalmer_education/student_role/Grades/student_grades_screen.dart';
+import 'package:opalmer_education/student_role/More/student_more_screen.dart';
 import 'package:opalmer_education/chat/models/chat_role.dart';
 import 'package:opalmer_education/chat/screens/chat_dashboard.dart';
-import 'package:opalmer_education/student_role/Profile/student_profile_screen.dart';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:opalmer_education/core/providers/navigation_provider.dart';
@@ -25,14 +25,15 @@ class _StudentMainShellState extends ConsumerState<StudentMainShell> {
   Widget build(BuildContext context) {
     final currentIndex = ref.watch(studentTabIndexProvider);
 
+    // Tabs: 0 Home, 1 Assignments, 2 Grades, 3 Messages, 4 More.
     final List<Widget> pages = [
       StudentHomeDashboard(
         onOpenMenu: () => _scaffoldKey.currentState?.openDrawer(),
       ),
-      const SubjectsScreen(),
+      const StudentHomeworkScreen(),
+      const StudentGradesScreen(),
       const ChatDashboard(role: ChatRole.student),
-      const StudentQuizMainScreen(),
-      const StudentProfileScreen(),
+      const StudentMoreScreen(),
     ];
 
     return Scaffold(

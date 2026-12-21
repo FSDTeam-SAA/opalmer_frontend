@@ -7,6 +7,7 @@ import 'package:image_picker/image_picker.dart';
 import 'package:opalmer_education/core/constants/api_constants.dart';
 import 'package:opalmer_education/core/providers/grading_provider.dart';
 import 'package:opalmer_education/core/providers/teacher_provider.dart';
+import 'results_mode_selector.dart';
 
 class EditQuizScreen extends ConsumerStatefulWidget {
   final String sessionId;
@@ -28,6 +29,7 @@ class _EditQuizScreenState extends ConsumerState<EditQuizScreen> {
   String? _loadError;
   String _classLabel = 'Class';
   String _status = 'draft';
+  String _resultsMode = ResultsMode.teacherReview;
 
   @override
   void initState() {
@@ -79,6 +81,7 @@ class _EditQuizScreenState extends ConsumerState<EditQuizScreen> {
       ].join(' - ');
       if (_classLabel.isEmpty) _classLabel = 'Class';
       _status = session['status']?.toString().toLowerCase() ?? 'draft';
+      _resultsMode = ResultsMode.parse(session['resultsMode']);
 
       if (mounted) {
         setState(() => _isLoading = false);
@@ -193,6 +196,7 @@ class _EditQuizScreenState extends ConsumerState<EditQuizScreen> {
           sessionId: widget.sessionId,
           title: title,
           time: time,
+          resultsMode: _resultsMode,
           questions: payload,
           publish: publish,
         );
@@ -301,6 +305,13 @@ class _EditQuizScreenState extends ConsumerState<EditQuizScreen> {
               hint: '00 min',
               controller: _timeController,
               keyboardType: TextInputType.number,
+            ),
+            const SizedBox(height: 16),
+            _buildInputLabel('Results'),
+            const SizedBox(height: 8),
+            ResultsModeSelector(
+              value: _resultsMode,
+              onChanged: (mode) => setState(() => _resultsMode = mode),
             ),
             const SizedBox(height: 28),
             Row(

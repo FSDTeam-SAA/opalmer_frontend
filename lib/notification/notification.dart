@@ -1,17 +1,8 @@
 import 'package:opalmer_education/core/responsive/responsive.dart';
 import 'package:opalmer_education/core/widgets/app_home_button.dart';
 import 'package:material_ui/material_ui.dart';
-import '../core/providers/auth_provider.dart';
-import '../core/models/student_models.dart';
-import '../core/widgets/assignment_details_screen.dart';
-import '../student_role/Quizzes/student_quiz_questions_screen.dart';
-import '../student_role/Quizzes/student_quiz_result_screen.dart';
-import '../teacher_role/Quiz_Screen/student_detail.dart';
-import '../chat/screens/chat_screen.dart';
-import '../chat/models/chat_session_model.dart';
-import '../chat/models/chat_role.dart';
-import 'notification_details.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'notification_router.dart';
 import 'package:opalmer_education/core/models/notification_model.dart';
 import 'package:opalmer_education/core/providers/notification_provider.dart';
 import 'package:opalmer_education/core/theme/app_colors.dart';
@@ -34,66 +25,8 @@ class _NotificationScreenState extends ConsumerState<NotificationScreen> {
     });
   }
 
-  Future<void> _open(NotificationModel notification) async {
-    try {
-      final destination = await ref
-          .read(notificationServiceProvider)
-          .destination(notification.id);
-      final record = Map<String, dynamic>.from(destination['record']);
-      final user = ref.read(authStateProvider);
-      if (user == null) return;
-      Widget page;
-      switch (destination['kind']) {
-        case 'homework':
-          page = AssignmentDetailsScreen(
-            homeworkId: record['_id'].toString(),
-            childId: user.type == 'parent'
-                ? destination['studentId']?.toString()
-                : null,
-          );
-          break;
-        case 'grade':
-          page = user.type == 'teacher'
-              ? StudentDetailScreen(resultId: record['_id'].toString())
-              : StudentQuizResultScreen(
-                  result: QuizSubmissionResult.fromJson(record),
-                );
-          break;
-        case 'quiz':
-          page = user.type == 'student'
-              ? StudentQuizQuestionsScreen(quiz: QuizModel.fromJson(record))
-              : NotificationDetails(title: notification.title, record: record);
-          break;
-        case 'message':
-          page = ChatScreen(
-            session: ChatSessionModel.fromJson(record, user.id),
-            role: user.type == 'teacher'
-                ? ChatRole.teacher
-                : user.type == 'parent'
-                ? ChatRole.parent
-                : ChatRole.student,
-          );
-          break;
-        default:
-          page = NotificationDetails(title: notification.title, record: record);
-      }
-      await ref
-          .read(notificationsProvider.notifier)
-          .markAsRead(notification.id);
-      if (!mounted) return;
-      await Navigator.push(context, MaterialPageRoute(builder: (_) => page));
-    } catch (_) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text(
-              'This item is unavailable or you no longer have access. Please refresh and retry.',
-            ),
-          ),
-        );
-      }
-    }
-  }
+  Future<void> _open(NotificationModel notification) =>
+      openNotification(context, ref, notification);
 
   Future<void> _refresh() =>
       ref.read(notificationsProvider.notifier).load(silent: true);
@@ -129,23 +62,26 @@ class _NotificationScreenState extends ConsumerState<NotificationScreen> {
       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
       child: AppPageHeader(
         children: [
-          GestureDetector(
-            onTap: () => Navigator.pop(context),
-            child: Container(
-              width: 40,
-              height: 40,
-              decoration: const BoxDecoration(
-                color: AppColors.primaryMid,
-                shape: BoxShape.circle,
-              ),
-              child: const Icon(
-                Icons.arrow_back,
-                color: Colors.white,
-                size: 24,
+          // Hidden when shown as a tab (e.g. the parent Notifications tab).
+          if (Navigator.of(context).canPop()) ...[
+            GestureDetector(
+              onTap: () => Navigator.pop(context),
+              child: Container(
+                width: 40,
+                height: 40,
+                decoration: const BoxDecoration(
+                  color: AppColors.primaryMid,
+                  shape: BoxShape.circle,
+                ),
+                child: const Icon(
+                  Icons.arrow_back,
+                  color: Colors.white,
+                  size: 24,
+                ),
               ),
             ),
-          ),
-          const SizedBox(width: 16),
+            const SizedBox(width: 16),
+          ],
           const Text(
             "Notification",
             style: TextStyle(
@@ -355,6 +291,12 @@ class NotificationCard extends StatelessWidget {
   const NotificationCard({super.key, required this.notification});
 
   IconData get _icon {
+    switch (notificationKind(notification)) {
+      case 'announcement':
+        return Icons.campaign_outlined;
+      case 'resource':
+        return Icons.folder_shared_outlined;
+    }
     switch (notification.type.toLowerCase()) {
       case 'quiz':
       case 'quiz_result':

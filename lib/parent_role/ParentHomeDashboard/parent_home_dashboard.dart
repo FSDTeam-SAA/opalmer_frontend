@@ -1,6 +1,7 @@
 import 'package:opalmer_education/core/responsive/responsive.dart';
 import 'dart:convert';
 import '../providers/parent_children_provider.dart';
+import '../providers/selected_child_provider.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:opalmer_education/core/providers/auth_provider.dart';
@@ -31,9 +32,6 @@ class ParentHomeDashboard extends ConsumerStatefulWidget {
 class _ParentHomeDashboardState extends ConsumerState<ParentHomeDashboard>
     with WidgetsBindingObserver {
   bool _isLoading = true;
-  bool _isLoadingProfiles = true;
-  List<ChildProfile> _profiles = [];
-  final ApiClient _apiClient = ApiClient();
   final SecureStorageService _storage = SecureStorageService();
 
   @override
@@ -41,7 +39,6 @@ class _ParentHomeDashboardState extends ConsumerState<ParentHomeDashboard>
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     _loadUserFromStorageIfEmpty();
-    _loadProfiles();
   }
 
   @override
@@ -59,49 +56,6 @@ class _ParentHomeDashboardState extends ConsumerState<ParentHomeDashboard>
     }
   }
 
-  Future<void> _loadProfiles({bool silent = false}) async {
-    if (!silent) {
-      setState(() {
-        _isLoadingProfiles = true;
-      });
-    }
-    try {
-      String? userData = await _storage.getUserData();
-      if (userData != null) {
-        final userMap = jsonDecode(userData);
-        final parentId = userMap['id'] ?? userMap['_id'];
-
-        final response = await _apiClient.get('/parent/child/parent/$parentId');
-        if (response.data['success'] == true) {
-          final List childrenList = response.data['data']['children'] ?? [];
-          if (mounted) {
-            setState(() {
-              _profiles = childrenList
-                  .map((c) {
-                    final child = c['childId'];
-                    if (child is! Map) return null;
-                    return ChildProfile.fromJson(
-                      Map<String, dynamic>.from(child),
-                      relationId: c['_id']?.toString(),
-                    );
-                  })
-                  .whereType<ChildProfile>()
-                  .toList();
-            });
-          }
-        }
-      }
-    } catch (e) {
-      debugPrint("Failed to load dashboard profiles: $e");
-    } finally {
-      if (mounted) {
-        setState(() {
-          _isLoadingProfiles = false;
-        });
-      }
-    }
-  }
-
   Future<void> _loadUserFromStorageIfEmpty() async {
     // If the global state is null, try to load it from storage
     if (ref.read(authStateProvider) == null) {
@@ -113,6 +67,7 @@ class _ParentHomeDashboardState extends ConsumerState<ParentHomeDashboard>
         }
       } catch (_) {}
     }
+    if (!mounted) return;
     setState(() {
       _isLoading = false;
     });
@@ -120,25 +75,25 @@ class _ParentHomeDashboardState extends ConsumerState<ParentHomeDashboard>
 
   Future<void> _refresh() async {
     ref.read(parentChildrenRevisionProvider.notifier).state++;
-    await _loadProfiles(silent: true);
+    try {
+      await ref.read(linkedChildrenProvider.future);
+    } catch (_) {}
   }
 
   void _manageChildren() {
     Navigator.push(
       context,
       MaterialPageRoute(builder: (context) => const ChildsProfilesScreen()),
-    ).then((_) => _loadProfiles());
+    );
   }
 
   @override
   Widget build(BuildContext context) {
-    ref.listen(parentChildrenRevisionProvider, (_, _) {
-      _loadProfiles(silent: true);
-    });
     final user = ref.watch(authStateProvider);
-    final children = _profiles
-        .where((profile) => (profile.mongoId ?? '').isNotEmpty)
-        .toList();
+    final childrenAsync = ref.watch(linkedChildrenProvider);
+    final children = childrenAsync.valueOrNull ?? const <ChildProfile>[];
+    // Home shows the student picked in the top bar (one at a time).
+    final selected = ref.watch(selectedChildProvider);
 
     return Scaffold(
       backgroundColor: Colors.white,
@@ -171,7 +126,7 @@ class _ParentHomeDashboardState extends ConsumerState<ParentHomeDashboard>
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         const Text(
-                          "My Students",
+                          "My Student",
                           style: TextStyle(
                             fontSize: 18,
                             fontWeight: FontWeight.bold,
@@ -193,7 +148,7 @@ class _ParentHomeDashboardState extends ConsumerState<ParentHomeDashboard>
                       ],
                     ),
                     const SizedBox(height: 16),
-                    if (_isLoadingProfiles && _profiles.isEmpty)
+                    if (childrenAsync.isLoading && children.isEmpty)
                       const SizedBox(
                         height: 160,
                         child: Center(
@@ -202,7 +157,24 @@ class _ParentHomeDashboardState extends ConsumerState<ParentHomeDashboard>
                           ),
                         ),
                       )
-                    else if (children.isEmpty)
+                    else if (childrenAsync.hasError && children.isEmpty)
+                      SizedBox(
+                        height: 160,
+                        child: Center(
+                          child: Text(
+                            ApiClient.errorMessage(
+                              childrenAsync.error!,
+                              fallback: 'Could not load your students.',
+                            ),
+                            textAlign: TextAlign.center,
+                            style: const TextStyle(
+                              fontSize: 14,
+                              color: Colors.grey,
+                            ),
+                          ),
+                        ),
+                      )
+                    else if (children.isEmpty || selected == null)
                       const SizedBox(
                         height: 160,
                         child: Center(
@@ -214,19 +186,11 @@ class _ParentHomeDashboardState extends ConsumerState<ParentHomeDashboard>
                         ),
                       )
                     else
-                      ResponsiveWrapGrid(
-                        minTileWidth: 360,
-                        spacing: 16,
-                        runSpacing: 0,
-                        children: [
-                          for (final profile in children)
-                            ParentChildOverviewCard(
-                              key: ValueKey(profile.mongoId),
-                              childId: profile.mongoId!,
-                              childName: profile.name,
-                              avatarUrl: profile.imageUrl,
-                            ),
-                        ],
+                      ParentChildOverviewCard(
+                        key: ValueKey(selected.mongoId),
+                        childId: selected.mongoId!,
+                        childName: selected.name,
+                        avatarUrl: selected.imageUrl,
                       ),
                   ],
                 ),

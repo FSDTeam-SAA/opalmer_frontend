@@ -26,7 +26,7 @@ class _MainShellState extends ConsumerState<MainShell> {
 
   @override
   Widget build(BuildContext context) {
-    final currentIndex = ref.watch(teacherTabIndexProvider).clamp(0, 3);
+    final currentIndex = ref.watch(teacherTabIndexProvider).clamp(0, 4);
 
     final List<Widget> pages = [
       HomeDashboard(onOpenMenu: _openMenu),
@@ -36,6 +36,14 @@ class _MainShellState extends ConsumerState<MainShell> {
         embedded: true,
       ),
       const TeacherClassPicker(feature: TeacherFeature.grades, embedded: true),
+      // "More": every tool from the drawer, one tap from the bottom bar.
+      TeacherMenuScreen(
+        key: const ValueKey('teacher-more-tab'),
+        currentTab: currentIndex,
+        onClose: () => _selectTab(0),
+        onSelectTab: _selectTab,
+        onOpenPage: (page) => openTeacherPage(context, page),
+      ),
     ];
 
     return Scaffold(

@@ -19,6 +19,7 @@ class ManualGradingService implements GradingService {
     String? description,
     int? time,
     String? image,
+    String? resultsMode,
   }) async {
     creates++;
     this.title = title;

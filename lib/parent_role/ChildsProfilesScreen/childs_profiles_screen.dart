@@ -14,6 +14,7 @@ import 'package:opalmer_education/notification/notification.dart';
 import 'package:opalmer_education/parent_role/ChildsProfilesScreen/add_child.dart';
 import 'package:opalmer_education/parent_role/SubjectsScreen/subjects_screen.dart';
 import 'package:opalmer_education/parent_role/ChildsProfilesScreen/models/child_profile.dart';
+import 'package:opalmer_education/parent_role/widgets/parent_child_selector.dart';
 
 class ChildsProfilesScreen extends ConsumerStatefulWidget {
   const ChildsProfilesScreen({super.key});
@@ -116,9 +117,13 @@ class _ChildsProfilesScreenState extends ConsumerState<ChildsProfilesScreen> {
       }
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text('Failed to remove child: $e')));
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              ApiClient.errorMessage(e, fallback: 'Failed to remove child.'),
+            ),
+          ),
+        );
         setState(() {
           _isLoading = false;
         });
@@ -340,15 +345,13 @@ class _ChildsProfilesScreenState extends ConsumerState<ChildsProfilesScreen> {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Text(
-                                profile.name,
-                                style: const TextStyle(
+                              ChildNameWithId(
+                                child: profile,
+                                nameStyle: const TextStyle(
                                   fontSize: 16,
                                   fontWeight: FontWeight.w600,
                                   color: Colors.black87,
                                 ),
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
                               ),
                               const SizedBox(height: 2),
                               Text(
