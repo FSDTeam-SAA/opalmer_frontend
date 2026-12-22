@@ -4,6 +4,7 @@ import 'dart:io';
 import 'dart:ui';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
+import 'package:opalmer_education/core/utils/date_format.dart';
 
 class OCRResultScreen extends StatefulWidget {
   final String imagePath;
@@ -324,7 +325,7 @@ class _OCRResultScreenState extends State<OCRResultScreen>
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            _headerInfo("Date:", DateTime.now().toString().split(' ')[0]),
+            _headerInfo("Date:", formatDate(DateTime.now())),
             _headerInfo("Subject:", "Question"),
           ],
         ),

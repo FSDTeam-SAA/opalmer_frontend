@@ -1,3 +1,5 @@
+import 'package:opalmer_education/core/utils/date_format.dart';
+
 enum ChatSessionType { direct, group, draft }
 
 enum MessagePreviewType { text, voice, photo }
@@ -135,10 +137,7 @@ class ChatSessionModel {
   }
 
   String get displayDate {
-    final month = updatedAt.month.toString().padLeft(2, '0');
-    final day = updatedAt.day.toString().padLeft(2, '0');
-    final year = (updatedAt.year % 100).toString().padLeft(2, '0');
-    return '$month/$day/$year';
+    return formatDate(updatedAt);
   }
 
   bool get isGroupOrDraft => type != ChatSessionType.direct;

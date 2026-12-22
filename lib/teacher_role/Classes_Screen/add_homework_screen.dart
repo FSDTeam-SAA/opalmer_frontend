@@ -8,6 +8,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/providers/auth_provider.dart';
 import '../../core/providers/teacher_provider.dart';
 import '../../core/services/attachment_service.dart';
+import 'package:opalmer_education/core/utils/date_format.dart';
 
 class AddHomeworkScreen extends ConsumerStatefulWidget {
   final String classId;
@@ -94,20 +95,36 @@ class _AddHomeworkScreenState extends ConsumerState<AddHomeworkScreen> {
   Future<void> _useLastStandards() async {
     try {
       final rows = await ref.read(classHomeworkProvider(widget.classId).future);
-      final withStandards = rows
-          .whereType<Map>()
-          .where((row) => row['_id'] != widget.homework?['_id'])
-          .where((row) => row['standards'] is List && (row['standards'] as List).isNotEmpty)
-          .toList()
-        ..sort((a, b) => (b['created_at'] ?? b['createdAt'] ?? '').toString().compareTo((a['created_at'] ?? a['createdAt'] ?? '').toString()));
+      final withStandards =
+          rows
+              .whereType<Map>()
+              .where((row) => row['_id'] != widget.homework?['_id'])
+              .where(
+                (row) =>
+                    row['standards'] is List &&
+                    (row['standards'] as List).isNotEmpty,
+              )
+              .toList()
+            ..sort(
+              (a, b) => (b['created_at'] ?? b['createdAt'] ?? '')
+                  .toString()
+                  .compareTo(
+                    (a['created_at'] ?? a['createdAt'] ?? '').toString(),
+                  ),
+            );
       if (!mounted) return;
       if (withStandards.isEmpty) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('No earlier assignment has standards yet.')),
+          const SnackBar(
+            content: Text('No earlier assignment has standards yet.'),
+          ),
         );
         return;
       }
-      setState(() => _standards.text = _standardsText(withStandards.first['standards']));
+      setState(
+        () =>
+            _standards.text = _standardsText(withStandards.first['standards']),
+      );
     } catch (_) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -230,9 +247,7 @@ class _AddHomeworkScreenState extends ConsumerState<AddHomeworkScreen> {
           ListTile(
             contentPadding: EdgeInsets.zero,
             title: Text(
-              _due == null
-                  ? 'Choose due date'
-                  : 'Due: ${_due!.toLocal().toString().split(' ')[0]}',
+              _due == null ? 'Choose due date' : 'Due: ${formatDate(_due)}',
             ),
             trailing: const Icon(Icons.calendar_month),
             onTap: () async {
@@ -256,7 +271,7 @@ class _AddHomeworkScreenState extends ConsumerState<AddHomeworkScreen> {
             icon: const Icon(Icons.attach_file),
             label: Text(
               _files.isEmpty
-                  ? 'Add PDF, video or other resources'
+                  ? 'Add PDF, image, Word, video or other resources'
                   : '${_files.length} attachment(s)',
             ),
             onPressed: _busy

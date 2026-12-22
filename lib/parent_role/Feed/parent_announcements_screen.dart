@@ -1,5 +1,4 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:opalmer_education/core/responsive/responsive.dart';
 import 'package:opalmer_education/core/services/api_client.dart';
@@ -7,6 +6,7 @@ import 'package:opalmer_education/core/theme/app_colors.dart';
 import 'package:opalmer_education/parent_role/providers/selected_child_provider.dart';
 import 'package:opalmer_education/parent_role/widgets/parent_page_header.dart';
 import 'feed_providers.dart';
+import 'package:opalmer_education/core/utils/date_format.dart';
 
 /// Class announcements for the selected child (GET /feed/announcements).
 /// [highlightId] (from a notification) is scrolled to and outlined.
@@ -151,12 +151,11 @@ class _AnnouncementCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final className = _name(item['classId'], ['className', 'name', 'subject']);
     final teacher = _name(item['teacherId'], ['username', 'name']);
-    final created = DateTime.tryParse(item['createdAt']?.toString() ?? '');
+    final created = formatDateTime(item['createdAt'], fallback: '');
     final meta = [
       if (className.isNotEmpty) className,
       if (teacher.isNotEmpty) teacher,
-      if (created != null)
-        DateFormat('d MMM yyyy, h:mm a').format(created.toLocal()),
+      if (created.isNotEmpty) created,
     ].join(' · ');
     return Container(
       margin: const EdgeInsets.only(bottom: 12),

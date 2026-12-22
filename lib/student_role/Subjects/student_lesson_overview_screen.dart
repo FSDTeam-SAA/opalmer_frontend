@@ -7,6 +7,8 @@ import 'package:opalmer_education/core/models/student_models.dart';
 import 'package:opalmer_education/core/services/download_client.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:open_filex/open_filex.dart';
+import 'package:opalmer_education/core/utils/date_format.dart';
+import 'package:opalmer_education/core/utils/document_kind.dart';
 
 class StudentLessonOverviewScreen extends StatefulWidget {
   final LessonModel lesson;
@@ -38,8 +40,9 @@ class _StudentLessonOverviewScreenState
           ? await getExternalStorageDirectory()
           : await getApplicationDocumentsDirectory();
 
+      final extension = documentExtension(url);
       final filePath =
-          "${directory!.path}/Lesson_${widget.lesson.id.replaceAll(RegExp(r'[^a-zA-Z0-9_-]'), '_')}.pdf";
+          "${directory!.path}/Lesson_${widget.lesson.id.replaceAll(RegExp(r'[^a-zA-Z0-9_-]'), '_')}.${extension.isEmpty ? 'pdf' : extension}";
 
       // 2. Download
       final dio = dioForDownloadUrl(url);
@@ -76,9 +79,7 @@ class _StudentLessonOverviewScreenState
 
   @override
   Widget build(BuildContext context) {
-    final dateStr = widget.lesson.createdAt != null
-        ? "${widget.lesson.createdAt!.day}/${widget.lesson.createdAt!.month}/${widget.lesson.createdAt!.year}"
-        : "N/A";
+    final dateStr = formatDate(widget.lesson.createdAt, fallback: 'N/A');
 
     return Scaffold(
       backgroundColor: Colors.white,
@@ -144,7 +145,7 @@ class _StudentLessonOverviewScreenState
               ),
               const SizedBox(height: 32),
 
-              // PDF Material Section
+              // Attached material section
               if (widget.lesson.documentUrl != null &&
                   widget.lesson.documentUrl!.isNotEmpty) ...[
                 const Text(
@@ -192,9 +193,11 @@ class _StudentLessonOverviewScreenState
                             ).withValues(alpha: 0.1),
                             borderRadius: BorderRadius.circular(14),
                           ),
-                          child: const Icon(
-                            Icons.picture_as_pdf_rounded,
-                            color: Color(0xFFFF4757),
+                          child: Icon(
+                            documentKindIcon(
+                              documentKindOf(widget.lesson.documentUrl),
+                            ),
+                            color: const Color(0xFFFF4757),
                             size: 28,
                           ),
                         ),
@@ -217,7 +220,7 @@ class _StudentLessonOverviewScreenState
                               Text(
                                 _isDownloading
                                     ? "Downloading... ${(_downloadProgress * 100).toInt()}%"
-                                    : "Tap to download PDF",
+                                    : "Tap to open ${documentKindLabel(documentKindOf(widget.lesson.documentUrl))}",
                                 style: TextStyle(
                                   fontSize: 13,
                                   fontWeight: FontWeight.w500,

@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:opalmer_education/core/constants/api_constants.dart';
+import 'package:opalmer_education/core/utils/date_format.dart';
 
 class CallHistoryList extends StatelessWidget {
   final List<Map<String, dynamic>> logs;
@@ -77,35 +78,7 @@ class CallHistoryList extends StatelessWidget {
   }
 
   static String _formatDate(String? rawValue) {
-    if (rawValue == null || rawValue.isEmpty) return 'Unknown date';
-
-    final parsed = DateTime.tryParse(rawValue);
-    if (parsed == null) return rawValue;
-
-    final local = parsed.toLocal();
-    final month = _monthLabel(local.month);
-    final hour = local.hour % 12 == 0 ? 12 : local.hour % 12;
-    final minute = local.minute.toString().padLeft(2, '0');
-    final period = local.hour >= 12 ? 'PM' : 'AM';
-    return '$month ${local.day}, ${local.year} • $hour:$minute $period';
-  }
-
-  static String _monthLabel(int month) {
-    const months = [
-      'Jan',
-      'Feb',
-      'Mar',
-      'Apr',
-      'May',
-      'Jun',
-      'Jul',
-      'Aug',
-      'Sep',
-      'Oct',
-      'Nov',
-      'Dec',
-    ];
-    return months[month - 1];
+    return formatDateTime(rawValue, fallback: 'Unknown date');
   }
 
   static String _formatStatus(String? rawStatus) {
@@ -138,9 +111,11 @@ class _CallHistoryItem extends StatelessWidget {
         children: [
           if (imageUrl.isNotEmpty)
             CircleAvatar(
-                radius: 28,
-                backgroundImage:
-                    NetworkImage(ApiConstants.buildImageUrl(imageUrl)))
+              radius: 28,
+              backgroundImage: NetworkImage(
+                ApiConstants.buildImageUrl(imageUrl),
+              ),
+            )
           else
             Container(
               width: 56,

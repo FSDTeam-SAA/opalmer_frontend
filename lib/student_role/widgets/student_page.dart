@@ -3,6 +3,7 @@ import 'package:opalmer_education/core/services/api_client.dart';
 import 'package:opalmer_education/core/theme/app_colors.dart';
 import 'package:opalmer_education/core/widgets/app_back_button.dart';
 import 'package:opalmer_education/core/widgets/app_home_button.dart';
+import 'package:opalmer_education/core/utils/date_format.dart';
 
 /// Header used by student pages. The back action hides itself when the page
 /// is a bottom-navigation tab, so the same page works pushed or as a tab.
@@ -78,21 +79,5 @@ class StudentStateMessage extends StatelessWidget {
 }
 
 String studentDate(DateTime? date) {
-  if (date == null) return '';
-  final local = date.toLocal();
-  const months = [
-    'Jan',
-    'Feb',
-    'Mar',
-    'Apr',
-    'May',
-    'Jun',
-    'Jul',
-    'Aug',
-    'Sep',
-    'Oct',
-    'Nov',
-    'Dec',
-  ];
-  return '${months[local.month - 1]} ${local.day}, ${local.year}';
+  return formatDate(date, fallback: '');
 }

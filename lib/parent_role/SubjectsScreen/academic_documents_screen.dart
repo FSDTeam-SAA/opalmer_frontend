@@ -9,6 +9,8 @@ import 'package:opalmer_education/core/services/download_client.dart';
 import 'package:opalmer_education/core/theme/app_colors.dart';
 import 'package:opalmer_education/parent_role/SubjectsScreen/models/academic_document.dart';
 import 'package:printing/printing.dart';
+import 'package:url_launcher/url_launcher.dart';
+import 'package:opalmer_education/core/utils/document_kind.dart';
 
 class AcademicDocumentsScreen extends StatefulWidget {
   final String subjectName;
@@ -277,7 +279,7 @@ class _AcademicDocumentsScreenState extends State<AcademicDocumentsScreen> {
         ? 'Tap to view image'
         : doc.downloadUrl.isEmpty
         ? 'No file attached'
-        : 'Tap to view document';
+        : 'Tap to open ${documentKindLabel(documentKindOf(doc.downloadUrl))}';
     final meta = [
       if (doc.teacherName.isNotEmpty) doc.teacherName,
       if (doc.date.isNotEmpty) doc.date,
@@ -291,6 +293,11 @@ class _AcademicDocumentsScreenState extends State<AcademicDocumentsScreen> {
     AcademicDocument doc,
     _AcademicDocumentType type,
   ) {
+    // Word and other files have no in-app preview: hand them to the device.
+    if (type == _AcademicDocumentType.other) {
+      _openExternally(context, doc.downloadUrl);
+      return;
+    }
     showDialog<void>(
       context: context,
       builder: (context) => _AcademicDocumentViewerDialog(
@@ -304,16 +311,11 @@ class _AcademicDocumentsScreenState extends State<AcademicDocumentsScreen> {
   static _AcademicDocumentType _documentType(String url) {
     if (url.isEmpty) return _AcademicDocumentType.none;
 
-    final path = downloadFileName(url).toLowerCase();
-
-    if (path.endsWith('.pdf')) return _AcademicDocumentType.pdf;
-
-    const imageExtensions = ['.jpg', '.jpeg', '.png', '.webp', '.gif', '.bmp'];
-    if (imageExtensions.any(path.endsWith)) {
-      return _AcademicDocumentType.image;
-    }
-
-    return _AcademicDocumentType.other;
+    return switch (documentKindOf(url)) {
+      DocumentKind.pdf => _AcademicDocumentType.pdf,
+      DocumentKind.image => _AcademicDocumentType.image,
+      DocumentKind.word || DocumentKind.other => _AcademicDocumentType.other,
+    };
   }
 
   static IconData _documentIcon(_AcademicDocumentType type) {
@@ -323,7 +325,7 @@ class _AcademicDocumentsScreenState extends State<AcademicDocumentsScreen> {
       case _AcademicDocumentType.image:
         return Icons.image_rounded;
       case _AcademicDocumentType.other:
-        return Icons.insert_drive_file_rounded;
+        return Icons.description_rounded;
       case _AcademicDocumentType.none:
         return Icons.insert_drive_file_outlined;
     }
@@ -548,6 +550,10 @@ class _AcademicDocumentViewerDialogState
         lowerName.endsWith('.jpeg')) {
       return 'image/jpeg';
     }
+    if (lowerName.endsWith('.docx')) {
+      return 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
+    }
+    if (lowerName.endsWith('.doc')) return 'application/msword';
 
     return 'application/octet-stream';
   }
@@ -585,5 +591,22 @@ class _PreviewError extends StatelessWidget {
         ),
       ),
     );
+  }
+}
+
+Future<void> _openExternally(BuildContext context, String url) async {
+  final uri = Uri.tryParse(url);
+  var opened = false;
+  if (uri != null) {
+    try {
+      opened = await launchUrl(uri, mode: LaunchMode.externalApplication);
+    } catch (_) {
+      opened = false;
+    }
+  }
+  if (!opened && context.mounted) {
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(const SnackBar(content: Text('Could not open this file')));
   }
 }

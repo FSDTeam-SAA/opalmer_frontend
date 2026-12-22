@@ -2,11 +2,11 @@ import 'package:opalmer_education/core/responsive/responsive.dart';
 import 'package:opalmer_education/core/widgets/app_home_button.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:intl/intl.dart';
 import 'student_profile.dart';
 import '../navigation/teacher_workspace.dart';
 import '../../core/models/teacher_class_model.dart';
 import '../../core/providers/teacher_provider.dart';
+import 'package:opalmer_education/core/utils/date_format.dart';
 
 class StudentAttendanceScreen extends ConsumerStatefulWidget {
   final TeacherClassModel classData;
@@ -323,11 +323,10 @@ class _StudentAttendanceScreenState
                                       final record = attendanceMap[studentId];
 
                                       return _buildRow(
-                                        record?['date'] is String
-                                            ? DateFormat('dd-MM-yy').format(
-                                                DateTime.parse(record['date']),
-                                              )
-                                            : 'N/A',
+                                        formatDate(
+                                          record?['date'],
+                                          fallback: 'N/A',
+                                        ),
                                         student['username'] ??
                                             student['name'] ??
                                             'Unknown',

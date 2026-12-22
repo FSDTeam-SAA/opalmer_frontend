@@ -2,7 +2,6 @@ import 'package:opalmer_education/core/responsive/responsive.dart';
 import 'package:opalmer_education/core/widgets/app_home_button.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:intl/intl.dart';
 import '../../core/models/teacher_class_model.dart';
 import '../../core/providers/teacher_provider.dart';
 import '../../core/constants/api_constants.dart';
@@ -14,6 +13,7 @@ import 'homework_screen.dart';
 import 'lesson_overview_screen.dart';
 import 'assign_students_screen.dart';
 import 'add_class.dart';
+import 'package:opalmer_education/core/utils/date_format.dart';
 
 class ClassDetailsScreen extends ConsumerStatefulWidget {
   final TeacherClassModel classData;
@@ -41,7 +41,7 @@ class _ClassDetailsScreenState extends ConsumerState<ClassDetailsScreen> {
       classDetailsAttendanceProvider('class|${classData.id}'),
     );
     final performanceAsync = ref.watch(classPerformanceProvider(classData.id));
-    final String todayDate = DateFormat('dd-MM-yy').format(DateTime.now());
+    final String todayDate = formatDate(DateTime.now());
 
     return Scaffold(
       backgroundColor: const Color(0xFFFAFAFA),
@@ -330,9 +330,8 @@ class _ClassDetailsScreenState extends ConsumerState<ClassDetailsScreen> {
                                         'No Title',
                                     description:
                                         lesson['note'] ?? 'No Description',
-                                    dueDate: lesson['created_at'] != null
-                                        ? "Date: ${lesson['created_at'].toString().split('T')[0]}"
-                                        : "Date: TBD",
+                                    dueDate:
+                                        "Date: ${formatDate(lesson['created_at'], fallback: 'TBD')}",
                                   ),
                                 );
                               },

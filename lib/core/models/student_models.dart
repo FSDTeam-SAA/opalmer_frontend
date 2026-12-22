@@ -1,5 +1,5 @@
 import 'package:opalmer_education/core/models/user_model.dart';
-import 'package:intl/intl.dart';
+import 'package:opalmer_education/core/utils/date_format.dart';
 
 class LessonModel {
   final String id;
@@ -528,8 +528,7 @@ class StudentClassModel {
   }
 
   String get formattedLastActivity {
-    if (lastActivityDate == null) return "N/A";
-    return DateFormat('dd-MM-yy').format(lastActivityDate!);
+    return formatDate(lastActivityDate, fallback: 'N/A');
   }
 }
 

@@ -1,3 +1,5 @@
+import 'package:opalmer_education/core/utils/date_format.dart';
+
 enum BehaviorType { positive, negative }
 
 class BehaviorRecord {
@@ -83,14 +85,7 @@ class BehaviorRecord {
 
   static String? _formatDate(dynamic iso) {
     if (iso is! String || iso.isEmpty) return null;
-    try {
-      final d = DateTime.parse(iso).toLocal();
-      final dd = d.day.toString().padLeft(2, '0');
-      final mm = d.month.toString().padLeft(2, '0');
-      final yy = (d.year % 100).toString().padLeft(2, '0');
-      return '$dd-$mm-$yy';
-    } catch (_) {
-      return null;
-    }
+    final formatted = formatDate(iso, fallback: '');
+    return formatted.isEmpty ? null : formatted;
   }
 }

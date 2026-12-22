@@ -8,6 +8,7 @@ import 'dart:ui' as ui;
 
 import '../../core/providers/teacher_provider.dart';
 import '../../core/services/attachment_service.dart';
+import '../../core/utils/document_kind.dart';
 
 class AddDocumentScreen extends ConsumerStatefulWidget {
   final String studentId;
@@ -19,7 +20,7 @@ class AddDocumentScreen extends ConsumerStatefulWidget {
 }
 
 class _AddDocumentScreenState extends ConsumerState<AddDocumentScreen> {
-  static const int _maxPdfSizeBytes = 10 * 1024 * 1024;
+  static const int _maxFileSizeBytes = 10 * 1024 * 1024;
 
   PlatformFile? _selectedFile;
   String? _selectedClassId;
@@ -35,19 +36,21 @@ class _AddDocumentScreenState extends ConsumerState<AddDocumentScreen> {
     try {
       final result = await FilePicker.platform.pickFiles(
         type: FileType.custom,
-        allowedExtensions: ['pdf'],
+        allowedExtensions: documentUploadExtensions,
         withData: true,
       );
 
       if (result != null && result.files.isNotEmpty) {
         final pickedFile = result.files.first;
-        if (pickedFile.size > _maxPdfSizeBytes) {
+        final error = AttachmentService.validate(
+          pickedFile,
+          maxMb: 10,
+          extensions: documentUploadExtensions,
+        );
+        if (error != null) {
           if (mounted) {
             ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(
-                content: Text("PDF must be 10 MB or smaller."),
-                backgroundColor: Colors.red,
-              ),
+              SnackBar(content: Text(error), backgroundColor: Colors.red),
             );
           }
           return;
@@ -73,17 +76,17 @@ class _AddDocumentScreenState extends ConsumerState<AddDocumentScreen> {
     if (_selectedFile == null || _selectedClassId == null) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text("Please select a class and a PDF file."),
+          content: Text("Please select a class and a file."),
           backgroundColor: Colors.red,
         ),
       );
       return;
     }
 
-    if (_selectedFile!.size > _maxPdfSizeBytes) {
+    if (_selectedFile!.size > _maxFileSizeBytes) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text("PDF must be 10 MB or smaller."),
+          content: Text("File must be 10 MB or smaller."),
           backgroundColor: Colors.red,
         ),
       );
@@ -112,7 +115,7 @@ class _AddDocumentScreenState extends ConsumerState<AddDocumentScreen> {
         "document": await AttachmentService.multipart(
           _selectedFile!,
           maxMb: 10,
-          extensions: ['pdf'],
+          extensions: documentUploadExtensions,
         ),
       });
 
@@ -296,7 +299,8 @@ class _AddDocumentScreenState extends ConsumerState<AddDocumentScreen> {
                           ),
                           const SizedBox(height: 16),
                           Text(
-                            "Tap to choose a PDF (up to 10 MB)",
+                            documentUploadHint,
+                            textAlign: TextAlign.center,
                             style: TextStyle(
                               fontSize: 13,
                               color: Colors.grey.shade600,
@@ -315,7 +319,7 @@ class _AddDocumentScreenState extends ConsumerState<AddDocumentScreen> {
                               borderRadius: BorderRadius.circular(20),
                             ),
                             child: const Text(
-                              "UPLOAD PDF",
+                              "UPLOAD FILE",
                               style: TextStyle(
                                 color: Color(0xFF871DAD),
                                 fontWeight: FontWeight.bold,
@@ -393,7 +397,11 @@ class _AddDocumentScreenState extends ConsumerState<AddDocumentScreen> {
       ),
       child: Row(
         children: [
-          const Icon(Icons.picture_as_pdf, color: Color(0xFF871DAD), size: 24),
+          Icon(
+            documentKindIcon(documentKindOf(fileName)),
+            color: const Color(0xFF871DAD),
+            size: 24,
+          ),
           const SizedBox(width: 14),
           Expanded(
             child: Text(

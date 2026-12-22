@@ -1,5 +1,4 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../chat/models/chat_role.dart';
@@ -14,6 +13,7 @@ import '../../core/widgets/assignment_details_screen.dart';
 import '../Quiz_Screen/quiz_results.dart';
 import '../Quiz_Screen/student_detail.dart';
 import '../teacher_tools_api.dart';
+import 'package:opalmer_education/core/utils/date_format.dart';
 
 /// "Math · Grade 6" (or "Math, Science · Grades 6, 7") for the home header,
 /// from the home endpoint's classes or, failing that, the class list.
@@ -121,8 +121,7 @@ class TeacherHomeFeed extends ConsumerWidget {
   }
 
   static String _when(Object? value) {
-    final date = DateTime.tryParse('${value ?? ''}')?.toLocal();
-    return date == null ? '' : DateFormat('MMM d, h:mm a').format(date);
+    return formatShortDateTime(value, fallback: '');
   }
 
   Future<void> _open(BuildContext context, WidgetRef ref, Widget page) async {

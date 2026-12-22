@@ -10,6 +10,7 @@ import '../../core/providers/teacher_provider.dart';
 import '../../core/providers/auth_provider.dart';
 import '../../core/services/attachment_service.dart';
 import 'teacher_workspace.dart';
+import 'package:opalmer_education/core/utils/document_kind.dart';
 
 final teacherMaterialsProvider = FutureProvider.autoDispose
     .family<List<dynamic>, String>((ref, key) async {
@@ -216,7 +217,7 @@ class _AddTeachingResourceState extends ConsumerState<AddTeachingResource> {
         type: FileType.custom,
         allowedExtensions: widget.homework == null
             ? AttachmentService.resourceExtensions
-            : ['pdf', 'mp4', 'webm', 'mov'],
+            : [...documentUploadExtensions, 'mp4', 'webm', 'mov'],
       );
       if (!mounted || result == null) return;
       final file = result.files.single;
@@ -327,7 +328,7 @@ class _AddTeachingResourceState extends ConsumerState<AddTeachingResource> {
               _file?.name ??
                   (widget.homework == null
                       ? 'Choose file (up to 100 MB)'
-                      : 'Choose PDF or video (up to 100 MB)'),
+                      : 'Choose PDF, image, Word or video (up to 100 MB)'),
             ),
           ),
           if (_file != null)

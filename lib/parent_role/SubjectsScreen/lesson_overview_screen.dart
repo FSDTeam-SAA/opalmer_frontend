@@ -8,6 +8,8 @@ import 'package:opalmer_education/core/services/download_client.dart';
 import 'package:opalmer_education/core/theme/app_colors.dart';
 import 'package:opalmer_education/parent_role/SubjectsScreen/models/lesson.dart';
 import 'package:printing/printing.dart';
+import 'package:url_launcher/url_launcher.dart';
+import 'package:opalmer_education/core/utils/document_kind.dart';
 
 class LessonOverviewScreen extends StatelessWidget {
   final Lesson lesson;
@@ -189,7 +191,7 @@ class LessonOverviewScreen extends StatelessWidget {
                             ? 'Tap to view PDF'
                             : type == _LessonDocumentType.image
                             ? 'Tap to view image'
-                            : 'Tap to view document',
+                            : 'Tap to open ${documentKindLabel(documentKindOf(lesson.documentUrl))}',
                         style: TextStyle(
                           fontSize: 13,
                           color: Colors.grey.shade600,
@@ -215,6 +217,11 @@ class LessonOverviewScreen extends StatelessWidget {
   }
 
   void _openDocumentViewer(BuildContext context, _LessonDocumentType type) {
+    // Word and other files have no in-app preview: hand them to the device.
+    if (type == _LessonDocumentType.other) {
+      _openExternally(context, lesson.documentUrl);
+      return;
+    }
     showDialog<void>(
       context: context,
       builder: (context) => _LessonDocumentViewerDialog(
@@ -228,15 +235,11 @@ class LessonOverviewScreen extends StatelessWidget {
   static _LessonDocumentType _documentType(String url) {
     if (url.isEmpty) return _LessonDocumentType.none;
 
-    final uri = Uri.tryParse(url);
-    final path = (uri?.path ?? url).toLowerCase();
-
-    if (path.endsWith('.pdf')) return _LessonDocumentType.pdf;
-
-    const imageExtensions = ['.jpg', '.jpeg', '.png', '.webp', '.gif', '.bmp'];
-    if (imageExtensions.any(path.endsWith)) return _LessonDocumentType.image;
-
-    return _LessonDocumentType.other;
+    return switch (documentKindOf(url)) {
+      DocumentKind.pdf => _LessonDocumentType.pdf,
+      DocumentKind.image => _LessonDocumentType.image,
+      DocumentKind.word || DocumentKind.other => _LessonDocumentType.other,
+    };
   }
 
   static IconData _documentIcon(_LessonDocumentType type) {
@@ -246,7 +249,7 @@ class LessonOverviewScreen extends StatelessWidget {
       case _LessonDocumentType.image:
         return Icons.image_rounded;
       case _LessonDocumentType.other:
-        return Icons.insert_drive_file_rounded;
+        return Icons.description_rounded;
       case _LessonDocumentType.none:
         return Icons.insert_drive_file_outlined;
     }
@@ -441,10 +444,7 @@ class _LessonDocumentViewerDialogState
   }
 
   static String _safeFileName(String title, String url) {
-    final uri = Uri.tryParse(url);
-    final urlName = uri?.pathSegments.isNotEmpty == true
-        ? Uri.decodeComponent(uri!.pathSegments.last)
-        : '';
+    final urlName = downloadFileName(url);
     final fallback = title.trim().isNotEmpty ? title.trim() : 'lesson-document';
     final original = urlName.trim().isNotEmpty ? urlName.trim() : fallback;
     final sanitized = original.replaceAll(RegExp(r'[^\w.\-]+'), '_');
@@ -466,6 +466,10 @@ class _LessonDocumentViewerDialogState
         lowerName.endsWith('.jpeg')) {
       return 'image/jpeg';
     }
+    if (lowerName.endsWith('.docx')) {
+      return 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
+    }
+    if (lowerName.endsWith('.doc')) return 'application/msword';
 
     return 'application/octet-stream';
   }
@@ -503,5 +507,22 @@ class _PreviewError extends StatelessWidget {
         ),
       ),
     );
+  }
+}
+
+Future<void> _openExternally(BuildContext context, String url) async {
+  final uri = Uri.tryParse(url);
+  var opened = false;
+  if (uri != null) {
+    try {
+      opened = await launchUrl(uri, mode: LaunchMode.externalApplication);
+    } catch (_) {
+      opened = false;
+    }
+  }
+  if (!opened && context.mounted) {
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(const SnackBar(content: Text('Could not open this file')));
   }
 }

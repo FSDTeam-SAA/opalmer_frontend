@@ -1,3 +1,5 @@
+import 'package:opalmer_education/core/utils/date_format.dart';
+
 class AcademicDocument {
   final String id;
   final String title;
@@ -64,14 +66,7 @@ class AcademicDocument {
 
   static String? _formatDate(dynamic iso) {
     if (iso is! String || iso.isEmpty) return null;
-    try {
-      final date = DateTime.parse(iso).toLocal();
-      final dd = date.day.toString().padLeft(2, '0');
-      final mm = date.month.toString().padLeft(2, '0');
-      final yy = (date.year % 100).toString().padLeft(2, '0');
-      return '$dd-$mm-$yy';
-    } catch (_) {
-      return null;
-    }
+    final formatted = formatDate(iso, fallback: '');
+    return formatted.isEmpty ? null : formatted;
   }
 }

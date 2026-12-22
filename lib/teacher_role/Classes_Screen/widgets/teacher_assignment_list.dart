@@ -5,6 +5,7 @@ import '../../../core/services/attachment_service.dart';
 import '../../../core/widgets/assignment_details_screen.dart';
 import '../../navigation/teacher_workspace.dart';
 import '../add_homework_screen.dart';
+import 'package:opalmer_education/core/utils/date_format.dart';
 
 class TeacherAssignmentList extends ConsumerStatefulWidget {
   final String classId;
@@ -163,7 +164,7 @@ class _TeacherAssignmentListState extends ConsumerState<TeacherAssignmentList> {
                           ),
                         ),
                         Text(
-                          '${hw['status'] == 'draft' ? 'Draft' : 'Published'} · ${hw['pointsPossible'] ?? 100} points${due == null ? '' : ' · Due ${due.toString().split(' ').first}'}${hw['standards'] is List && (hw['standards'] as List).isNotEmpty ? ' · ${(hw['standards'] as List).length} standard(s)' : ''}',
+                          '${hw['status'] == 'draft' ? 'Draft' : 'Published'} · ${hw['pointsPossible'] ?? 100} points${due == null ? '' : ' · Due ${formatDate(due)}'}${hw['standards'] is List && (hw['standards'] as List).isNotEmpty ? ' · ${(hw['standards'] as List).length} standard(s)' : ''}',
                           style: const TextStyle(
                             fontSize: 12,
                             color: Colors.grey,
@@ -179,9 +180,7 @@ class _TeacherAssignmentListState extends ConsumerState<TeacherAssignmentList> {
                             ),
                             // Client: add the same standards daily.
                             TextButton(
-                              onPressed: busy
-                                  ? null
-                                  : () => _edit(null, hw),
+                              onPressed: busy ? null : () => _edit(null, hw),
                               child: const Text('Duplicate for today'),
                             ),
                             TextButton(

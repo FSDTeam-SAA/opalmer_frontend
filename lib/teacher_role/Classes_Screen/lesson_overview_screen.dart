@@ -2,6 +2,8 @@ import 'package:opalmer_education/core/responsive/responsive.dart';
 import 'package:opalmer_education/core/widgets/app_home_button.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
+import 'package:opalmer_education/core/utils/date_format.dart';
+import 'package:opalmer_education/core/utils/document_kind.dart';
 
 class LessonOverviewScreen extends StatelessWidget {
   final Map<String, dynamic> lesson;
@@ -12,9 +14,7 @@ class LessonOverviewScreen extends StatelessWidget {
     final String title = lesson['title'] ?? lesson['objective'] ?? 'No Title';
     final String note = lesson['note'] ?? 'No Description';
     final String objective = lesson['objective'] ?? 'No Objective';
-    final String date = lesson['created_at'] != null
-        ? lesson['created_at'].toString().split('T')[0]
-        : "TBD";
+    final String date = formatDate(lesson['created_at'], fallback: 'TBD');
     final Map<String, dynamic>? document = lesson['document'];
     final String? docUrl =
         document != null && document['url'].toString().isNotEmpty
@@ -124,7 +124,7 @@ class LessonOverviewScreen extends StatelessWidget {
                       ),
                       const SizedBox(height: 24),
 
-                      // PDF Material Section
+                      // Attached material section
                       if (docUrl != null) ...[
                         const Text(
                           "Document Material",
@@ -177,9 +177,13 @@ class LessonOverviewScreen extends StatelessWidget {
                             ),
                             child: Row(
                               children: [
-                                const Icon(
-                                  Icons.picture_as_pdf_outlined,
-                                  color: Color(0xFF871DAD),
+                                Icon(
+                                  documentKindIcon(
+                                    documentKindOf(
+                                      document?['url']?.toString(),
+                                    ),
+                                  ),
+                                  color: const Color(0xFF871DAD),
                                   size: 24,
                                 ),
                                 const SizedBox(width: 12),

@@ -4,9 +4,11 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:opalmer_education/core/models/student_models.dart';
 import 'package:url_launcher/url_launcher.dart';
+import 'package:opalmer_education/core/services/download_client.dart';
 import '../../core/providers/teacher_provider.dart';
 import 'add_document.dart';
 import '../navigation/teacher_workspace.dart';
+import 'package:opalmer_education/core/utils/document_kind.dart';
 
 class AcademicDocumentsScreen extends ConsumerStatefulWidget {
   final String studentId;
@@ -135,12 +137,10 @@ class _AcademicDocumentsScreenState
   Widget _buildDocumentCard(AcademicDocumentModel doc) {
     String docUrl = doc.url ?? "";
     // Extract file name from URL if possible, or just default
-    String fileName = "Academic Notes PDF";
+    String fileName = "Academic note";
     if (docUrl.isNotEmpty) {
-      final parts = docUrl.split('/');
-      if (parts.isNotEmpty) {
-        fileName = parts.last;
-      }
+      final name = downloadFileName(docUrl);
+      if (name.isNotEmpty) fileName = name;
     }
 
     return Container(
@@ -166,9 +166,9 @@ class _AcademicDocumentsScreenState
               color: Color(0xFFF3E8FA),
               shape: BoxShape.circle,
             ),
-            child: const Icon(
-              Icons.article_outlined,
-              color: Color(0xFF871DAD),
+            child: Icon(
+              documentKindIcon(documentKindOf(docUrl)),
+              color: const Color(0xFF871DAD),
               size: 20,
             ),
           ),

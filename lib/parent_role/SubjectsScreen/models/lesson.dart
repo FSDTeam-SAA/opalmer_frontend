@@ -1,4 +1,5 @@
 import '../../../core/services/download_client.dart';
+import 'package:opalmer_education/core/utils/date_format.dart';
 
 class Lesson {
   final String id;
@@ -49,25 +50,7 @@ class Lesson {
 
   static String? _formatDate(dynamic iso) {
     if (iso is! String || iso.isEmpty) return null;
-    try {
-      final d = DateTime.parse(iso).toLocal();
-      const months = [
-        'Jan',
-        'Feb',
-        'Mar',
-        'Apr',
-        'May',
-        'Jun',
-        'Jul',
-        'Aug',
-        'Sep',
-        'Oct',
-        'Nov',
-        'Dec',
-      ];
-      return '${months[d.month - 1]} ${d.day}, ${d.year}';
-    } catch (_) {
-      return null;
-    }
+    final formatted = formatDate(iso, fallback: '');
+    return formatted.isEmpty ? null : formatted;
   }
 }

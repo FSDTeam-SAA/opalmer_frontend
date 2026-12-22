@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:opalmer_education/core/providers/student_provider.dart';
 import 'package:opalmer_education/core/theme/app_colors.dart';
+import 'package:opalmer_education/core/utils/date_format.dart';
 
 class StudentGradingProgressScreen extends ConsumerWidget {
   const StudentGradingProgressScreen({super.key});
@@ -26,9 +27,7 @@ class StudentGradingProgressScreen extends ConsumerWidget {
               itemCount: results.length,
               itemBuilder: (context, index) {
                 final res = results[index];
-                final dateStr = res.createdAt != null
-                    ? "${res.createdAt!.day}/${res.createdAt!.month}/${res.createdAt!.year}"
-                    : "N/A";
+                final dateStr = formatDate(res.createdAt, fallback: 'N/A');
 
                 // Cycling through colors for UI variety like in the mockup
                 final List<Color> indicatorColors = [

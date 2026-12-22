@@ -29,7 +29,7 @@ enum TeacherFeature {
   attendance('Attendance', 'Take and review attendance'),
   behavior('Behavior', 'Record and review student behavior'),
   newBehavior('Add Behavior', 'Choose a student to record behavior'),
-  help('Homework Help', 'Attach PDF, video or links to an assignment'),
+  help('Homework Help', 'Attach files, videos or links to an assignment'),
   announcements('Announcements', 'Send updates to students and parents'),
   reports('Reports & Data', 'Class and student performance and attendance'),
   resources('Resources', 'Files, videos and teaching materials'),
@@ -636,7 +636,7 @@ class TeacherHelpAssignments extends ConsumerWidget {
                 padding: const EdgeInsets.all(20),
                 children: [
                   const Text(
-                    'Select a published assignment to add PDF, video or linked help.',
+                    'Select a published assignment to add files, videos or linked help.',
                   ),
                   if (published.isEmpty)
                     const Padding(

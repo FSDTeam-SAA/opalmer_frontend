@@ -6,6 +6,7 @@ import 'package:opalmer_education/core/providers/student_provider.dart';
 import 'package:opalmer_education/core/models/student_models.dart';
 import 'package:opalmer_education/core/theme/app_colors.dart';
 import 'package:opalmer_education/student_role/Subjects/student_lesson_overview_screen.dart';
+import 'package:opalmer_education/core/utils/date_format.dart';
 
 class StudentLessonsScreen extends ConsumerWidget {
   const StudentLessonsScreen({super.key});
@@ -198,7 +199,7 @@ class StudentLessonsScreen extends ConsumerWidget {
 
   Widget _buildLessonCard(BuildContext context, {required LessonModel lesson}) {
     final dateStr = lesson.createdAt != null
-        ? "Created: ${lesson.createdAt!.toString().split(' ')[0]}"
+        ? "Created: ${formatDate(lesson.createdAt)}"
         : "Open Date";
 
     return Container(

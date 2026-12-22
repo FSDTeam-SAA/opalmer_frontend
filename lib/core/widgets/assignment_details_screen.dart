@@ -11,6 +11,7 @@ import '../providers/auth_provider.dart';
 import '../services/api_client.dart';
 import '../services/download_client.dart';
 import '../../teacher_role/navigation/teacher_materials.dart';
+import 'package:opalmer_education/core/utils/date_format.dart';
 
 class AssignmentDetailsScreen extends ConsumerStatefulWidget {
   final String homeworkId;
@@ -297,9 +298,7 @@ class _AssignmentDetailsScreenState
                   const SizedBox(height: 12),
                   Text('${homework['description'] ?? ''}'),
                   if (homework['dueDate'] != null)
-                    Text(
-                      'Due: ${DateTime.tryParse(homework['dueDate'])?.toLocal()}',
-                    ),
+                    Text('Due: ${formatDateTime(homework['dueDate'])}'),
                   Text('Points possible: ${homework['pointsPossible'] ?? 100}'),
                   if (homework['standards'] is List &&
                       (homework['standards'] as List).isNotEmpty) ...[

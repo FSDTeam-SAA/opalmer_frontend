@@ -2,6 +2,7 @@ import 'package:opalmer_education/core/responsive/responsive.dart';
 import 'package:opalmer_education/core/widgets/app_home_button.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
+import 'package:opalmer_education/core/utils/date_format.dart';
 
 class NotificationDetails extends StatelessWidget {
   final String title;
@@ -35,7 +36,7 @@ class NotificationDetails extends StatelessWidget {
             if (record['state'] != null) Text('Category: ${record['state']}'),
             if (record['date'] != null)
               Text(
-                'Date: ${DateTime.tryParse(record['date'].toString())?.toLocal() ?? record['date']}',
+                'Date: ${formatDate(record['date'], fallback: record['date'].toString())}',
               ),
             if (document is Map && document['url'] != null)
               TextButton.icon(

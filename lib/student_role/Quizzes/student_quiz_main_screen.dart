@@ -14,6 +14,7 @@ import 'quiz_summary_card.dart';
 import 'quiz_performance.dart';
 import 'package:flutter/services.dart';
 import '../../core/theme/app_theme.dart';
+import 'package:opalmer_education/core/utils/date_format.dart';
 
 class StudentQuizMainScreen extends ConsumerStatefulWidget {
   const StudentQuizMainScreen({super.key});
@@ -449,7 +450,7 @@ class _StudentQuizMainScreenState extends ConsumerState<StudentQuizMainScreen> {
                                     }
                                     final date = daily[index].date;
                                     return Text(
-                                      '${date.day}/${date.month}',
+                                      formatMonthDay(date),
                                       style: const TextStyle(
                                         fontSize: 10,
                                         color: Colors.grey,

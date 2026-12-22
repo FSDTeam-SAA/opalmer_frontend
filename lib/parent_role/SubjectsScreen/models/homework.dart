@@ -1,3 +1,5 @@
+import 'package:opalmer_education/core/utils/date_format.dart';
+
 class Homework {
   final String id;
   final String title;
@@ -18,35 +20,16 @@ class Homework {
       id: (json['_id'] ?? '').toString(),
       title: (json['title'] ?? '').toString(),
       description: (json['description'] ?? '').toString(),
-      dueDate: _formatDate(json['dueDate']) ??
-          _formatDate(json['created_at']) ??
-          '',
+      dueDate:
+          _formatDate(json['dueDate']) ?? _formatDate(json['created_at']) ?? '',
       isArchived: json['archived'] == true,
     );
   }
 
   static String? _formatDate(dynamic iso) {
     if (iso is! String || iso.isEmpty) return null;
-    try {
-      final d = DateTime.parse(iso).toLocal();
-      const months = [
-        'Jan',
-        'Feb',
-        'Mar',
-        'Apr',
-        'May',
-        'Jun',
-        'Jul',
-        'Aug',
-        'Sep',
-        'Oct',
-        'Nov',
-        'Dec',
-      ];
-      return '${months[d.month - 1]} ${d.day}, ${d.year}';
-    } catch (_) {
-      return null;
-    }
+    final formatted = formatDate(iso, fallback: '');
+    return formatted.isEmpty ? null : formatted;
   }
 }
 
@@ -69,7 +52,8 @@ class GroupHomework {
 
   factory GroupHomework.fromJson(Map<String, dynamic> json) {
     final rawMembers = json['userId'] as List?;
-    final members = rawMembers
+    final members =
+        rawMembers
             ?.whereType<Map>()
             .map((m) => GroupMember.fromJson(Map<String, dynamic>.from(m)))
             .toList() ??
@@ -79,7 +63,8 @@ class GroupHomework {
       id: (json['_id'] ?? '').toString(),
       title: (json['title'] ?? '').toString(),
       description: (json['description'] ?? '').toString(),
-      dueDate: Homework._formatDate(json['dueDate']) ??
+      dueDate:
+          Homework._formatDate(json['dueDate']) ??
           Homework._formatDate(json['created_at']) ??
           '',
       isArchived: json['archived'] == true,
@@ -92,10 +77,7 @@ class GroupMember {
   final String name;
   final String avatarUrl;
 
-  const GroupMember({
-    required this.name,
-    required this.avatarUrl,
-  });
+  const GroupMember({required this.name, required this.avatarUrl});
 
   factory GroupMember.fromJson(Map<String, dynamic> json) {
     final avatar = json['avatar'];
@@ -113,22 +95,10 @@ class GroupMember {
 }
 
 const List<GroupMember> mockGroupMembers = [
-  GroupMember(
-    name: "Mia johnson",
-    avatarUrl: "",
-  ),
-  GroupMember(
-    name: "Mia johnson",
-    avatarUrl: "",
-  ),
-  GroupMember(
-    name: "Mia johnson",
-    avatarUrl: "",
-  ),
-  GroupMember(
-    name: "Mia johnson",
-    avatarUrl: "",
-  ),
+  GroupMember(name: "Mia johnson", avatarUrl: ""),
+  GroupMember(name: "Mia johnson", avatarUrl: ""),
+  GroupMember(name: "Mia johnson", avatarUrl: ""),
+  GroupMember(name: "Mia johnson", avatarUrl: ""),
 ];
 
 const List<Homework> mockClassHomework = [

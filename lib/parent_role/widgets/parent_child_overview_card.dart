@@ -1,6 +1,5 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:intl/intl.dart';
 import 'package:opalmer_education/chat/models/chat_role.dart';
 import 'package:opalmer_education/chat/providers/chat_provider.dart';
 import 'package:opalmer_education/chat/screens/chat_screen.dart';
@@ -12,6 +11,7 @@ import 'package:opalmer_education/parent_role/SubjectsScreen/grading_progress_sc
 import 'package:opalmer_education/parent_role/SubjectsScreen/homework_screen.dart';
 import 'package:opalmer_education/parent_role/SubjectsScreen/subjects_screen.dart';
 import '../providers/parent_children_provider.dart';
+import 'package:opalmer_education/core/utils/date_format.dart';
 
 /// One card per child on the parent home: grades, behavior, a Message button
 /// and an Assignments button, all without leaving the screen (client request).
@@ -80,8 +80,7 @@ class _ParentChildOverviewCardState
       : const [];
 
   String _date(dynamic value) {
-    final parsed = DateTime.tryParse(value?.toString() ?? '')?.toLocal();
-    return parsed == null ? '' : DateFormat('MMM d').format(parsed);
+    return formatShortDate(value, fallback: '');
   }
 
   @override

@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:opalmer_education/core/providers/auth_provider.dart';
 import 'package:opalmer_education/core/providers/student_provider.dart';
 import 'package:opalmer_education/core/theme/app_colors.dart';
+import 'package:opalmer_education/core/utils/date_format.dart';
 
 class StudentAttendanceScreen extends ConsumerWidget {
   const StudentAttendanceScreen({super.key});
@@ -38,7 +39,7 @@ class StudentAttendanceScreen extends ConsumerWidget {
                       itemCount: records.length,
                       itemBuilder: (context, index) {
                         final record = records[index];
-                        final date = record.date.toString().split(' ')[0];
+                        final date = formatDate(record.date);
                         return _buildAttendanceRow(
                           date,
                           studentName,

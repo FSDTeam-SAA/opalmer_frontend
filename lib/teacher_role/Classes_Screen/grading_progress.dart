@@ -3,8 +3,8 @@ import 'package:opalmer_education/core/widgets/app_home_button.dart';
 import 'package:material_ui/material_ui.dart';
 import 'scan_grade_screen.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:intl/intl.dart';
 import '../../core/providers/teacher_provider.dart';
+import 'package:opalmer_education/core/utils/date_format.dart';
 
 class GradingProgressScreen extends ConsumerStatefulWidget {
   final String studentId;
@@ -151,7 +151,7 @@ class _GradingProgressScreenState extends ConsumerState<GradingProgressScreen> {
                           'Untitled assessment',
                       date: date == null
                           ? 'Date unavailable'
-                          : DateFormat('dd/MM/yyyy').format(date.toLocal()),
+                          : formatDate(date),
                       progress: (result['percentage'] as num).toDouble() / 100,
                       indicatorColor: const Color(0xFF4AA678),
                     );

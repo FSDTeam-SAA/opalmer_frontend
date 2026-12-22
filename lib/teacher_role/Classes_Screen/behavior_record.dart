@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/providers/teacher_provider.dart';
 import 'add_behavior.dart';
 import '../navigation/teacher_workspace.dart';
+import 'package:opalmer_education/core/utils/date_format.dart';
 
 class BehaviorRecordScreen extends ConsumerStatefulWidget {
   final String studentId;
@@ -140,8 +141,7 @@ class _BehaviorRecordScreenState extends ConsumerState<BehaviorRecordScreen> {
   Widget _buildRecordCard(Map<String, dynamic> behavior) {
     final isPositive = behavior['state'] == 'positive';
     final message = behavior['message'] ?? '';
-    final createdAt = behavior['createdAt'] ?? '';
-    final dateStr = createdAt.toString().split('T')[0];
+    final dateStr = formatDate(behavior['createdAt'] ?? behavior['created_at']);
 
     final studentName = widget.student?['username'] ?? 'Student';
     final avatarData = widget.student?['avatar'];
@@ -192,7 +192,8 @@ class _BehaviorRecordScreenState extends ConsumerState<BehaviorRecordScreen> {
                 ),
                 child: Text(
                   behavior['code'] != null
-                      ? '#${behavior['code']} ${behavior['codeLabel'] ?? ''}'.trim()
+                      ? '#${behavior['code']} ${behavior['codeLabel'] ?? ''}'
+                            .trim()
                       : (isPositive ? "Positive" : "Negative"),
                   style: TextStyle(
                     fontSize: 12,

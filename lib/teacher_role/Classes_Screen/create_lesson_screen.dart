@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:opalmer_education/core/providers/teacher_provider.dart';
 import '../../core/services/attachment_service.dart';
+import 'package:opalmer_education/core/utils/document_kind.dart';
 
 class CreateLessonScreen extends ConsumerStatefulWidget {
   final String classId;
@@ -18,7 +19,7 @@ class CreateLessonScreen extends ConsumerStatefulWidget {
 }
 
 class _CreateLessonScreenState extends ConsumerState<CreateLessonScreen> {
-  static const int _maxPdfSizeBytes = 10 * 1024 * 1024;
+  static const int _maxFileSizeBytes = 10 * 1024 * 1024;
 
   final TextEditingController _titleController = TextEditingController();
   final TextEditingController _objectiveController = TextEditingController();
@@ -42,12 +43,12 @@ class _CreateLessonScreenState extends ConsumerState<CreateLessonScreen> {
     super.dispose();
   }
 
-  Future<void> _pickPDF() async {
-    debugPrint("CreateLesson: _pickPDF called");
+  Future<void> _pickFile() async {
+    debugPrint("CreateLesson: _pickFile called");
     try {
       final result = await FilePicker.platform.pickFiles(
         type: FileType.custom,
-        allowedExtensions: ['pdf'],
+        allowedExtensions: documentUploadExtensions,
         withData: true,
       );
       debugPrint("CreateLesson: FilePicker result: $result");
@@ -56,11 +57,16 @@ class _CreateLessonScreenState extends ConsumerState<CreateLessonScreen> {
 
       if (result != null) {
         final pickedFile = result.files.first;
-        if (pickedFile.size > _maxPdfSizeBytes) {
+        final error = AttachmentService.validate(
+          pickedFile,
+          maxMb: 10,
+          extensions: documentUploadExtensions,
+        );
+        if (error != null) {
           if (mounted) {
-            ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(content: Text("PDF must be 10 MB or smaller.")),
-            );
+            ScaffoldMessenger.of(
+              context,
+            ).showSnackBar(SnackBar(content: Text(error)));
           }
           return;
         }
@@ -70,11 +76,11 @@ class _CreateLessonScreenState extends ConsumerState<CreateLessonScreen> {
         });
       }
     } catch (e) {
-      debugPrint("Error picking PDF: $e");
+      debugPrint("Error picking file: $e");
       if (!mounted) return;
       ScaffoldMessenger.of(
         context,
-      ).showSnackBar(const SnackBar(content: Text("Could not pick PDF")));
+      ).showSnackBar(const SnackBar(content: Text("Could not pick file")));
     }
   }
 
@@ -90,9 +96,9 @@ class _CreateLessonScreenState extends ConsumerState<CreateLessonScreen> {
       return;
     }
 
-    if (_selectedFile != null && _selectedFile!.size > _maxPdfSizeBytes) {
+    if (_selectedFile != null && _selectedFile!.size > _maxFileSizeBytes) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text("PDF must be 10 MB or smaller.")),
+        const SnackBar(content: Text("File must be 10 MB or smaller.")),
       );
       return;
     }
@@ -120,7 +126,7 @@ class _CreateLessonScreenState extends ConsumerState<CreateLessonScreen> {
             await AttachmentService.multipart(
               _selectedFile!,
               maxMb: 10,
-              extensions: ['pdf'],
+              extensions: documentUploadExtensions,
             ),
           ),
         );
@@ -274,9 +280,9 @@ class _CreateLessonScreenState extends ConsumerState<CreateLessonScreen> {
                       ),
                       const SizedBox(height: 24),
 
-                      // Upload PDF Section
+                      // Upload file section
                       const Text(
-                        "Upload PDF",
+                        "Upload file",
                         style: TextStyle(
                           fontSize: 18,
                           color: Color(0xFF222222),
@@ -288,7 +294,7 @@ class _CreateLessonScreenState extends ConsumerState<CreateLessonScreen> {
                       GestureDetector(
                         onTap: () {
                           debugPrint("CreateLesson: Upload zone tapped");
-                          _pickPDF();
+                          _pickFile();
                         },
                         child: CustomPaint(
                           painter: DashedRectPainter(
@@ -309,7 +315,8 @@ class _CreateLessonScreenState extends ConsumerState<CreateLessonScreen> {
                                 ),
                                 const SizedBox(height: 12),
                                 Text(
-                                  "Tap to choose a PDF (up to 10 MB)",
+                                  documentUploadHint,
+                                  textAlign: TextAlign.center,
                                   style: TextStyle(
                                     fontSize: 12,
                                     color: Colors.grey.shade600,
@@ -317,7 +324,7 @@ class _CreateLessonScreenState extends ConsumerState<CreateLessonScreen> {
                                 ),
                                 const SizedBox(height: 16),
                                 OutlinedButton(
-                                  onPressed: _pickPDF,
+                                  onPressed: _pickFile,
                                   style: OutlinedButton.styleFrom(
                                     side: const BorderSide(
                                       color: Color(0xFF871DAD),
@@ -331,7 +338,7 @@ class _CreateLessonScreenState extends ConsumerState<CreateLessonScreen> {
                                     ),
                                   ),
                                   child: const Text(
-                                    "UPLOAD PDF",
+                                    "UPLOAD FILE",
                                     style: TextStyle(
                                       color: Color(0xFF871DAD),
                                       fontWeight: FontWeight.bold,
@@ -366,9 +373,11 @@ class _CreateLessonScreenState extends ConsumerState<CreateLessonScreen> {
                           ),
                           child: Row(
                             children: [
-                              const Icon(
-                                Icons.picture_as_pdf_outlined,
-                                color: Color(0xFF871DAD),
+                              Icon(
+                                documentKindIcon(
+                                  documentKindOf(_selectedFile!.name),
+                                ),
+                                color: const Color(0xFF871DAD),
                                 size: 24,
                               ),
                               const SizedBox(width: 12),

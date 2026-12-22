@@ -77,13 +77,16 @@ class _ChildsProfilesScreenState extends ConsumerState<ChildsProfilesScreen> {
     }
   }
 
-  Future<void> _deleteRelation(String relationId) async {
+  Future<void> _deleteRelation(String relationId, String childName) async {
+    final name = childName.trim().isEmpty ? 'this student' : childName.trim();
     final bool? confirm = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Remove Child'),
-        content: const Text(
-          'Are you sure you want to remove this child from your dashboard?',
+        title: const Text('Unlink student?'),
+        content: Text(
+          'This removes $name from your account only. The student\'s '
+          'account, grades and records are not deleted. You can link them '
+          'again later with their ID.',
         ),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
         actions: [
@@ -93,7 +96,7 @@ class _ChildsProfilesScreenState extends ConsumerState<ChildsProfilesScreen> {
           ),
           TextButton(
             onPressed: () => Navigator.pop(context, true),
-            child: const Text('REMOVE', style: TextStyle(color: Colors.red)),
+            child: const Text('Unlink', style: TextStyle(color: Colors.red)),
           ),
         ],
       ),
@@ -110,7 +113,7 @@ class _ChildsProfilesScreenState extends ConsumerState<ChildsProfilesScreen> {
       if (response.data['success'] == true) {
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('Child relation removed.')),
+            SnackBar(content: Text('$name was unlinked from your account.')),
           );
         }
         if (mounted) ref.read(parentChildrenRevisionProvider.notifier).state++;
@@ -120,7 +123,7 @@ class _ChildsProfilesScreenState extends ConsumerState<ChildsProfilesScreen> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
-              ApiClient.errorMessage(e, fallback: 'Failed to remove child.'),
+              ApiClient.errorMessage(e, fallback: 'Failed to unlink student.'),
             ),
           ),
         );
@@ -399,7 +402,10 @@ class _ChildsProfilesScreenState extends ConsumerState<ChildsProfilesScreen> {
                               tooltip: 'Unlink ${profile.name}',
                               onPressed: () {
                                 if (profile.relationId != null) {
-                                  _deleteRelation(profile.relationId!);
+                                  _deleteRelation(
+                                    profile.relationId!,
+                                    profile.name,
+                                  );
                                 }
                               },
                               icon: const Icon(

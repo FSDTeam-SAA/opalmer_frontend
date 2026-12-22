@@ -9,6 +9,8 @@ import 'package:opalmer_education/core/services/download_client.dart';
 import 'package:opalmer_education/core/theme/app_colors.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:open_filex/open_filex.dart';
+import 'package:opalmer_education/core/utils/document_kind.dart';
+import 'package:opalmer_education/core/utils/date_format.dart';
 
 class StudentAcademicNotesScreen extends ConsumerStatefulWidget {
   const StudentAcademicNotesScreen({super.key});
@@ -39,8 +41,9 @@ class _StudentAcademicNotesScreenState
           ? await getExternalStorageDirectory()
           : await getApplicationDocumentsDirectory();
 
+      final extension = documentExtension(url);
       final filePath =
-          "${directory!.path}/Academic_Note_${id.replaceAll(RegExp(r'[^a-zA-Z0-9_-]'), '_')}.pdf";
+          "${directory!.path}/Academic_Note_${id.replaceAll(RegExp(r'[^a-zA-Z0-9_-]'), '_')}.${extension.isEmpty ? 'pdf' : extension}";
 
       final dio = dioForDownloadUrl(url);
       await dio.download(
@@ -137,7 +140,7 @@ class _StudentAcademicNotesScreenState
                     doc,
                     doc.teacherName != null
                         ? "Note from ${doc.teacherName}"
-                        : "Academic Note - ${dateStr.replaceAll('_', '/')}",
+                        : "Academic Note - ${formatDate(doc.createdAt, fallback: 'Unknown')}",
                     dateStr,
                     isDownloading,
                   );
@@ -215,9 +218,9 @@ class _StudentAcademicNotesScreenState
             color: const Color(0xFF6C5CE7).withValues(alpha: 0.1),
             borderRadius: BorderRadius.circular(14),
           ),
-          child: const Icon(
-            Icons.description_rounded,
-            color: Color(0xFF6C5CE7),
+          child: Icon(
+            documentKindIcon(documentKindOf(doc.url)),
+            color: const Color(0xFF6C5CE7),
             size: 24,
           ),
         ),
@@ -234,7 +237,7 @@ class _StudentAcademicNotesScreenState
           children: [
             if (doc.createdAt != null)
               Text(
-                "Uploaded: ${doc.createdAt!.day}/${doc.createdAt!.month}/${doc.createdAt!.year}",
+                "Uploaded: ${formatDate(doc.createdAt)}",
                 style: TextStyle(
                   fontSize: 11,
                   color: Colors.grey.shade400,

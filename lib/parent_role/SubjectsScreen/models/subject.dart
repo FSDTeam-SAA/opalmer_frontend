@@ -1,3 +1,5 @@
+import 'package:opalmer_education/core/utils/date_format.dart';
+
 class Subject {
   final String id;
   final String name;
@@ -25,10 +27,13 @@ class Subject {
 
   factory Subject.fromJson(Map<String, dynamic> json) {
     final teacher = json['teacherId'];
-    final teacherMap = teacher is Map ? Map<String, dynamic>.from(teacher) : null;
+    final teacherMap = teacher is Map
+        ? Map<String, dynamic>.from(teacher)
+        : null;
     final avatar = teacherMap?['avatar'];
-    final avatarUrl =
-        avatar is Map ? (avatar['url']?.toString() ?? '') : (avatar?.toString() ?? '');
+    final avatarUrl = avatar is Map
+        ? (avatar['url']?.toString() ?? '')
+        : (avatar?.toString() ?? '');
 
     final attendanceValue = json['attendancePercentage'];
     final performanceValue = json['performancePercentage'];
@@ -73,18 +78,7 @@ class Subject {
     return '😕';
   }
 
-  static String _formatDate(dynamic iso) {
-    if (iso is! String || iso.isEmpty) return '—';
-    try {
-      final d = DateTime.parse(iso).toLocal();
-      final dd = d.day.toString().padLeft(2, '0');
-      final mm = d.month.toString().padLeft(2, '0');
-      final yy = (d.year % 100).toString().padLeft(2, '0');
-      return '$dd-$mm-$yy';
-    } catch (_) {
-      return '—';
-    }
-  }
+  static String _formatDate(dynamic iso) => formatDate(iso);
 }
 
 class SubjectProgressPoint {
@@ -123,16 +117,8 @@ class ChildProfile {
 }
 
 const List<ChildProfile> mockChildren = [
-  ChildProfile(
-    id: "1",
-    name: "Mia Johnson",
-    imageUrl: "",
-  ),
-  ChildProfile(
-    id: "2",
-    name: "Alex Johnson",
-    imageUrl: "",
-  ),
+  ChildProfile(id: "1", name: "Mia Johnson", imageUrl: ""),
+  ChildProfile(id: "2", name: "Alex Johnson", imageUrl: ""),
 ];
 
 // Mock Progress Data

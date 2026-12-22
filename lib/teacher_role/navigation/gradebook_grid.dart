@@ -1,7 +1,6 @@
 import 'package:opalmer_education/core/services/api_client.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:intl/intl.dart';
 import '../../core/models/teacher_class_model.dart';
 import '../../core/providers/teacher_provider.dart';
 import '../../core/widgets/assignment_details_screen.dart';
@@ -9,6 +8,7 @@ import '../../core/widgets/grade_style.dart';
 import '../Quiz_Screen/student_detail.dart';
 import 'grade_entry_sheet.dart';
 import 'teacher_workspace.dart' show TeacherContextFrame;
+import 'package:opalmer_education/core/utils/date_format.dart';
 
 /// Colored gradebook like the client's picture: one row per student, one
 /// column per assignment or assessment, scores colored by band, and an
@@ -362,7 +362,7 @@ class GradebookGrid extends ConsumerWidget {
             Text(
               [
                 isAssessment ? 'Quiz' : 'Assign.',
-                if (date != null) DateFormat('M/d').format(date),
+                if (date != null) formatMonthDay(date),
               ].join(' · '),
               style: const TextStyle(fontSize: 10, color: Color(0xFF888888)),
             ),

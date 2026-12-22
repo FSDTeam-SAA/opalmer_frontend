@@ -211,7 +211,7 @@ void main() {
     ], child: const MaterialApp(home: GradingProgressScreen(studentId: 'student-1', classId: 'class-1'))));
     await tester.pumpAndSettle();
     expect(find.text('Real assessment'), findsOneWidget);
-    expect(find.text('19/10/2026'), findsOneWidget);
+    expect(find.text('10/19/2026'), findsOneWidget);
     expect(find.text('Other class'), findsNothing);
     expect(find.text('Unreviewed'), findsNothing);
     expect(find.text('93%'), findsNothing);

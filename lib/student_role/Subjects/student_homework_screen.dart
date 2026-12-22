@@ -7,6 +7,7 @@ import 'package:opalmer_education/core/theme/app_colors.dart';
 import 'package:opalmer_education/student_role/Subjects/widgets/homework_card.dart';
 import 'package:opalmer_education/student_role/Subjects/widgets/group_member_card.dart';
 import 'package:opalmer_education/student_role/widgets/student_page.dart';
+import 'package:opalmer_education/core/utils/date_format.dart';
 
 class StudentHomeworkScreen extends ConsumerStatefulWidget {
   const StudentHomeworkScreen({super.key});
@@ -423,8 +424,5 @@ class _StudentHomeworkScreenState extends ConsumerState<StudentHomeworkScreen> {
     return items;
   }
 
-  String _formatDate(DateTime date) {
-    final local = date.toLocal();
-    return '${local.day}/${local.month}/${local.year}';
-  }
+  String _formatDate(DateTime date) => formatDate(date);
 }

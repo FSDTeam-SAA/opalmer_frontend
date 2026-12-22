@@ -6,6 +6,7 @@ import 'notification_router.dart';
 import 'package:opalmer_education/core/models/notification_model.dart';
 import 'package:opalmer_education/core/providers/notification_provider.dart';
 import 'package:opalmer_education/core/theme/app_colors.dart';
+import 'package:opalmer_education/core/utils/date_format.dart';
 
 class NotificationScreen extends ConsumerStatefulWidget {
   final String? childId;
@@ -245,7 +246,7 @@ class _NotificationScreenState extends ConsumerState<NotificationScreen> {
         } else if (d == yesterday) {
           key = 'Yesterday';
         } else {
-          key = _formatDate(d);
+          key = formatDate(d);
         }
       }
       if (!map.containsKey(key)) {
@@ -259,24 +260,6 @@ class _NotificationScreenState extends ConsumerState<NotificationScreen> {
         .map((key) => _NotificationGroup(header: key, items: map[key]!))
         .toList();
   }
-
-  static const _months = [
-    'Jan',
-    'Feb',
-    'Mar',
-    'Apr',
-    'May',
-    'Jun',
-    'Jul',
-    'Aug',
-    'Sep',
-    'Oct',
-    'Nov',
-    'Dec',
-  ];
-
-  String _formatDate(DateTime d) =>
-      '${d.day} ${_months[d.month - 1]} ${d.year}';
 }
 
 class _NotificationGroup {
