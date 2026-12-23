@@ -379,7 +379,7 @@ class NotificationCard extends StatelessWidget {
                 if (notification.createdAt != null) ...[
                   const SizedBox(height: 6),
                   Text(
-                    _relativeTime(notification.createdAt!),
+                    _sentAt(notification.createdAt!),
                     style: TextStyle(fontSize: 11, color: Colors.grey.shade500),
                   ),
                 ],
@@ -389,6 +389,15 @@ class NotificationCard extends StatelessWidget {
         ],
       ),
     );
+  }
+
+  /// "10:53 AM CST · 5m ago": the clock time it was sent, in the reader's
+  /// time zone, plus how long ago for recent ones. The date is the group
+  /// header above the item.
+  String _sentAt(DateTime t) {
+    final relative = _relativeTime(t);
+    final clock = formatTimeWithZone(t);
+    return relative.isEmpty ? clock : '$clock · $relative';
   }
 
   String _relativeTime(DateTime t) {

@@ -45,3 +45,13 @@ String formatShortDateTime(dynamic value, {String fallback = kMissingDate}) =>
 /// `12/3` — compact month/day for chart axes and dense headers.
 String formatMonthDay(dynamic value, {String fallback = kMissingDate}) =>
     _format(value, 'M/d', fallback);
+
+/// `10:53 AM CST` — clock time in the device's time zone, with its
+/// abbreviation, so people can see exactly when something was sent.
+String formatTimeWithZone(dynamic value, {String fallback = kMissingDate}) {
+  final date = parseDate(value);
+  if (date == null) return fallback;
+  final zone = date.timeZoneName.trim();
+  final time = DateFormat('h:mm a', 'en_US').format(date);
+  return zone.isEmpty ? time : '$time $zone';
+}
