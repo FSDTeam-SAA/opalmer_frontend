@@ -96,7 +96,7 @@ class _TeacherMenuScreenState extends ConsumerState<TeacherMenuScreen> {
         'Assessments',
         Icons.quiz_outlined,
         page: () => const GradingToolScreen(),
-        keywords: 'quizzes answer keys',
+        keywords: 'assessments quizzes answer keys',
       ),
       _MenuItem(
         'Lessons',

@@ -147,7 +147,7 @@ class _CreateQuizScreenState extends ConsumerState<CreateQuizScreen> {
     }
     if (_titleController.text.trim().isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text("Please enter a quiz title")),
+        const SnackBar(content: Text("Please enter an assessment title")),
       );
       return;
     }
@@ -198,9 +198,9 @@ class _CreateQuizScreenState extends ConsumerState<CreateQuizScreen> {
       ref.invalidate(teacherQuizzesProvider);
       Navigator.pop(context);
     } else if (mounted) {
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(const SnackBar(content: Text("Failed to save quiz")));
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text("Failed to save assessment")),
+      );
     }
   }
 
@@ -285,7 +285,7 @@ class _CreateQuizScreenState extends ConsumerState<CreateQuizScreen> {
           ),
         ),
         title: const Text(
-          "Create Quiz",
+          "Create Assessment",
           style: TextStyle(
             fontSize: 22,
             fontWeight: FontWeight.bold,
@@ -329,7 +329,7 @@ class _CreateQuizScreenState extends ConsumerState<CreateQuizScreen> {
                 ),
 
                 const SizedBox(height: 16),
-                _buildInputLabel("Quiz Title"),
+                _buildInputLabel("Assessment Title"),
                 const SizedBox(height: 8),
                 _buildTextField(
                   hint: "e.g. Fractions practice",
@@ -337,7 +337,7 @@ class _CreateQuizScreenState extends ConsumerState<CreateQuizScreen> {
                 ),
 
                 const SizedBox(height: 16),
-                _buildInputLabel("Quiz Time (minutes)"),
+                _buildInputLabel("Assessment Time (minutes)"),
                 const SizedBox(height: 8),
                 _buildTextField(
                   hint: "e.g. 15",

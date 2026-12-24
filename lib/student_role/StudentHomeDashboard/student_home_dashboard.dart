@@ -46,7 +46,7 @@ class StudentHomeDashboard extends ConsumerWidget {
                   const SizedBox(height: 16),
                   _buildClassesList(ref),
                   const SizedBox(height: 18),
-                  _buildSectionHeader(context, ref, "Quizzes"),
+                  _buildSectionHeader(context, ref, "Assessments"),
                   const SizedBox(height: 16),
                   _buildQuizzesList(ref),
                   const SizedBox(height: 32),
@@ -81,12 +81,16 @@ class StudentHomeDashboard extends ConsumerWidget {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Text(
-            title,
-            style: const TextStyle(
-              fontSize: 22,
-              fontWeight: FontWeight.bold,
-              color: AppColors.textPrimary,
+          Flexible(
+            child: Text(
+              title,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(
+                fontSize: 22,
+                fontWeight: FontWeight.bold,
+                color: AppColors.textPrimary,
+              ),
             ),
           ),
           TextButton(
@@ -202,7 +206,7 @@ class StudentHomeDashboard extends ConsumerWidget {
             child: Padding(
               padding: EdgeInsets.symmetric(vertical: 40),
               child: Text(
-                "No quizzes available",
+                "No assessments available",
                 style: TextStyle(color: Colors.grey),
               ),
             ),
@@ -261,7 +265,7 @@ class StudentHomeDashboard extends ConsumerWidget {
           child: Padding(
             padding: const EdgeInsets.symmetric(vertical: 20),
             child: Text(
-              'Failed to load quizzes. Please try again later.',
+              'Failed to load assessments. Please try again later.',
               textAlign: TextAlign.center,
               style: TextStyle(color: Colors.grey.shade600),
             ),

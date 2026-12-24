@@ -35,7 +35,9 @@ void main() {
       ProviderScope(
         overrides: [
           studentClassesProvider.overrideWith((ref) async => []),
-          studentQuizzesProvider.overrideWith((ref) async => [pending, released]),
+          studentQuizzesProvider.overrideWith(
+            (ref) async => [pending, released],
+          ),
           studentQuizResultsProvider.overrideWith(
             (ref) async => [result(DateTime(2026, 11, 15), 1)],
           ),
@@ -51,7 +53,7 @@ void main() {
     );
     expect(find.text('Released score: 100%'), findsOneWidget);
     expect(find.text('View submission'), findsOneWidget);
-    expect(find.text('Retake Quiz'), findsNothing);
+    expect(find.text('Retake Assessment'), findsNothing);
     expect(find.text('Start Learning'), findsNothing);
     expect(find.text('0%'), findsNothing);
   });

@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:opalmer_education/core/responsive/responsive.dart';
 import 'package:opalmer_education/core/theme/app_colors.dart';
 import 'package:opalmer_education/core/widgets/data_avatar.dart';
+import 'package:opalmer_education/parent_role/ChildsProfilesScreen/add_child.dart';
 import 'package:opalmer_education/parent_role/ChildsProfilesScreen/childs_profiles_screen.dart';
 import 'package:opalmer_education/parent_role/providers/selected_child_provider.dart';
 import 'package:opalmer_education/parent_role/widgets/parent_child_overview_card.dart';
@@ -32,13 +33,8 @@ class ParentStudentProfileScreen extends ConsumerWidget {
                         child: children.isLoading
                             ? const CircularProgressIndicator()
                             : TextButton(
-                                onPressed: () => Navigator.push(
-                                  context,
-                                  MaterialPageRoute(
-                                    builder: (_) =>
-                                        const ChildsProfilesScreen(),
-                                  ),
-                                ),
+                                onPressed: () =>
+                                    showLinkStudentDialog(context, ref),
                                 child: const Text('Link a student'),
                               ),
                       )

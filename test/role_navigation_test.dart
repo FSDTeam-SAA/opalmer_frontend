@@ -224,7 +224,10 @@ void main() {
         await tester.pumpAndSettle();
         expect(find.text('AchieverPlus'), findsNothing);
         expect(find.text('Test'), findsOneWidget);
-        expect(find.text('${role[0].toUpperCase()}${role.substring(1)} workspace'), findsNothing);
+        expect(
+          find.text('${role[0].toUpperCase()}${role.substring(1)} workspace'),
+          findsNothing,
+        );
         await capture(tester, '$role-sidebar');
         await tester.enterText(find.byType(TextField), 'How to use');
         await tester.pumpAndSettle();
@@ -312,7 +315,7 @@ void main() {
         isFalse,
       );
       expect(
-        roleMenuItems('student').any((item) => item.label == 'Quizzes'),
+        roleMenuItems('student').any((item) => item.label == 'Assessments'),
         isTrue,
       );
     },

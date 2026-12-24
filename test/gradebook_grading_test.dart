@@ -220,7 +220,7 @@ void main() {
       await tester.tap(find.text('Missing').first);
       await tester.pump();
       expect(
-        find.text('This student has not taken this quiz yet.'),
+        find.text('This student has not taken this assessment yet.'),
         findsOneWidget,
       );
 

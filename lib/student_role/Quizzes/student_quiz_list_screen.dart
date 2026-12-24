@@ -25,7 +25,7 @@ class StudentQuizListScreen extends ConsumerWidget {
           data: (quizzes) {
             if (quizzes.isEmpty) {
               return const Center(
-                child: Text("No quizzes available at the moment."),
+                child: Text("No assessments available at the moment."),
               );
             }
             return ListView.builder(
@@ -74,7 +74,7 @@ class StudentQuizListScreen extends ConsumerWidget {
         ),
       ),
       title: const Text(
-        "Quizzes",
+        "Assessments",
         style: TextStyle(
           fontSize: 22,
           fontWeight: FontWeight.bold,

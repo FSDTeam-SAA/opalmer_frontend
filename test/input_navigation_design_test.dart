@@ -175,7 +175,7 @@ void main() {
       );
       await tester.tap(find.text('DRAFT'));
       await tester.pumpAndSettle();
-      expect(find.text('Please enter a quiz title'), findsOneWidget);
+      expect(find.text('Please enter an assessment title'), findsOneWidget);
       await tester.pump(const Duration(seconds: 5));
       await tester.pumpAndSettle();
       await tester.enterText(

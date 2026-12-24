@@ -232,7 +232,7 @@ class _ChildsProfilesScreenState extends ConsumerState<ChildsProfilesScreen> {
                     : _profiles.isEmpty
                     ? const Center(
                         child: Text(
-                          "No children added yet.\nPress + to add a child.",
+                          "No students linked yet.\nTap + to link your student.",
                           textAlign: TextAlign.center,
                           style: TextStyle(fontSize: 16, color: Colors.grey),
                         ),
@@ -260,16 +260,9 @@ class _ChildsProfilesScreenState extends ConsumerState<ChildsProfilesScreen> {
       floatingActionButton: FloatingActionButton(
         tooltip: 'Link student',
         heroTag: 'child_profiles_fab',
-        onPressed: () async {
-          final result = await showDialog(
-            context: context,
-            barrierDismissible: false,
-            builder: (context) => const AddChildDialog(),
-          );
-          if (result == true && mounted) {
-            ref.read(parentChildrenRevisionProvider.notifier).state++;
-          }
-        },
+        // Opens the Link Student form directly; on success the new student
+        // is selected and every children list reloads.
+        onPressed: () => showLinkStudentDialog(context, ref),
         backgroundColor: AppColors.primaryMid,
         elevation: 4,
         shape: const CircleBorder(),

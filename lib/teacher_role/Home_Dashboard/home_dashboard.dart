@@ -371,7 +371,7 @@ class _HomeDashboardState extends ConsumerState<HomeDashboard>
                         children: [
                           const Expanded(
                             child: Text(
-                              "Quizzes",
+                              "Assessments",
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: TextStyle(
@@ -412,7 +412,9 @@ class _HomeDashboardState extends ConsumerState<HomeDashboard>
                           if (quizzes.isEmpty) {
                             return const Padding(
                               padding: EdgeInsets.symmetric(vertical: 24),
-                              child: Center(child: Text("No quizzes found.")),
+                              child: Center(
+                                child: Text("No assessments found."),
+                              ),
                             );
                           }
 
@@ -476,7 +478,7 @@ class _HomeDashboardState extends ConsumerState<HomeDashboard>
         : AppColors.warning;
 
     return _buildQuizCard(
-      title: quiz.title.isNotEmpty ? quiz.title : 'Untitled Quiz',
+      title: quiz.title.isNotEmpty ? quiz.title : 'Untitled Assessment',
       questions:
           "${quiz.questionCount} ${quiz.questionCount == 1 ? 'Question' : 'Questions'}",
       duration: "${quiz.durationMinutes} min",

@@ -120,3 +120,23 @@ final parentNeedsChildSelectionProvider = Provider<bool>((ref) {
   if (!selection.restored || children == null) return false;
   return children.length > 1 && ref.watch(selectedChildProvider) == null;
 });
+
+/// Set when a parent with no students taps "I'll do this later" on the first
+/// sign-in Link Student screen. Resets on sign-out/sign-in.
+final parentLinkPromptDismissedProvider = StateProvider<bool>((ref) {
+  ref.watch(authStateProvider.select((u) => u?.id));
+  return false;
+});
+
+/// True when a signed-in parent has no linked students yet (and did not skip),
+/// so the parent shell shows the Link Student form before Home.
+final parentNeedsFirstLinkProvider = Provider<bool>((ref) {
+  if (ref.watch(authStateProvider.select((u) => u?.type)) != 'parent') {
+    return false;
+  }
+  if (ref.watch(parentLinkPromptDismissedProvider)) return false;
+  final children = ref.watch(linkedChildrenProvider);
+  return children.hasValue &&
+      !children.hasError &&
+      (children.valueOrNull?.isEmpty ?? false);
+});

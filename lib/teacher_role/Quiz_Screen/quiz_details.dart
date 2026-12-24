@@ -83,7 +83,7 @@ class QuizDetailScreen extends ConsumerWidget {
           ),
         ),
         title: const Text(
-          "Quiz Detail",
+          "Assessment Detail",
           style: TextStyle(
             fontSize: 22,
             fontWeight: FontWeight.bold,

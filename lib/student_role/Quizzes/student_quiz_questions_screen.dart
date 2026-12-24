@@ -197,7 +197,7 @@ class _StudentQuizQuestionsScreenState
       } else if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
-            content: Text("Failed to submit quiz. Please try again."),
+            content: Text("Failed to submit assessment. Please try again."),
           ),
         );
       }
@@ -208,7 +208,7 @@ class _StudentQuizQuestionsScreenState
           content: Text(
             ApiClient.errorMessage(
               e,
-              fallback: 'Failed to submit quiz. Please try again.',
+              fallback: 'Failed to submit assessment. Please try again.',
             ),
           ),
         ),
@@ -308,7 +308,7 @@ class _StudentQuizQuestionsScreenState
             ),
             const SizedBox(height: 8),
             Text(
-              'Your teacher hasn\'t added questions to this quiz yet. Check back later.',
+              'Your teacher hasn\'t added questions to this assessment yet. Check back later.',
               textAlign: TextAlign.center,
               style: TextStyle(color: Colors.grey.shade600, height: 1.4),
             ),
@@ -407,7 +407,7 @@ class _StudentQuizQuestionsScreenState
       ),
       child: Column(
         children: [
-          _buildInfoRow("Quiz Name", widget.quiz.title),
+          _buildInfoRow("Assessment Name", widget.quiz.title),
           const SizedBox(height: 12),
           _buildInfoRow("Total Questions", totalQuestions.toString()),
           const SizedBox(height: 12),
@@ -593,7 +593,7 @@ class _StudentQuizQuestionsScreenState
           child: _isSubmitting
               ? const CircularProgressIndicator(color: Colors.white)
               : const Text(
-                  "COMPLETE QUIZ",
+                  "COMPLETE ASSESSMENT",
                   style: TextStyle(
                     color: Colors.white,
                     fontWeight: FontWeight.bold,

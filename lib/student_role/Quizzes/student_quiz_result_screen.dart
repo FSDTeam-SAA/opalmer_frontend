@@ -80,7 +80,7 @@ class StudentQuizResultScreen extends StatelessWidget {
                 ),
                 // Celebratory Header
                 const Text(
-                  "Quiz Completed🏆",
+                  "Assessment Completed🏆",
                   style: TextStyle(
                     fontSize: 32,
                     fontWeight: FontWeight.bold,
@@ -185,7 +185,7 @@ class StudentQuizResultScreen extends StatelessWidget {
                         elevation: 4,
                       ),
                       child: const Text(
-                        "Back To Quizzes",
+                        "Back To Assessments",
                         style: TextStyle(
                           color: Color(0xFF871DAD),
                           fontWeight: FontWeight.bold,

@@ -87,7 +87,7 @@ class AccessGuideScreen extends StatelessWidget {
         ),
         (
           'Complete your work',
-          'Open a homework assignment, follow its instructions and submit your work. Use Quizzes for published assessments; check the time limit before starting and submit before the deadline.',
+          'Open a homework assignment, follow its instructions and submit your work. Use Assessments to take published assessments; check the time limit before starting and submit before the deadline.',
         ),
         (
           'Check your progress',

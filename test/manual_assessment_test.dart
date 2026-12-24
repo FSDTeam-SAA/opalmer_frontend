@@ -106,18 +106,13 @@ void main() {
       await tester.pumpAndSettle();
       expect(service.creates, 1);
       expect(service.aiCalls, 0);
-      expect(find.text('Edit Quiz'), findsOneWidget);
+      expect(find.text('Edit Assessment'), findsOneWidget);
       await tester.tap(find.byTooltip('Add question'));
       await tester.pumpAndSettle();
       expect(find.text('Question 1'), findsOneWidget);
       await tester.tap(find.text('PUBLISH'));
       await tester.pumpAndSettle();
-      expect(
-        find.text(
-          'Question 1 is missing question text',
-        ),
-        findsOneWidget,
-      );
+      expect(find.text('Question 1 is missing question text'), findsOneWidget);
     },
   );
 }

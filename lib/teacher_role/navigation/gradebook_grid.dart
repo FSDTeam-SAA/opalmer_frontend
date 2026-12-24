@@ -292,7 +292,7 @@ class GradebookGrid extends ConsumerWidget {
       if (resultId == null || resultId.isEmpty) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
-            content: Text('This student has not taken this quiz yet.'),
+            content: Text('This student has not taken this assessment yet.'),
           ),
         );
         return;
@@ -361,7 +361,7 @@ class GradebookGrid extends ConsumerWidget {
             ),
             Text(
               [
-                isAssessment ? 'Quiz' : 'Assign.',
+                isAssessment ? 'Assess.' : 'Assign.',
                 if (date != null) formatMonthDay(date),
               ].join(' · '),
               style: const TextStyle(fontSize: 10, color: Color(0xFF888888)),

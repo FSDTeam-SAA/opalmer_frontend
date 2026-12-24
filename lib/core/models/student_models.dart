@@ -363,12 +363,12 @@ class QuizResultModel {
 
   factory QuizResultModel.fromJson(Map<String, dynamic> json) {
     // Handle both populated and non-populated quizId
-    String title = "Unknown Quiz";
+    String title = "Unknown Assessment";
     String? qId;
     String? cId;
 
     if (json['quizId'] is Map) {
-      title = json['quizId']['title'] ?? "Unknown Quiz";
+      title = json['quizId']['title'] ?? "Unknown Assessment";
       qId = json['quizId']['_id'];
       cId = json['quizId']['classId']?.toString();
     } else {

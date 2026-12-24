@@ -8,6 +8,7 @@ import '../core/providers/notification_provider.dart';
 import 'package:opalmer_education/chat/models/chat_role.dart';
 import 'package:opalmer_education/chat/screens/chat_dashboard.dart';
 import 'package:opalmer_education/notification/notification.dart';
+import 'package:opalmer_education/parent_role/ChildsProfilesScreen/add_child.dart';
 import 'package:opalmer_education/parent_role/parent_bottom_navigation_bar.dart';
 import 'package:opalmer_education/parent_role/ParentHomeDashboard/parent_home_dashboard.dart';
 import 'package:opalmer_education/parent_role/More/parent_more_screen.dart';
@@ -20,6 +21,7 @@ import 'package:opalmer_education/parent_role/widgets/parent_child_selector.dart
 /// The selected student ([selectedChildProvider]) is shown in the top bar and
 /// read by every parent screen. A parent with several children who has not
 /// picked one yet sees "Select student" first; one child is auto-selected.
+/// A parent with no linked students sees the Link Student form first.
 class ParentMainShell extends ConsumerStatefulWidget {
   const ParentMainShell({super.key});
 
@@ -48,6 +50,12 @@ class _ParentMainShellState extends ConsumerState<ParentMainShell> {
         childrenAsync.isLoading && (childrenAsync.valueOrNull?.isEmpty ?? true);
     if (!restored || waitingForChildren) {
       return const Scaffold(body: Center(child: CircularProgressIndicator()));
+    }
+    if (ref.watch(parentNeedsFirstLinkProvider)) {
+      return ParentLinkStudentScreen(
+        onLater: () =>
+            ref.read(parentLinkPromptDismissedProvider.notifier).state = true,
+      );
     }
     if (ref.watch(parentNeedsChildSelectionProvider)) {
       return const SelectStudentScreen();

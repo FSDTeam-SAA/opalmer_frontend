@@ -141,7 +141,7 @@ class _EditQuizScreenState extends ConsumerState<EditQuizScreen> {
     if (ref.read(gradingActionProvider).isLoading) return;
     final title = _titleController.text.trim();
     if (title.isEmpty) {
-      _showSnack('Please enter a quiz title');
+      _showSnack('Please enter an assessment title');
       return;
     }
     final time = int.tryParse(_timeController.text.trim());
@@ -206,7 +206,7 @@ class _EditQuizScreenState extends ConsumerState<EditQuizScreen> {
       ref.invalidate(teacherQuizzesProvider);
       Navigator.pop(context, true);
     } else {
-      _showSnack('Failed to update quiz');
+      _showSnack('Failed to update assessment');
     }
   }
 
@@ -245,7 +245,7 @@ class _EditQuizScreenState extends ConsumerState<EditQuizScreen> {
           ),
         ),
         title: const Text(
-          'Edit Quiz',
+          'Edit Assessment',
           style: TextStyle(
             fontSize: 22,
             fontWeight: FontWeight.bold,
@@ -295,11 +295,11 @@ class _EditQuizScreenState extends ConsumerState<EditQuizScreen> {
             const SizedBox(height: 8),
             _buildReadonlyField(_classLabel),
             const SizedBox(height: 16),
-            _buildInputLabel('Quiz Title'),
+            _buildInputLabel('Assessment Title'),
             const SizedBox(height: 8),
             _buildTextField(hint: 'Enter Title', controller: _titleController),
             const SizedBox(height: 16),
-            _buildInputLabel('Quiz Time (minutes)'),
+            _buildInputLabel('Assessment Time (minutes)'),
             const SizedBox(height: 8),
             _buildTextField(
               hint: '00 min',

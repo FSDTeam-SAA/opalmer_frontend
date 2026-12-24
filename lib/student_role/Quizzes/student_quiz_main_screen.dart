@@ -92,7 +92,7 @@ class _StudentQuizMainScreenState extends ConsumerState<StudentQuizMainScreen> {
             const AppBackButton(),
             const Expanded(
               child: Text(
-                "Quizzes",
+                "Assessments",
                 style: TextStyle(
                   fontSize: 28,
                   fontWeight: FontWeight.bold,
@@ -127,7 +127,7 @@ class _StudentQuizMainScreenState extends ConsumerState<StudentQuizMainScreen> {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               const Text(
-                "Quizzes",
+                "Assessments",
                 style: TextStyle(
                   fontSize: 20,
                   fontWeight: FontWeight.bold,
@@ -159,7 +159,7 @@ class _StudentQuizMainScreenState extends ConsumerState<StudentQuizMainScreen> {
           child: quizzesAsync.when(
             data: (quizzes) {
               if (quizzes.isEmpty) {
-                return const Center(child: Text("No quizzes available"));
+                return const Center(child: Text("No assessments available"));
               }
               return ListView.builder(
                 padding: EdgeInsets.symmetric(

@@ -13,6 +13,7 @@ import 'package:opalmer_education/core/theme/app_colors.dart';
 import '../widgets/parent_child_overview_card.dart';
 import 'package:opalmer_education/core/widgets/dashboard_header.dart';
 import 'package:opalmer_education/notification/notification.dart';
+import 'package:opalmer_education/parent_role/ChildsProfilesScreen/add_child.dart';
 import 'package:opalmer_education/parent_role/ChildsProfilesScreen/childs_profiles_screen.dart';
 import 'package:opalmer_education/parent_role/ChildsProfilesScreen/models/child_profile.dart';
 
@@ -134,7 +135,9 @@ class _ParentHomeDashboardState extends ConsumerState<ParentHomeDashboard>
                           ),
                         ),
                         GestureDetector(
-                          onTap: _manageChildren,
+                          onTap: children.isEmpty
+                              ? () => showLinkStudentDialog(context, ref)
+                              : _manageChildren,
                           child: Text(
                             children.isEmpty ? "Add student" : "Manage",
                             style: TextStyle(

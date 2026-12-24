@@ -20,7 +20,7 @@ class StudentGradingProgressScreen extends ConsumerWidget {
         child: resultsAsync.when(
           data: (results) {
             if (results.isEmpty) {
-              return const Center(child: Text("No quiz results found"));
+              return const Center(child: Text("No assessment results found"));
             }
             return ListView.builder(
               padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),

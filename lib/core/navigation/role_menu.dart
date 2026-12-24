@@ -83,7 +83,7 @@ List<RoleMenuItem> roleMenuItems(String role) {
         page: () => const StudentLessonsScreen(),
       ),
       RoleMenuItem(
-        'Quizzes',
+        'Assessments',
         Icons.quiz_outlined,
         'LEARNING',
         page: () => const StudentQuizMainScreen(),

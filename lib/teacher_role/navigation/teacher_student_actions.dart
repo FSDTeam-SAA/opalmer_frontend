@@ -33,15 +33,62 @@ class TeacherStudentActions extends ConsumerWidget {
           'Student ID: ${student['Id'] ?? 'Unavailable'}',
           style: Theme.of(context).textTheme.titleMedium,
         ),
+        const SizedBox(height: 12),
+        Row(
+          children: [
+            Expanded(
+              child: ElevatedButton.icon(
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: const Color(0xFF871DAD),
+                  foregroundColor: Colors.white,
+                  padding: const EdgeInsets.symmetric(vertical: 14),
+                ),
+                icon: const Icon(Icons.menu_book_outlined, size: 20),
+                label: const Text('Homework'),
+                onPressed: () {
+                  if (cls == null) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(
+                        content: Text(
+                          'Open this student from a class to view homework.',
+                        ),
+                      ),
+                    );
+                    return;
+                  }
+                  _open(
+                    context,
+                    cls,
+                    StudentAssignmentsScreen(classData: cls, student: student),
+                  );
+                },
+              ),
+            ),
+            if (onMessage != null) ...[
+              const SizedBox(width: 12),
+              Expanded(
+                child: OutlinedButton.icon(
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: const Color(0xFF871DAD),
+                    side: const BorderSide(color: Color(0xFF871DAD)),
+                    padding: const EdgeInsets.symmetric(vertical: 14),
+                  ),
+                  icon: const Icon(Icons.chat_bubble_outline, size: 20),
+                  label: const Text('Message student'),
+                  onPressed: onMessage,
+                ),
+              ),
+            ],
+          ],
+        ),
         if (cls != null) ...[
+          const SizedBox(height: 12),
           Text(classLabel(cls)),
           const SizedBox(height: 12),
           Wrap(
             spacing: 8,
             runSpacing: 8,
             children: [
-              if (onMessage != null)
-                ActionChip(label: const Text('Messages'), onPressed: onMessage),
               _action(
                 context,
                 cls,
@@ -50,12 +97,6 @@ class TeacherStudentActions extends ConsumerWidget {
                   studentId: student['_id'].toString(),
                   classId: cls.id,
                 ),
-              ),
-              _action(
-                context,
-                cls,
-                'Assignments',
-                StudentAssignmentsScreen(classData: cls, student: student),
               ),
               _action(
                 context,
@@ -103,14 +144,18 @@ class TeacherStudentActions extends ConsumerWidget {
     Widget page,
   ) => ActionChip(
     label: Text(title),
-    onPressed: () => Navigator.push(
+    onPressed: () => _open(context, cls, page),
+  );
+
+  void _open(BuildContext context, TeacherClassModel cls, Widget page) {
+    Navigator.push(
       context,
       MaterialPageRoute(
         builder: (_) =>
             TeacherContextFrame(classData: cls, student: student, child: page),
       ),
-    ),
-  );
+    );
+  }
 }
 
 class StudentAssignmentsScreen extends ConsumerWidget {
@@ -125,7 +170,7 @@ class StudentAssignmentsScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) => Scaffold(
     appBar: AppBar(
       actions: [const AppHomeButton()],
-      title: const Text('Student Assignments'),
+      title: const Text('Student Homework'),
     ),
     body: ResponsiveBody(
       child: ref
@@ -136,7 +181,7 @@ class StudentAssignmentsScreen extends ConsumerWidget {
               child: TextButton(
                 onPressed: () =>
                     ref.invalidate(classHomeworkProvider(classData.id)),
-                child: const Text('Unable to load assignments. Retry'),
+                child: const Text('Unable to load homework. Retry'),
               ),
             ),
             data: (rows) {
@@ -153,7 +198,7 @@ class StudentAssignmentsScreen extends ConsumerWidget {
                 children: [
                   if (items.isEmpty)
                     const ListTile(
-                      title: Text('No assignments for this student.'),
+                      title: Text('No homework for this student.'),
                     ),
                   ...items.map(
                     (item) => ListTile(

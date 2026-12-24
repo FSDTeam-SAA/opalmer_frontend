@@ -37,8 +37,8 @@ class _GradingToolScreenState extends ConsumerState<GradingToolScreen> {
       SnackBar(
         content: Text(
           success
-              ? 'Quiz published successfully'
-              : 'Failed to publish quiz. Please check that it has questions.',
+              ? 'Assessment published successfully'
+              : 'Failed to publish assessment. Please check that it has questions.',
         ),
       ),
     );
