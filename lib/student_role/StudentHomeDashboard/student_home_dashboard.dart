@@ -13,6 +13,7 @@ import '../Quizzes/quiz_summary_card.dart';
 import '../Quizzes/student_quiz_main_screen.dart';
 import '../Subjects/subjects_screen.dart';
 import 'student_home_cards.dart';
+import '../Work/work_home_sections.dart';
 
 class StudentHomeDashboard extends ConsumerWidget {
   final VoidCallback? onOpenMenu;
@@ -42,6 +43,10 @@ class StudentHomeDashboard extends ConsumerWidget {
                   const SizedBox(height: 10),
                   const StudentHomeCards(),
                   const SizedBox(height: 18),
+                  // Client: dedicated Assignments and Homework sections on
+                  // the home page (current, upcoming, previous, due dates).
+                  const WorkHomeSections(),
+                  const SizedBox(height: 4),
                   _buildSectionHeader(context, ref, "Classes"),
                   const SizedBox(height: 16),
                   _buildClassesList(ref),

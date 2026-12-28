@@ -9,6 +9,15 @@ class LessonModel {
   final String? classId;
   final String objective;
   final String note;
+
+  /// Learning standard (Daily Lesson section).
+  final String standard;
+
+  /// Lesson summary. Older lessons only have [note]; use [displaySummary].
+  final String summary;
+
+  /// The lesson day (auto-filled on create). Falls back to [createdAt].
+  final DateTime? lessonDate;
   final String? documentUrl;
   final bool isArchived;
   final DateTime? createdAt;
@@ -22,40 +31,108 @@ class LessonModel {
     this.classId,
     required this.objective,
     required this.note,
+    this.standard = '',
+    this.summary = '',
+    this.lessonDate,
     this.documentUrl,
     required this.isArchived,
     this.createdAt,
     this.teacher,
   });
 
+  /// Summary, or the legacy note when there is no summary.
+  String get displaySummary => summary.trim().isNotEmpty ? summary : note;
+
+  /// Date to show and sort by.
+  DateTime? get displayDate => lessonDate ?? createdAt;
+
   factory LessonModel.fromJson(Map<String, dynamic> json) {
+    final createdAt = parseDate(json['created_at']);
     return LessonModel(
-      id: json['_id'] ?? '',
+      id: json['_id']?.toString() ?? '',
       title: json['title']?.toString() ?? '',
       studentId: json['studentId'] is Map
-          ? json['studentId']['_id']
-          : (json['studentId'] ?? ''),
+          ? (json['studentId']['_id']?.toString() ?? '')
+          : (json['studentId']?.toString() ?? ''),
       teacherId: json['teacherId'] is Map
-          ? json['teacherId']['_id']
-          : json['teacherId'],
+          ? json['teacherId']['_id']?.toString()
+          : json['teacherId']?.toString(),
       classId: json['classId'] is Map
-          ? json['classId']['_id']
-          : json['classId'],
-      objective: json['objective'] ?? '',
-      note: json['note'] ?? '',
-      documentUrl: json['document']?['downloadUrl'] ?? json['document']?['url'],
-      isArchived: json['isArchived'] ?? false,
-      createdAt: json['created_at'] != null
-          ? DateTime.parse(json['created_at'])
+          ? json['classId']['_id']?.toString()
+          : json['classId']?.toString(),
+      objective: json['objective']?.toString() ?? '',
+      note: json['note']?.toString() ?? '',
+      standard: json['standard']?.toString() ?? '',
+      summary: json['summary']?.toString() ?? '',
+      lessonDate: parseDate(json['lessonDate']) ?? createdAt,
+      documentUrl: json['document'] is Map
+          ? (json['document']['downloadUrl'] ?? json['document']['url'])
+                ?.toString()
           : null,
+      isArchived: json['isArchived'] == true,
+      createdAt: createdAt,
       teacher: json['teacherId'] is Map
-          ? UserModel.fromJson(json['teacherId'])
+          ? UserModel.fromJson(Map<String, dynamic>.from(json['teacherId']))
           : null,
     );
   }
 }
 
+/// A link attached to an assignment or homework. YouTube links are shown
+/// with a play icon.
+class HomeworkLink {
+  final String url;
+  final String title;
+
+  /// `youtube` or `link`.
+  final String kind;
+  const HomeworkLink({required this.url, this.title = '', this.kind = 'link'});
+
+  bool get isYoutube => kind == 'youtube' || isYoutubeUrl(url);
+
+  static bool isYoutubeUrl(String url) {
+    final host = Uri.tryParse(url.trim())?.host.toLowerCase() ?? '';
+    return host == 'youtu.be' ||
+        host.endsWith('.youtu.be') ||
+        host == 'youtube.com' ||
+        host.endsWith('.youtube.com') ||
+        host.endsWith('youtube-nocookie.com');
+  }
+
+  factory HomeworkLink.fromJson(dynamic json) {
+    if (json is String) {
+      return HomeworkLink(
+        url: json,
+        kind: isYoutubeUrl(json) ? 'youtube' : 'link',
+      );
+    }
+    final map = json is Map ? json : const {};
+    final url = map['url']?.toString() ?? '';
+    return HomeworkLink(
+      url: url,
+      title: map['title']?.toString() ?? '',
+      kind: map['kind']?.toString() ?? (isYoutubeUrl(url) ? 'youtube' : 'link'),
+    );
+  }
+
+  Map<String, dynamic> toJson() => {
+    'url': url,
+    if (title.isNotEmpty) 'title': title,
+    'kind': isYoutube ? 'youtube' : 'link',
+  };
+
+  static List<HomeworkLink> listFrom(dynamic value) => value is List
+      ? value
+            .map(HomeworkLink.fromJson)
+            .where((link) => link.url.isNotEmpty)
+            .toList()
+      : const [];
+}
+
 class HomeworkModel {
+  static const kindAssignment = 'assignment';
+  static const kindHomework = 'homework';
+
   final String id;
   final String classId;
   final String userId;
@@ -65,6 +142,18 @@ class HomeworkModel {
   final List<String> fileUrls;
   final bool archived;
   final DateTime? createdAt;
+
+  /// `assignment` (default for old rows) or `homework`.
+  final String kind;
+  final String? lessonId;
+  final String? lessonTitle;
+
+  /// The automatically populated date. Falls back to [createdAt].
+  final DateTime? assignedDate;
+  final List<HomeworkLink> links;
+
+  /// Class subject when the endpoint populates `classId`.
+  final String? subject;
 
   HomeworkModel({
     required this.id,
@@ -76,7 +165,20 @@ class HomeworkModel {
     required this.fileUrls,
     required this.archived,
     this.createdAt,
+    this.kind = kindAssignment,
+    this.lessonId,
+    this.lessonTitle,
+    this.assignedDate,
+    this.links = const [],
+    this.subject,
   });
+
+  bool get isHomework => kind == kindHomework;
+
+  /// "Assignment" or "Homework"; never mixed up.
+  String get kindLabel => isHomework ? 'Homework' : 'Assignment';
+
+  DateTime? get displayDate => assignedDate ?? createdAt;
 
   factory HomeworkModel.fromJson(Map<String, dynamic> json) {
     final rawFiles = json['file'];
@@ -91,12 +193,15 @@ class HomeworkModel {
           .where((url) => url.isNotEmpty)
           .toList();
     }
+    final lesson = json['lessonId'];
+    final cls = json['classId'];
+    final createdAt = parseDate(json['created_at']);
 
     return HomeworkModel(
       id: (json['_id'] ?? json['id'] ?? '').toString(),
-      classId: json['classId'] is Map
-          ? (json['classId']['_id']?.toString() ?? '')
-          : (json['classId']?.toString() ?? ''),
+      classId: cls is Map
+          ? (cls['_id']?.toString() ?? '')
+          : (cls?.toString() ?? ''),
       userId: json['userId'] is Map
           ? (json['userId']['_id']?.toString() ?? '')
           : (json['userId']?.toString() ?? ''),
@@ -107,9 +212,15 @@ class HomeworkModel {
           : null,
       fileUrls: urls,
       archived: json['archived'] ?? false,
-      createdAt: json['created_at'] != null
-          ? DateTime.tryParse(json['created_at'].toString())
-          : null,
+      createdAt: createdAt,
+      kind: json['kind']?.toString() == kindHomework
+          ? kindHomework
+          : kindAssignment,
+      lessonId: lesson is Map ? lesson['_id']?.toString() : lesson?.toString(),
+      lessonTitle: lesson is Map ? lesson['title']?.toString() : null,
+      assignedDate: parseDate(json['assignedDate']) ?? createdAt,
+      links: HomeworkLink.listFrom(json['links']),
+      subject: cls is Map ? cls['subject']?.toString() : null,
     );
   }
 }
@@ -130,6 +241,10 @@ class QuizModel {
   final String status;
   final String? image;
 
+  /// Teacher-attached PDFs, photos/screenshots and Word documents
+  /// (`{url, downloadUrl?, public_id, filename, mimeType}`).
+  final List<Map<String, dynamic>> attachments;
+
   QuizModel({
     required this.id,
     required this.title,
@@ -145,6 +260,7 @@ class QuizModel {
     this.attemptStatus = 'not_started',
     this.status = '',
     this.image,
+    this.attachments = const [],
   });
 
   factory QuizModel.fromJson(Map<String, dynamic> json) {
@@ -210,6 +326,12 @@ class QuizModel {
       attemptStatus: json['resultStatus']?.toString() ?? 'not_started',
       status: json['status']?.toString() ?? '',
       image: json['image']?.toString(),
+      attachments: (json['attachments'] is List)
+          ? (json['attachments'] as List)
+                .whereType<Map>()
+                .map((item) => Map<String, dynamic>.from(item))
+                .toList()
+          : const [],
     );
   }
 

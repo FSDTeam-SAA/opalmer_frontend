@@ -72,6 +72,7 @@ class _MainShellState extends ConsumerState<MainShell> {
       body: AppShellRoot(
         role: 'teacher',
         onHome: () => _selectTab(0),
+        onSelectTab: _selectTab,
         child: IndexedStack(index: currentIndex, children: pages),
       ),
       bottomNavigationBar: CustomBottomNavigationBar(

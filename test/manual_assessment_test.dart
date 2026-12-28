@@ -107,6 +107,8 @@ void main() {
       expect(service.creates, 1);
       expect(service.aiCalls, 0);
       expect(find.text('Edit Assessment'), findsOneWidget);
+      await tester.ensureVisible(find.byTooltip('Add question'));
+      await tester.pumpAndSettle();
       await tester.tap(find.byTooltip('Add question'));
       await tester.pumpAndSettle();
       expect(find.text('Question 1'), findsOneWidget);

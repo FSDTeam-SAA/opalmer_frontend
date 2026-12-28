@@ -9,7 +9,7 @@ class LessonsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(
-      title: const Text('Lessons'),
+      title: const Text('Daily Lessons'),
       actions: const [AppHomeButton()],
     ),
     body: ResponsiveBody(child: TeacherLessonList(classId: classId)),

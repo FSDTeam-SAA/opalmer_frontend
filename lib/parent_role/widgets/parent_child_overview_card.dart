@@ -8,13 +8,14 @@ import 'package:opalmer_education/core/theme/app_colors.dart';
 import 'package:opalmer_education/core/widgets/data_avatar.dart';
 import 'package:opalmer_education/core/widgets/grade_style.dart';
 import 'package:opalmer_education/parent_role/SubjectsScreen/grading_progress_screen.dart';
-import 'package:opalmer_education/parent_role/SubjectsScreen/homework_screen.dart';
+import 'package:opalmer_education/student_role/Work/work_item.dart';
+import 'package:opalmer_education/student_role/Work/work_list_screen.dart';
 import 'package:opalmer_education/parent_role/SubjectsScreen/subjects_screen.dart';
 import '../providers/parent_children_provider.dart';
 import 'package:opalmer_education/core/utils/date_format.dart';
 
 /// One card per child on the parent home: grades, behavior, a Message button
-/// and an Assignments button, all without leaving the screen (client request).
+/// and separate Assignments and Homework buttons (client request).
 /// Data comes from GET /parent/child/summary and reloads on realtime events.
 class ParentChildOverviewCard extends ConsumerStatefulWidget {
   final String childId;
@@ -362,39 +363,54 @@ class _ParentChildOverviewCardState
 
   Widget _actions() {
     final assignments = _data?['assignments'];
-    final openCount = assignments is Map
-        ? int.tryParse(assignments['openCount']?.toString() ?? '') ?? 0
-        : 0;
     final lateCount = assignments is Map
         ? int.tryParse(assignments['lateCount']?.toString() ?? '') ?? 0
         : 0;
+    final buttonStyle = OutlinedButton.styleFrom(
+      foregroundColor: AppColors.primaryMid,
+      side: const BorderSide(color: AppColors.primaryMid),
+      padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
+    );
     return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        FilledButton.icon(
+          style: FilledButton.styleFrom(
+            backgroundColor: AppColors.primaryMid,
+            padding: const EdgeInsets.symmetric(vertical: 12),
+          ),
+          onPressed: _openMessage,
+          icon: const Icon(Icons.chat_bubble_outline, size: 18),
+          label: const Text('Message'),
+        ),
+        const SizedBox(height: 10),
+        // Assignments and Homework are separate (client request).
         Row(
           children: [
             Expanded(
-              child: FilledButton.icon(
-                style: FilledButton.styleFrom(
-                  backgroundColor: AppColors.primaryMid,
-                  padding: const EdgeInsets.symmetric(vertical: 12),
+              child: OutlinedButton.icon(
+                key: const ValueKey('overview-assignments'),
+                style: buttonStyle,
+                onPressed: () => _openWork(WorkKind.assignment),
+                icon: const Icon(Icons.assignment_outlined, size: 18),
+                label: const Text(
+                  'Assignments',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                 ),
-                onPressed: _openMessage,
-                icon: const Icon(Icons.chat_bubble_outline, size: 18),
-                label: const Text('Message'),
               ),
             ),
-            const SizedBox(width: 12),
+            const SizedBox(width: 10),
             Expanded(
               child: OutlinedButton.icon(
-                style: OutlinedButton.styleFrom(
-                  foregroundColor: AppColors.primaryMid,
-                  side: const BorderSide(color: AppColors.primaryMid),
-                  padding: const EdgeInsets.symmetric(vertical: 12),
-                ),
-                onPressed: _openAssignments,
-                icon: const Icon(Icons.assignment_outlined, size: 18),
-                label: Text(
-                  openCount > 0 ? 'Assignments ($openCount)' : 'Assignments',
+                key: const ValueKey('overview-homework'),
+                style: buttonStyle,
+                onPressed: () => _openWork(WorkKind.homework),
+                icon: const Icon(Icons.home_work_outlined, size: 18),
+                label: const Text(
+                  'Homework',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                 ),
               ),
             ),
@@ -404,7 +420,7 @@ class _ParentChildOverviewCardState
           Padding(
             padding: const EdgeInsets.only(top: 6),
             child: Text(
-              '$lateCount assignment${lateCount == 1 ? '' : 's'} past due',
+              '$lateCount item${lateCount == 1 ? '' : 's'} past due',
               style: const TextStyle(
                 fontSize: 12,
                 color: GradeStyle.low,
@@ -428,6 +444,13 @@ class _ParentChildOverviewCardState
           ),
         ),
       ],
+    );
+  }
+
+  void _openWork(WorkKind kind) {
+    Navigator.push(
+      context,
+      MaterialPageRoute(builder: (_) => WorkListScreen(kind: kind)),
     );
   }
 
@@ -502,115 +525,5 @@ class _ParentChildOverviewCardState
         const SnackBar(content: Text('Failed to open the chat. Try again.')),
       );
     }
-  }
-
-  void _openHomework(String classId, String subjectName) {
-    Navigator.push(
-      context,
-      MaterialPageRoute(
-        builder: (_) => HomeworkScreen(
-          childId: widget.childId,
-          classId: classId,
-          subjectName: subjectName,
-        ),
-      ),
-    );
-  }
-
-  Future<void> _openAssignments() async {
-    final assignments = _data?['assignments'];
-    final open = _list(assignments is Map ? assignments['open'] : null);
-    final subjects = _list(_data?['subjects']);
-    await showModalBottomSheet<void>(
-      context: context,
-      showDragHandle: true,
-      isScrollControlled: true,
-      builder: (sheetContext) => SafeArea(
-        child: ConstrainedBox(
-          constraints: BoxConstraints(
-            maxHeight: MediaQuery.of(sheetContext).size.height * 0.75,
-          ),
-          child: ListView(
-            shrinkWrap: true,
-            padding: const EdgeInsets.only(bottom: 16),
-            children: [
-              ListTile(
-                title: Text(
-                  '${widget.childName} – Assignments',
-                  style: const TextStyle(fontWeight: FontWeight.bold),
-                ),
-                subtitle: Text(
-                  open.isEmpty
-                      ? 'Nothing open right now.'
-                      : '${open.length} not turned in yet',
-                ),
-              ),
-              for (final item in open)
-                ListTile(
-                  leading: Icon(
-                    item['late'] == true
-                        ? Icons.warning_amber_rounded
-                        : Icons.assignment_outlined,
-                    color: item['late'] == true
-                        ? GradeStyle.low
-                        : AppColors.primaryMid,
-                  ),
-                  title: Text(item['title']?.toString() ?? 'Assignment'),
-                  subtitle: Text(_assignmentSubtitle(item)),
-                  trailing: const Icon(Icons.chevron_right),
-                  onTap: () {
-                    Navigator.pop(sheetContext);
-                    _openHomework(
-                      item['classId']?.toString() ?? '',
-                      item['subject']?.toString() ?? 'Subject',
-                    );
-                  },
-                ),
-              if (subjects.isNotEmpty) ...[
-                const Divider(),
-                const Padding(
-                  padding: EdgeInsets.fromLTRB(16, 4, 16, 4),
-                  child: Text(
-                    'All assignments by subject',
-                    style: TextStyle(
-                      fontWeight: FontWeight.w600,
-                      color: AppColors.textSecondary,
-                    ),
-                  ),
-                ),
-                for (final subject in subjects)
-                  ListTile(
-                    dense: true,
-                    title: Text(subject['subject']?.toString() ?? 'Subject'),
-                    trailing: const Icon(Icons.chevron_right),
-                    onTap: () {
-                      Navigator.pop(sheetContext);
-                      _openHomework(
-                        subject['classId']?.toString() ?? '',
-                        subject['subject']?.toString() ?? 'Subject',
-                      );
-                    },
-                  ),
-              ],
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
-  String _assignmentSubtitle(Map<String, dynamic> item) {
-    final parts = <String>[];
-    final subject = item['subject']?.toString();
-    if (subject != null && subject.isNotEmpty) parts.add(subject);
-    final due = _date(item['dueDate']);
-    if (due.isNotEmpty) {
-      parts.add(item['late'] == true ? 'Past due $due' : 'Due $due');
-    }
-    final standards = item['standards'];
-    if (standards is List && standards.isNotEmpty) {
-      parts.add(standards.take(2).join(', '));
-    }
-    return parts.join(' · ');
   }
 }

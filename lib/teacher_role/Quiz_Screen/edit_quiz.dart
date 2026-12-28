@@ -4,6 +4,10 @@ import 'package:opalmer_education/core/widgets/app_dropdown_field.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:file_picker/file_picker.dart';
+import 'package:opalmer_education/core/services/api_client.dart';
+import 'package:opalmer_education/core/services/resource_content_service.dart';
+import 'package:opalmer_education/core/widgets/resource_attachments.dart';
 import 'package:opalmer_education/core/constants/api_constants.dart';
 import 'package:opalmer_education/core/providers/grading_provider.dart';
 import 'package:opalmer_education/core/providers/teacher_provider.dart';
@@ -22,6 +26,7 @@ class _EditQuizScreenState extends ConsumerState<EditQuizScreen> {
   final TextEditingController _titleController = TextEditingController();
   final TextEditingController _timeController = TextEditingController();
   final ImagePicker _imagePicker = ImagePicker();
+  final ScrollController _scrollController = ScrollController();
   final List<_EditableQuestion> _questions = [];
   final Set<int> _uploadingImageIndexes = {};
 
@@ -30,6 +35,76 @@ class _EditQuizScreenState extends ConsumerState<EditQuizScreen> {
   String _classLabel = 'Class';
   String _status = 'draft';
   String _resultsMode = ResultsMode.teacherReview;
+
+  /// Saved attachments; adding or removing one saves immediately.
+  List<ResourceAttachment> _attachments = const [];
+  bool _attachmentsBusy = false;
+
+  Future<void> _addAttachments(List<PlatformFile> files) async {
+    setState(() => _attachmentsBusy = true);
+    try {
+      final saved = await ref
+          .read(resourceContentServiceProvider)
+          .addQuizAttachments(widget.sessionId, files);
+      if (!mounted) return;
+      setState(() => _attachments = saved);
+      ref.invalidate(teacherQuizzesProvider);
+    } catch (error) {
+      if (!mounted) return;
+      _showSnack(
+        error is FormatException
+            ? error.message
+            : ApiClient.errorMessage(
+                error,
+                fallback: 'Attachments could not be uploaded.',
+              ),
+      );
+    } finally {
+      if (mounted) setState(() => _attachmentsBusy = false);
+    }
+  }
+
+  Future<void> _removeAttachment(ResourceAttachment attachment) async {
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (dialog) => AlertDialog(
+        title: const Text('Remove attachment?'),
+        content: Text(
+          '${attachment.displayName} will be removed for students.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialog, false),
+            child: const Text('Cancel'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(dialog, true),
+            child: const Text('Remove', style: TextStyle(color: Colors.red)),
+          ),
+        ],
+      ),
+    );
+    if (ok != true || !mounted) return;
+    setState(() => _attachmentsBusy = true);
+    try {
+      final saved = await ref
+          .read(resourceContentServiceProvider)
+          .removeQuizAttachment(widget.sessionId, attachment);
+      if (!mounted) return;
+      setState(() => _attachments = saved);
+      ref.invalidate(teacherQuizzesProvider);
+    } catch (error) {
+      if (!mounted) return;
+      _showSnack(
+        ApiClient.errorMessage(
+          error,
+          fallback: 'The attachment could not be removed.',
+        ),
+      );
+    } finally {
+      if (mounted) setState(() => _attachmentsBusy = false);
+    }
+  }
 
   @override
   void initState() {
@@ -41,6 +116,7 @@ class _EditQuizScreenState extends ConsumerState<EditQuizScreen> {
   void dispose() {
     _titleController.dispose();
     _timeController.dispose();
+    _scrollController.dispose();
     for (final question in _questions) {
       question.dispose();
     }
@@ -82,6 +158,7 @@ class _EditQuizScreenState extends ConsumerState<EditQuizScreen> {
       if (_classLabel.isEmpty) _classLabel = 'Class';
       _status = session['status']?.toString().toLowerCase() ?? 'draft';
       _resultsMode = ResultsMode.parse(session['resultsMode']);
+      _attachments = ResourceAttachment.listFrom(session['attachments']);
 
       if (mounted) {
         setState(() => _isLoading = false);
@@ -99,6 +176,15 @@ class _EditQuizScreenState extends ConsumerState<EditQuizScreen> {
   void _addQuestion() {
     setState(() {
       _questions.add(_EditableQuestion.empty());
+    });
+    // Bring the new question into view so the teacher sees it right away.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || !_scrollController.hasClients) return;
+      _scrollController.animateTo(
+        _scrollController.position.maxScrollExtent,
+        duration: const Duration(milliseconds: 300),
+        curve: Curves.easeOut,
+      );
     });
   }
 
@@ -289,6 +375,7 @@ class _EditQuizScreenState extends ConsumerState<EditQuizScreen> {
     return Stack(
       children: [
         ListView(
+          controller: _scrollController,
           padding: const EdgeInsets.fromLTRB(20, 10, 20, 116),
           children: [
             _buildInputLabel('Class'),
@@ -312,6 +399,16 @@ class _EditQuizScreenState extends ConsumerState<EditQuizScreen> {
             ResultsModeSelector(
               value: _resultsMode,
               onChanged: (mode) => setState(() => _resultsMode = mode),
+            ),
+            const SizedBox(height: 16),
+            _buildInputLabel('Attachments'),
+            const SizedBox(height: 8),
+            AttachmentsEditor(
+              key: const Key('edit-quiz-attachments'),
+              saved: _attachments,
+              busy: _attachmentsBusy,
+              onAdd: _addAttachments,
+              onRemoveSaved: _removeAttachment,
             ),
             const SizedBox(height: 28),
             Row(

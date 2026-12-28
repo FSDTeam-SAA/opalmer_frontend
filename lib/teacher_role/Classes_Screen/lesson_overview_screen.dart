@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:opalmer_education/core/utils/date_format.dart';
 import 'package:opalmer_education/core/utils/document_kind.dart';
+import 'widgets/class_content_shared.dart';
 
 class LessonOverviewScreen extends StatelessWidget {
   final Map<String, dynamic> lesson;
@@ -12,9 +13,14 @@ class LessonOverviewScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final String title = lesson['title'] ?? lesson['objective'] ?? 'No Title';
-    final String note = lesson['note'] ?? 'No Description';
-    final String objective = lesson['objective'] ?? 'No Objective';
-    final String date = formatDate(lesson['created_at'], fallback: 'TBD');
+    final String summary = lessonSummaryText(lesson);
+    final String note = summary.trim().isEmpty ? 'No summary' : summary;
+    final String objectiveText = lesson['objective']?.toString() ?? '';
+    final String objective = objectiveText.trim().isEmpty
+        ? 'No objective'
+        : objectiveText;
+    final String standard = lesson['standard']?.toString().trim() ?? '';
+    final String date = formatDate(lessonDay(lesson), fallback: 'TBD');
     final Map<String, dynamic>? document = lesson['document'];
     final String? docUrl =
         document != null && document['url'].toString().isNotEmpty
@@ -105,9 +111,34 @@ class LessonOverviewScreen extends StatelessWidget {
                       ),
                       const SizedBox(height: 24),
 
+                      if (lesson['isArchived'] == true) ...[
+                        const ContentBadge(
+                          'Archived · linked assignments and homework are kept',
+                          color: Colors.black54,
+                        ),
+                        const SizedBox(height: 16),
+                      ],
+                      const Text(
+                        "Learning standard",
+                        style: TextStyle(
+                          fontSize: 18,
+                          fontWeight: FontWeight.bold,
+                          color: Color(0xFF333333),
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      Text(
+                        standard.isEmpty ? 'No standard' : standard,
+                        style: TextStyle(
+                          fontSize: 16,
+                          color: Colors.grey.shade600,
+                        ),
+                      ),
+                      const SizedBox(height: 24),
+
                       // Objective
                       const Text(
-                        "Objective",
+                        "Learning objective",
                         style: TextStyle(
                           fontSize: 18,
                           fontWeight: FontWeight.bold,
@@ -210,7 +241,7 @@ class LessonOverviewScreen extends StatelessWidget {
 
                       // Description Section
                       const Text(
-                        "Note / Description",
+                        "Lesson summary",
                         style: TextStyle(
                           fontSize: 18,
                           fontWeight: FontWeight.bold,

@@ -8,6 +8,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:opalmer_education/core/providers/teacher_provider.dart';
 import '../../core/services/attachment_service.dart';
 import 'package:opalmer_education/core/utils/document_kind.dart';
+import 'package:opalmer_education/core/utils/date_format.dart';
+import '../../core/services/api_client.dart';
+import 'widgets/class_content_shared.dart';
 
 class CreateLessonScreen extends ConsumerStatefulWidget {
   final String classId;
@@ -22,8 +25,12 @@ class _CreateLessonScreenState extends ConsumerState<CreateLessonScreen> {
   static const int _maxFileSizeBytes = 10 * 1024 * 1024;
 
   final TextEditingController _titleController = TextEditingController();
+  final TextEditingController _standardController = TextEditingController();
   final TextEditingController _objectiveController = TextEditingController();
+  // Lesson summary. Older lessons only had a note, which pre-fills it.
   final TextEditingController _noteController = TextEditingController();
+  // Client: "Automatically populated date" (editable).
+  DateTime _lessonDate = DateTime.now();
   PlatformFile? _selectedFile;
   bool _isLoading = false;
   bool get _editing => widget.lesson != null;
@@ -31,13 +38,42 @@ class _CreateLessonScreenState extends ConsumerState<CreateLessonScreen> {
   void initState() {
     super.initState();
     _titleController.text = widget.lesson?['title']?.toString() ?? '';
+    _standardController.text = widget.lesson?['standard']?.toString() ?? '';
     _objectiveController.text = widget.lesson?['objective']?.toString() ?? '';
-    _noteController.text = widget.lesson?['note']?.toString() ?? '';
+    _noteController.text = widget.lesson == null
+        ? ''
+        : lessonSummaryText(widget.lesson!);
+    if (widget.lesson != null) {
+      _lessonDate = lessonDay(widget.lesson!) ?? DateTime.now();
+    }
   }
+
+  Future<void> _pickDate() async {
+    final date = await showDatePicker(
+      context: context,
+      firstDate: DateTime(2020),
+      lastDate: DateTime.now().add(const Duration(days: 730)),
+      initialDate: _lessonDate,
+    );
+    if (mounted && date != null) setState(() => _lessonDate = date);
+  }
+
+  Widget _label(String text) => Padding(
+    padding: const EdgeInsets.only(bottom: 8),
+    child: Text(
+      text,
+      style: const TextStyle(
+        fontSize: 16,
+        color: Color(0xFF333333),
+        fontWeight: FontWeight.w500,
+      ),
+    ),
+  );
 
   @override
   void dispose() {
     _titleController.dispose();
+    _standardController.dispose();
     _objectiveController.dispose();
     _noteController.dispose();
     super.dispose();
@@ -86,11 +122,13 @@ class _CreateLessonScreenState extends ConsumerState<CreateLessonScreen> {
 
   Future<void> _saveLesson() async {
     if (_titleController.text.trim().isEmpty ||
-        _objectiveController.text.trim().isEmpty ||
-        _noteController.text.trim().isEmpty) {
+        (_objectiveController.text.trim().isEmpty &&
+            _noteController.text.trim().isEmpty)) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text("Enter a lesson title, objective and note"),
+          content: Text(
+            "Enter a lesson title and a learning objective or lesson summary",
+          ),
         ),
       );
       return;
@@ -110,8 +148,15 @@ class _CreateLessonScreenState extends ConsumerState<CreateLessonScreen> {
 
       final formData = FormData.fromMap({
         'title': _titleController.text.trim(),
+        'lessonDate': DateTime(
+          _lessonDate.year,
+          _lessonDate.month,
+          _lessonDate.day,
+          12,
+        ).toUtc().toIso8601String(),
+        'standard': _standardController.text.trim(),
         'objective': _objectiveController.text.trim(),
-        'note': _noteController.text.trim(),
+        'summary': _noteController.text.trim(),
         'classId': widget.classId,
         if (widget.lesson?['studentId'] != null)
           'studentId': widget.lesson!['studentId'] is Map
@@ -166,7 +211,16 @@ class _CreateLessonScreenState extends ConsumerState<CreateLessonScreen> {
       debugPrint("Error creating lesson: $e");
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(AttachmentService.errorMessage(e))),
+          SnackBar(
+            content: Text(
+              e is FormatException
+                  ? e.message
+                  : ApiClient.errorMessage(
+                      e,
+                      fallback: 'Unable to save the lesson. Please try again.',
+                    ),
+            ),
+          ),
         );
       }
     } finally {
@@ -227,62 +281,70 @@ class _CreateLessonScreenState extends ConsumerState<CreateLessonScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      // Title Field
-                      const Text(
-                        "Title",
-                        style: TextStyle(
-                          fontSize: 16,
-                          color: Color(0xFF333333),
-                          fontWeight: FontWeight.w500,
+                      // Client: "Automatically populated date".
+                      _label("Lesson date"),
+                      InkWell(
+                        key: const ValueKey('lesson-date'),
+                        onTap: _isLoading ? null : _pickDate,
+                        borderRadius: BorderRadius.circular(8),
+                        child: InputDecorator(
+                          decoration: const InputDecoration(
+                            prefixIcon: Icon(Icons.event),
+                            suffixIcon: Icon(Icons.edit_calendar_outlined),
+                          ),
+                          child: Text(formatDate(_lessonDate)),
                         ),
                       ),
-                      const SizedBox(height: 8),
+                      const SizedBox(height: 20),
+
+                      _label("Title"),
                       TextField(
                         controller: _titleController,
-                        decoration: InputDecoration(
+                        decoration: const InputDecoration(
                           hintText: "Enter title here",
                         ),
                       ),
                       const SizedBox(height: 20),
 
-                      // Objective Field
-                      const Text(
-                        "Objective",
-                        style: TextStyle(
-                          fontSize: 16,
-                          color: Color(0xFF333333),
-                          fontWeight: FontWeight.w500,
-                        ),
-                      ),
-                      const SizedBox(height: 8),
+                      _label("Learning standard"),
                       TextField(
-                        controller: _objectiveController,
-                        decoration: InputDecoration(
-                          hintText: "Enter objective here",
+                        key: const ValueKey('lesson-standard'),
+                        controller: _standardController,
+                        minLines: 1,
+                        maxLines: 3,
+                        decoration: const InputDecoration(
+                          hintText: "e.g. CCSS.MATH.4.NF.A.1",
                         ),
                       ),
                       const SizedBox(height: 20),
 
-                      // Note Field
-                      const Text(
-                        "Note",
-                        style: TextStyle(
-                          fontSize: 16,
-                          color: Color(0xFF333333),
-                          fontWeight: FontWeight.w500,
+                      _label("Learning objective"),
+                      TextField(
+                        key: const ValueKey('lesson-objective'),
+                        controller: _objectiveController,
+                        minLines: 1,
+                        maxLines: 3,
+                        decoration: const InputDecoration(
+                          hintText: "What students will learn today",
                         ),
                       ),
-                      const SizedBox(height: 8),
+                      const SizedBox(height: 20),
+
+                      _label("Lesson summary"),
                       TextField(
+                        key: const ValueKey('lesson-summary'),
                         controller: _noteController,
-                        maxLines: 4,
-                        decoration: InputDecoration(hintText: "Write"),
+                        minLines: 3,
+                        maxLines: 8,
+                        decoration: const InputDecoration(
+                          hintText: "Summary of today's lesson",
+                        ),
                       ),
                       const SizedBox(height: 24),
 
                       // Upload file section
                       const Text(
-                        "Upload file",
+                        "Upload file (optional)",
                         style: TextStyle(
                           fontSize: 18,
                           color: Color(0xFF222222),

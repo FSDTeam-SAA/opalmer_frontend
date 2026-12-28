@@ -17,11 +17,11 @@ class _NotificationPreferencesScreenState
   static const categories = {
     'enabled': 'Allow notifications',
     'message': 'Messages',
-    'homework': 'Assignments',
+    'homework': 'Assignments and Homework',
     'quiz': 'Assessments',
     'grades': 'Grades and feedback',
     'announcements': 'Announcements',
-    'lesson': 'Lessons',
+    'lesson': 'Daily Lessons',
     'documents': 'Academic documents',
     'behavior': 'Behavior updates',
     'class': 'Class enrollment',

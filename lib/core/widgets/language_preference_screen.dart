@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../providers/auth_provider.dart';
 import '../providers/teacher_provider.dart';
+import '../../chat/providers/chat_translation_provider.dart';
 import 'app_home_button.dart';
 
 class LanguagePreferenceScreen extends ConsumerStatefulWidget {
@@ -67,9 +68,11 @@ class _LanguagePreferenceScreenState
       await ref
           .read(apiClientProvider)
           .put('/users/$userId', data: {'language': _selected});
+      // Chat messages from others are re-translated into the new language.
+      ref.read(chatTranslationProvider.notifier).languageChanged();
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Language preference saved.')),
+          const SnackBar(content: Text('Message language saved.')),
         );
       }
     } catch (_) {
@@ -86,7 +89,7 @@ class _LanguagePreferenceScreenState
   @override
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(
-      title: const Text('Language preference'),
+      title: const Text('Message language'),
       actions: const [AppHomeButton()],
     ),
     body: ResponsiveBody(
@@ -110,7 +113,9 @@ class _LanguagePreferenceScreenState
                 const Padding(
                   padding: EdgeInsets.all(16),
                   child: Text(
-                    'Save your preferred language to your profile. App menus currently use English.',
+                    'Messages from others are translated to this language. '
+                    'Your own messages are sent as you type them. '
+                    'App menus currently use English.',
                   ),
                 ),
                 Padding(

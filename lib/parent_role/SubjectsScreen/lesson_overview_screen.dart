@@ -53,7 +53,7 @@ class LessonOverviewScreen extends StatelessWidget {
                       const SizedBox(width: 16),
                       const Expanded(
                         child: Text(
-                          'Lessons Overview',
+                          'Daily Lesson',
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
                             fontSize: 22,
@@ -66,60 +66,78 @@ class LessonOverviewScreen extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 12),
-                _buildSection(
-                  title: 'Objective',
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Expanded(
-                        child: Text(
-                          lesson.objective.isEmpty
-                              ? 'No objective provided.'
-                              : lesson.objective,
-                          style: TextStyle(
-                            fontSize: 16,
-                            color: Colors.grey.shade600,
-                            fontWeight: FontWeight.w500,
-                            height: 1.4,
-                          ),
-                        ),
-                      ),
-                      if (lesson.createdAt.isNotEmpty) ...[
-                        const SizedBox(width: 16),
-                        Text(
-                          lesson.createdAt,
-                          style: TextStyle(
-                            fontSize: 14,
-                            color: Colors.grey.shade600,
-                          ),
-                        ),
-                      ],
-                    ],
-                  ),
-                ),
-                const SizedBox(height: 24),
-                _buildSection(
-                  title: 'Document',
-                  child: _buildDocumentCard(context),
-                ),
-                const SizedBox(height: 32),
-                _buildSection(
-                  title: 'Note',
-                  child: Text(
-                    lesson.note.isEmpty ? 'No note provided.' : lesson.note,
-                    style: const TextStyle(
-                      fontSize: 15,
-                      color: Color(0xFF444444),
-                      fontWeight: FontWeight.w500,
-                      height: 1.5,
-                    ),
-                  ),
-                ),
+                ..._buildDetails(context),
               ],
             ),
           ),
         ),
+      ),
+    );
+  }
+
+  List<Widget> _buildDetails(BuildContext context) {
+    final sections = <Widget>[
+      if (lesson.displayDate.isNotEmpty)
+        _buildSection(title: 'Date', child: _bodyText(lesson.displayDate)),
+      if (lesson.standard.isNotEmpty)
+        _buildSection(
+          title: 'Learning standard',
+          child: _bodyText(lesson.standard),
+        ),
+      if (lesson.objective.isNotEmpty)
+        _buildSection(
+          title: 'Learning objective',
+          child: _bodyText(lesson.objective),
+        ),
+      if (lesson.displaySummary.isNotEmpty)
+        _buildSection(
+          title: 'Lesson summary',
+          child: _bodyText(lesson.displaySummary),
+        ),
+      if (lesson.documentUrl.isNotEmpty)
+        _buildSection(title: 'Document', child: _buildDocumentCard(context)),
+    ];
+
+    return [
+      if (lesson.title.isNotEmpty)
+        Padding(
+          padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
+          child: Text(
+            lesson.title,
+            style: const TextStyle(
+              fontSize: 20,
+              fontWeight: FontWeight.bold,
+              color: Color(0xFF222222),
+            ),
+          ),
+        ),
+      if (sections.isEmpty)
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 20),
+          child: Text(
+            'Your teacher has not added details to this lesson yet.',
+            style: TextStyle(
+              fontSize: 15,
+              color: Colors.grey.shade600,
+              height: 1.5,
+            ),
+          ),
+        ),
+      for (var i = 0; i < sections.length; i++) ...[
+        if (i > 0) const SizedBox(height: 24),
+        sections[i],
+      ],
+    ];
+  }
+
+  static Widget _bodyText(String text) {
+    return Text(
+      text,
+      style: const TextStyle(
+        fontSize: 15,
+        color: Color(0xFF444444),
+        fontWeight: FontWeight.w500,
+        height: 1.5,
       ),
     );
   }

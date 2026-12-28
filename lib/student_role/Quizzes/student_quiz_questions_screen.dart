@@ -9,6 +9,7 @@ import 'package:opalmer_education/core/models/student_models.dart';
 import 'package:opalmer_education/core/providers/auth_provider.dart';
 import 'package:opalmer_education/core/providers/student_provider.dart';
 import 'package:opalmer_education/core/theme/app_colors.dart';
+import 'package:opalmer_education/core/widgets/resource_attachments.dart';
 import 'package:opalmer_education/student_role/Quizzes/student_quiz_result_screen.dart';
 
 class StudentQuizQuestionsScreen extends ConsumerStatefulWidget {
@@ -257,6 +258,13 @@ class _StudentQuizQuestionsScreenState
                           ),
                           children: [
                             _buildQuizInfoCard(questions.length),
+                            // Teacher attachments (PDF, photos, Word) to open while answering.
+                            if (widget.quiz.attachments.isNotEmpty) ...[
+                              const SizedBox(height: 16),
+                              AssessmentAttachmentsSection(
+                                attachments: widget.quiz.attachments,
+                              ),
+                            ],
                             if (_saveError != null)
                               Padding(
                                 padding: const EdgeInsets.only(top: 12),

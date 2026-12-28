@@ -288,7 +288,10 @@ void main() {
         for (final label in [
           'Home',
           'Attendance',
-          'Lessons',
+          'Daily Lessons',
+          'Assignments',
+          'Homework',
+          'All Grades',
           'Academic Documents',
           'Messages',
           'Notifications',

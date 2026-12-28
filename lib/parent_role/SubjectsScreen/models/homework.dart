@@ -7,13 +7,19 @@ class Homework {
   final String dueDate;
   final bool isArchived;
 
+  /// 'assignment' or 'homework' (rows without a kind are assignments).
+  final String kind;
+
   const Homework({
     required this.id,
     required this.title,
     required this.description,
     required this.dueDate,
     this.isArchived = false,
+    this.kind = 'assignment',
   });
+
+  bool get isHomework => kind == 'homework';
 
   factory Homework.fromJson(Map<String, dynamic> json) {
     return Homework(
@@ -23,6 +29,7 @@ class Homework {
       dueDate:
           _formatDate(json['dueDate']) ?? _formatDate(json['created_at']) ?? '',
       isArchived: json['archived'] == true,
+      kind: json['kind']?.toString() == 'homework' ? 'homework' : 'assignment',
     );
   }
 

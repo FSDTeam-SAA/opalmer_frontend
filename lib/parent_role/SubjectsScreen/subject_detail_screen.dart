@@ -197,6 +197,22 @@ class _SubjectDetailScreenState extends ConsumerState<SubjectDetailScreen> {
                   },
                 ),
                 _buildActionTile(
+                  "Homework",
+                  onTap: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) => HomeworkScreen(
+                          childId: studentId,
+                          classId: subject.id,
+                          subjectName: subject.name,
+                          initialTab: HomeworkTab.homeworkTab,
+                        ),
+                      ),
+                    );
+                  },
+                ),
+                _buildActionTile(
                   "Attendance",
                   onTap: () {
                     Navigator.push(
@@ -213,7 +229,7 @@ class _SubjectDetailScreenState extends ConsumerState<SubjectDetailScreen> {
                   },
                 ),
                 _buildActionTile(
-                  "Lessons",
+                  "Daily Lessons",
                   onTap: () {
                     Navigator.push(
                       context,

@@ -6,11 +6,16 @@ class AppShellRoot extends StatefulWidget {
   final Widget child;
   final String role;
   final VoidCallback onHome;
+
+  /// Selects a bottom-bar tab. Lets the "Menu" action on pushed pages jump
+  /// straight to any tab (see `AppMenuButton`).
+  final ValueChanged<int>? onSelectTab;
   const AppShellRoot({
     super.key,
     required this.child,
     required this.role,
     required this.onHome,
+    this.onSelectTab,
   });
   @override
   State<AppShellRoot> createState() => _AppShellRootState();
@@ -25,6 +30,7 @@ class _AppShellRootState extends State<AppShellRoot> {
       ModalRoute.of(context)!,
       widget.role,
       widget.onHome,
+      selectTab: widget.onSelectTab,
     );
   }
 

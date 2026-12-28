@@ -84,6 +84,42 @@ class _TeacherQuickActionsState extends ConsumerState<TeacherQuickActions> {
             crossAxisSpacing: 10,
             childAspectRatio: 1.1,
             children: [
+              // Client: the four class sections are one tap away.
+              _action(
+                Icons.today_outlined,
+                'Daily Lessons',
+                () => _open(TeacherFeature.lessons, selected),
+              ),
+              _action(
+                Icons.assignment_outlined,
+                'Assignments',
+                () => _open(TeacherFeature.assignments, selected),
+              ),
+              _action(
+                Icons.home_work_outlined,
+                'Homework',
+                () => _open(TeacherFeature.homework, selected),
+              ),
+              _action(
+                Icons.quiz_outlined,
+                'Assessments',
+                () => _open(TeacherFeature.assessments, selected),
+              ),
+              _action(
+                Icons.add_task,
+                '+ Lesson',
+                () => _open(TeacherFeature.newLesson, selected),
+              ),
+              _action(
+                Icons.add_task,
+                '+ Assignment',
+                () => _open(TeacherFeature.newAssignment, selected),
+              ),
+              _action(
+                Icons.add_home_work_outlined,
+                '+ Homework',
+                () => _open(TeacherFeature.newHomework, selected),
+              ),
               _action(
                 Icons.grid_on,
                 'Gradebook',
@@ -92,7 +128,7 @@ class _TeacherQuickActionsState extends ConsumerState<TeacherQuickActions> {
               _action(
                 Icons.quiz_outlined,
                 '+ Assessment',
-                () => push(const CreateQuizScreen()),
+                () => push(CreateQuizScreen(classId: selected.id)),
               ),
               _action(
                 Icons.campaign_outlined,
@@ -103,11 +139,6 @@ class _TeacherQuickActionsState extends ConsumerState<TeacherQuickActions> {
                 Icons.document_scanner_outlined,
                 'Scan & Grade',
                 () => push(ScanToGradeScreen(classId: selected.id)),
-              ),
-              _action(
-                Icons.add_task,
-                '+ Assignment',
-                () => _open(TeacherFeature.newAssignment, selected),
               ),
               _action(
                 Icons.emoji_people,

@@ -6,6 +6,7 @@ import 'package:opalmer_education/core/responsive/responsive.dart';
 import 'package:opalmer_education/core/theme/app_colors.dart';
 import 'package:opalmer_education/student_role/Quizzes/student_quiz_review_screen.dart';
 import 'package:opalmer_education/student_role/widgets/student_page.dart';
+import 'all_grades_screen.dart';
 
 /// Released grades, newest first. The results endpoint only returns released
 /// grades to students; the filter keeps that true if the payload changes.
@@ -34,39 +35,48 @@ class StudentGradesScreen extends ConsumerWidget {
       backgroundColor: AppColors.scaffoldBg,
       appBar: studentAppBar('Grades'),
       body: ResponsiveBody(
-        child: RefreshIndicator(
-          color: AppColors.primaryMid,
-          onRefresh: () async {
-            ref.invalidate(studentQuizResultsProvider);
-            try {
-              await ref.read(studentQuizResultsProvider.future);
-            } catch (_) {}
-          },
-          child: async.when(
-            data: (results) {
-              final grades = releasedGrades(results);
-              if (grades.isEmpty) {
-                return const StudentStateMessage(
-                  icon: Icons.grading_outlined,
-                  message:
-                      'No released grades yet. Grades appear here once your teacher publishes them, or right away for auto-graded assessments.',
-                );
-              }
-              return ListView.separated(
-                physics: const AlwaysScrollableScrollPhysics(),
-                padding: const EdgeInsets.all(20),
-                itemCount: grades.length,
-                separatorBuilder: (_, _) => const SizedBox(height: 12),
-                itemBuilder: (_, i) => _GradeCard(grades[i]),
-              );
-            },
-            loading: () => const Center(child: CircularProgressIndicator()),
-            error: (error, _) => StudentStateMessage.error(
-              error,
-              fallback: 'Could not load your grades. Please try again.',
-              onRetry: () => ref.invalidate(studentQuizResultsProvider),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            const AllGradesLink(padding: EdgeInsets.fromLTRB(20, 12, 20, 0)),
+            Expanded(
+              child: RefreshIndicator(
+                color: AppColors.primaryMid,
+                onRefresh: () async {
+                  ref.invalidate(studentQuizResultsProvider);
+                  try {
+                    await ref.read(studentQuizResultsProvider.future);
+                  } catch (_) {}
+                },
+                child: async.when(
+                  data: (results) {
+                    final grades = releasedGrades(results);
+                    if (grades.isEmpty) {
+                      return const StudentStateMessage(
+                        icon: Icons.grading_outlined,
+                        message:
+                            'No released grades yet. Grades appear here once your teacher publishes them, or right away for auto-graded assessments.',
+                      );
+                    }
+                    return ListView.separated(
+                      physics: const AlwaysScrollableScrollPhysics(),
+                      padding: const EdgeInsets.all(20),
+                      itemCount: grades.length,
+                      separatorBuilder: (_, _) => const SizedBox(height: 12),
+                      itemBuilder: (_, i) => _GradeCard(grades[i]),
+                    );
+                  },
+                  loading: () =>
+                      const Center(child: CircularProgressIndicator()),
+                  error: (error, _) => StudentStateMessage.error(
+                    error,
+                    fallback: 'Could not load your grades. Please try again.',
+                    onRetry: () => ref.invalidate(studentQuizResultsProvider),
+                  ),
+                ),
+              ),
             ),
-          ),
+          ],
         ),
       ),
     );

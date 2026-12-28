@@ -77,9 +77,165 @@ class _StudentLessonOverviewScreenState
     }
   }
 
+  Widget _section(String title, Widget child) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 28),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            title,
+            style: const TextStyle(
+              fontSize: 18,
+              fontWeight: FontWeight.w800,
+              color: AppColors.textPrimary,
+              letterSpacing: -0.5,
+            ),
+          ),
+          const SizedBox(height: 12),
+          child,
+        ],
+      ),
+    );
+  }
+
+  Widget _textBox(String text) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        color: Colors.grey.shade50,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: Colors.grey.shade100),
+      ),
+      child: Text(
+        text,
+        style: TextStyle(
+          fontSize: 15,
+          color: Colors.grey.shade800,
+          height: 1.6,
+          fontWeight: FontWeight.w500,
+        ),
+      ),
+    );
+  }
+
+  Widget _documentCard(String docName) {
+    return GestureDetector(
+      onTap: _isDownloading
+          ? null
+          : () => _downloadAndOpenFile(
+              context,
+              widget.lesson.documentUrl!,
+              docName,
+            ),
+      child: Container(
+        padding: const EdgeInsets.all(20),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(20),
+          boxShadow: [
+            BoxShadow(
+              color: AppColors.primaryMid.withValues(alpha: 0.08),
+              blurRadius: 20,
+              offset: const Offset(0, 8),
+            ),
+          ],
+          border: Border.all(
+            color: AppColors.primaryMid.withValues(alpha: 0.1),
+            width: 1,
+          ),
+        ),
+        child: Row(
+          children: [
+            Container(
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                color: const Color(0xFFFF4757).withValues(alpha: 0.1),
+                borderRadius: BorderRadius.circular(14),
+              ),
+              child: Icon(
+                documentKindIcon(documentKindOf(widget.lesson.documentUrl)),
+                color: const Color(0xFFFF4757),
+                size: 28,
+              ),
+            ),
+            const SizedBox(width: 16),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    docName,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w700,
+                      color: AppColors.textPrimary,
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    _isDownloading
+                        ? "Downloading... ${(_downloadProgress * 100).toInt()}%"
+                        : "Tap to open ${documentKindLabel(documentKindOf(widget.lesson.documentUrl))}",
+                    style: TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w500,
+                      color: _isDownloading
+                          ? AppColors.primaryMid
+                          : Colors.grey.shade500,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            if (_isDownloading)
+              SizedBox(
+                width: 24,
+                height: 24,
+                child: CircularProgressIndicator(
+                  value: _downloadProgress,
+                  strokeWidth: 3,
+                  color: AppColors.primaryMid,
+                  backgroundColor: AppColors.primaryMid.withValues(alpha: 0.1),
+                ),
+              )
+            else
+              const Icon(
+                Icons.download_for_offline_rounded,
+                color: AppColors.primaryMid,
+                size: 32,
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
-    final dateStr = formatDate(widget.lesson.createdAt, fallback: 'N/A');
+    final lesson = widget.lesson;
+    final date = lesson.displayDate;
+    final title = lesson.title.trim();
+    final standard = lesson.standard.trim();
+    final objective = lesson.objective.trim();
+    final summary = lesson.displaySummary.trim();
+    final documentUrl = lesson.documentUrl ?? '';
+    final docName = title.isNotEmpty
+        ? title
+        : (objective.isNotEmpty ? objective : 'Lesson document');
+
+    final sections = <Widget>[
+      if (date != null) _section('Date', _textBox(formatDate(date))),
+      if (standard.isNotEmpty)
+        _section('Learning standard', _textBox(standard)),
+      if (objective.isNotEmpty)
+        _section('Learning objective', _textBox(objective)),
+      if (summary.isNotEmpty) _section('Lesson summary', _textBox(summary)),
+      if (documentUrl.isNotEmpty) _section('Document', _documentCard(docName)),
+    ];
 
     return Scaffold(
       backgroundColor: Colors.white,
@@ -90,203 +246,27 @@ class _StudentLessonOverviewScreenState
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // Topic Section
-              const Text(
-                "Topic",
-                style: TextStyle(
-                  fontSize: 18,
-                  fontWeight: FontWeight.w800,
-                  color: AppColors.textPrimary,
-                  letterSpacing: -0.5,
-                ),
-              ),
-              const SizedBox(height: 12),
-              Container(
-                padding: const EdgeInsets.all(20),
-                decoration: BoxDecoration(
-                  color: Colors.grey.shade50,
-                  borderRadius: BorderRadius.circular(20),
-                  border: Border.all(color: Colors.grey.shade100),
-                ),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Expanded(
-                      child: Text(
-                        widget.lesson.objective,
-                        style: const TextStyle(
-                          fontSize: 17,
-                          color: AppColors.textPrimary,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 16),
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 12,
-                        vertical: 6,
-                      ),
-                      decoration: BoxDecoration(
-                        color: AppColors.primaryMid.withValues(alpha: 0.1),
-                        borderRadius: BorderRadius.circular(10),
-                      ),
-                      child: Text(
-                        dateStr,
-                        style: const TextStyle(
-                          fontSize: 13,
-                          color: AppColors.primaryMid,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 32),
-
-              // Attached material section
-              if (widget.lesson.documentUrl != null &&
-                  widget.lesson.documentUrl!.isNotEmpty) ...[
-                const Text(
-                  "Learning Material",
-                  style: TextStyle(
-                    fontSize: 18,
+              if (title.isNotEmpty) ...[
+                Text(
+                  title,
+                  style: const TextStyle(
+                    fontSize: 22,
                     fontWeight: FontWeight.w800,
                     color: AppColors.textPrimary,
-                    letterSpacing: -0.5,
                   ),
                 ),
-                const SizedBox(height: 16),
-                GestureDetector(
-                  onTap: _isDownloading
-                      ? null
-                      : () => _downloadAndOpenFile(
-                          context,
-                          widget.lesson.documentUrl!,
-                          widget.lesson.objective,
-                        ),
-                  child: Container(
-                    padding: const EdgeInsets.all(20),
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(20),
-                      boxShadow: [
-                        BoxShadow(
-                          color: AppColors.primaryMid.withValues(alpha: 0.08),
-                          blurRadius: 20,
-                          offset: const Offset(0, 8),
-                        ),
-                      ],
-                      border: Border.all(
-                        color: AppColors.primaryMid.withValues(alpha: 0.1),
-                        width: 1,
-                      ),
-                    ),
-                    child: Row(
-                      children: [
-                        Container(
-                          padding: const EdgeInsets.all(12),
-                          decoration: BoxDecoration(
-                            color: const Color(
-                              0xFFFF4757,
-                            ).withValues(alpha: 0.1),
-                            borderRadius: BorderRadius.circular(14),
-                          ),
-                          child: Icon(
-                            documentKindIcon(
-                              documentKindOf(widget.lesson.documentUrl),
-                            ),
-                            color: const Color(0xFFFF4757),
-                            size: 28,
-                          ),
-                        ),
-                        const SizedBox(width: 16),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                widget.lesson.objective,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: const TextStyle(
-                                  fontSize: 16,
-                                  fontWeight: FontWeight.w700,
-                                  color: AppColors.textPrimary,
-                                ),
-                              ),
-                              const SizedBox(height: 4),
-                              Text(
-                                _isDownloading
-                                    ? "Downloading... ${(_downloadProgress * 100).toInt()}%"
-                                    : "Tap to open ${documentKindLabel(documentKindOf(widget.lesson.documentUrl))}",
-                                style: TextStyle(
-                                  fontSize: 13,
-                                  fontWeight: FontWeight.w500,
-                                  color: _isDownloading
-                                      ? AppColors.primaryMid
-                                      : Colors.grey.shade500,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                        if (_isDownloading)
-                          SizedBox(
-                            width: 24,
-                            height: 24,
-                            child: CircularProgressIndicator(
-                              value: _downloadProgress,
-                              strokeWidth: 3,
-                              color: AppColors.primaryMid,
-                              backgroundColor: AppColors.primaryMid.withValues(
-                                alpha: 0.1,
-                              ),
-                            ),
-                          )
-                        else
-                          const Icon(
-                            Icons.download_for_offline_rounded,
-                            color: AppColors.primaryMid,
-                            size: 32,
-                          ),
-                      ],
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 32),
+                const SizedBox(height: 24),
               ],
-
-              // Description Section
-              const Text(
-                "Description / Note",
-                style: TextStyle(
-                  fontSize: 18,
-                  fontWeight: FontWeight.w800,
-                  color: AppColors.textPrimary,
-                  letterSpacing: -0.5,
-                ),
-              ),
-              const SizedBox(height: 16),
-              Container(
-                width: double.infinity,
-                padding: const EdgeInsets.all(20),
-                decoration: BoxDecoration(
-                  color: Colors.grey.shade50,
-                  borderRadius: BorderRadius.circular(20),
-                  border: Border.all(color: Colors.grey.shade100),
-                ),
-                child: Text(
-                  widget.lesson.note,
+              if (sections.isEmpty)
+                Text(
+                  'Your teacher has not added details to this lesson yet.',
                   style: TextStyle(
                     fontSize: 15,
-                    color: Colors.grey.shade800,
-                    height: 1.6,
-                    fontWeight: FontWeight.w500,
+                    color: Colors.grey.shade600,
+                    height: 1.5,
                   ),
                 ),
-              ),
+              ...sections,
             ],
           ),
         ),
@@ -318,7 +298,7 @@ class _StudentLessonOverviewScreenState
         ),
       ),
       title: const Text(
-        "Lesson Details",
+        "Daily Lesson",
         style: TextStyle(
           fontSize: 20,
           fontWeight: FontWeight.w800,

@@ -100,6 +100,7 @@ class _ParentMainShellState extends ConsumerState<ParentMainShell> {
       body: AppShellRoot(
         role: 'parent',
         onHome: () => _selectTab(ParentTab.home),
+        onSelectTab: _selectTab,
         child: Column(
           children: [
             const ParentChildAppBar(),

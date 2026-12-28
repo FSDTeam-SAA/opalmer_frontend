@@ -8,6 +8,9 @@ import 'package:opalmer_education/parent_role/LearningTipsScreen/learning_tips_s
 import 'package:opalmer_education/parent_role/ProfileScreen/parent_profile_screen.dart';
 import 'package:opalmer_education/parent_role/SubjectsScreen/subjects_screen.dart';
 import 'package:opalmer_education/parent_role/widgets/parent_page_header.dart';
+import 'package:opalmer_education/student_role/Grades/all_grades_screen.dart';
+import 'package:opalmer_education/student_role/Work/work_item.dart';
+import 'package:opalmer_education/student_role/Work/work_list_screen.dart';
 
 class ParentMoreItem {
   final String label;
@@ -23,9 +26,30 @@ final List<ParentMoreItem> parentMoreItems = [
     Icons.person_outline,
     () => const ParentStudentProfileScreen(),
   ),
+  // Assignments and Homework are separate (client request).
   ParentMoreItem(
     'Assignments',
     Icons.assignment_outlined,
+    () => const WorkListScreen(kind: WorkKind.assignment),
+  ),
+  ParentMoreItem(
+    'Homework',
+    Icons.home_work_outlined,
+    () => const WorkListScreen(kind: WorkKind.homework),
+  ),
+  ParentMoreItem(
+    'Daily Lessons',
+    Icons.menu_book_outlined,
+    () => const SubjectsScreen(feature: ParentStudyFeature.lessons),
+  ),
+  ParentMoreItem(
+    'All Grades',
+    Icons.table_chart_outlined,
+    () => const AllGradesScreen(),
+  ),
+  ParentMoreItem(
+    'Group Work',
+    Icons.groups_outlined,
     () => const SubjectsScreen(feature: ParentStudyFeature.homework),
   ),
   ParentMoreItem(
@@ -47,11 +71,6 @@ final List<ParentMoreItem> parentMoreItems = [
     'Homework Help',
     Icons.support_outlined,
     () => const HomeworkHelpScreen(),
-  ),
-  ParentMoreItem(
-    'Lessons',
-    Icons.menu_book_outlined,
-    () => const SubjectsScreen(feature: ParentStudyFeature.lessons),
   ),
   ParentMoreItem(
     'Academic Documents',

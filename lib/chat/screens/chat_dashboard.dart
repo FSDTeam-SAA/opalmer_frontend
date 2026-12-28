@@ -98,6 +98,9 @@ class _ChatDashboardState extends ConsumerState<ChatDashboard> {
               right: 24,
               child: FloatingActionButton(
                 heroTag: 'chat_fab_${widget.role.name}',
+                tooltip: widget.role == ChatRole.student
+                    ? 'Message a teacher'
+                    : 'New message',
                 onPressed: () {
                   Navigator.push(
                     context,

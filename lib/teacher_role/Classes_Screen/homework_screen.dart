@@ -2,6 +2,7 @@ import 'package:opalmer_education/core/responsive/responsive.dart';
 import 'package:opalmer_education/core/widgets/app_home_button.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../core/models/student_models.dart';
 import '../../core/providers/teacher_provider.dart';
 import 'widgets/teacher_assignment_list.dart';
 import 'group_detail_screen.dart';
@@ -11,10 +12,14 @@ import '../navigation/teacher_workspace.dart';
 class HomeworkScreen extends ConsumerStatefulWidget {
   final String classId;
   final bool initialGroups;
+
+  /// `assignment` or `homework` for the class tab.
+  final String kind;
   const HomeworkScreen({
     super.key,
     required this.classId,
     this.initialGroups = false,
+    this.kind = HomeworkModel.kindAssignment,
   });
 
   @override
@@ -63,8 +68,12 @@ class _HomeworkScreenState extends ConsumerState<HomeworkScreen> {
                       ),
                     ),
                     const SizedBox(width: 16),
-                    const Text(
-                      "Homework",
+                    Text(
+                      widget.initialGroups
+                          ? "Groups"
+                          : widget.kind == HomeworkModel.kindHomework
+                          ? "Homework"
+                          : "Assignments",
                       style: TextStyle(
                         fontSize: 22,
                         fontWeight: FontWeight.bold,
@@ -147,7 +156,10 @@ class _HomeworkScreenState extends ConsumerState<HomeworkScreen> {
 
               Expanded(
                 child: isClassSelected
-                    ? TeacherAssignmentList(classId: widget.classId)
+                    ? TeacherAssignmentList(
+                        classId: widget.classId,
+                        kind: widget.kind,
+                      )
                     : _buildGroupsTab(),
               ),
             ],

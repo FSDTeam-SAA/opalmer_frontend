@@ -10,6 +10,7 @@ import 'package:opalmer_education/parent_role/SubjectsScreen/models/subject.dart
     hide ChildProfile;
 import 'package:opalmer_education/parent_role/SubjectsScreen/subject_detail_screen.dart';
 import 'homework_screen.dart';
+import 'package:opalmer_education/student_role/Grades/all_grades_screen.dart';
 import 'attendance_screen.dart';
 import 'lessons_screen.dart';
 import 'behavior_record_screen.dart';
@@ -18,9 +19,11 @@ import 'grading_progress_screen.dart';
 
 enum ParentStudyFeature {
   subjects('Subjects', Icons.school_outlined),
-  homework('Assignments & Groups', Icons.assignment_outlined),
+  // Assignments and Homework have their own lists (WorkListScreen); this
+  // per-subject entry opens the subject's work on the Groups tab.
+  homework('Group Work', Icons.groups_outlined),
   attendance('Attendance', Icons.how_to_reg_outlined),
-  lessons('Lessons', Icons.menu_book_outlined),
+  lessons('Daily Lessons', Icons.menu_book_outlined),
   behavior('Behavior Records', Icons.star_outline),
   documents('Academic Documents', Icons.folder_open_outlined),
   grades('Grades & Progress', Icons.insights_outlined);
@@ -151,6 +154,7 @@ class _SubjectsScreenState extends ConsumerState<SubjectsScreen> {
         childId: childId,
         classId: subject.id,
         subjectName: subject.name,
+        initialTab: HomeworkTab.groupsTab,
       ),
       ParentStudyFeature.attendance => AttendanceScreen(
         subjectName: subject.name,
@@ -221,6 +225,10 @@ class _SubjectsScreenState extends ConsumerState<SubjectsScreen> {
           child: Column(
             children: [
               ParentPageHeader(title: widget.feature.title),
+
+              if (widget.feature == ParentStudyFeature.subjects ||
+                  widget.feature == ParentStudyFeature.grades)
+                const AllGradesLink(padding: EdgeInsets.fromLTRB(20, 4, 20, 4)),
 
               const SizedBox(height: 4),
 

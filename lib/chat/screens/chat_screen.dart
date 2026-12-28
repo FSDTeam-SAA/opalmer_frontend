@@ -12,7 +12,9 @@ import 'package:opalmer_education/teacher_role/profile_screen/language.dart';
 
 import '../models/chat_role.dart';
 import '../models/chat_session_model.dart';
+import '../models/message_model.dart';
 import '../providers/chat_provider.dart';
+import '../providers/chat_translation_provider.dart';
 import '../services/call_permission_service.dart';
 import 'block_user.dart';
 import 'call.dart';
@@ -35,9 +37,24 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
   @override
   void initState() {
     super.initState();
-    Future.microtask(() {
-      ref.read(chatNotifierProvider.notifier).loadMessages(widget.session.id);
+    Future.microtask(() async {
+      _translate(ref.read(chatMessagesProvider(widget.session.id)));
+      await ref
+          .read(chatNotifierProvider.notifier)
+          .loadMessages(widget.session.id);
+      if (mounted) {
+        _translate(ref.read(chatMessagesProvider(widget.session.id)));
+      }
     });
+  }
+
+  /// Shows other people's messages in the reader's saved language.
+  void _translate(List<MessageModel> messages) {
+    unawaited(
+      ref
+          .read(chatTranslationProvider.notifier)
+          .translateIncoming(messages, ref.read(authStateProvider)?.id),
+    );
   }
 
   @override
@@ -125,6 +142,16 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
   @override
   Widget build(BuildContext context) {
     final messages = ref.watch(chatMessagesProvider(widget.session.id));
+    final translations = ref.watch(chatTranslationProvider);
+    ref.listen<List<MessageModel>>(
+      chatMessagesProvider(widget.session.id),
+      (previous, next) => _translate(next),
+    );
+    ref.listen<int>(
+      chatTranslationProvider.select((state) => state.generation),
+      (previous, next) =>
+          _translate(ref.read(chatMessagesProvider(widget.session.id))),
+    );
     final currentUser = ref.watch(authStateProvider);
     final chatState = ref.watch(chatNotifierProvider);
     final room =
@@ -206,6 +233,11 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                 messages: messages,
                 currentUserId: currentUser?.id,
                 scrollController: _scrollController,
+                translationOf: translations.translationFor,
+                isShowingOriginal: translations.isShowingOriginal,
+                onToggleTranslation: ref
+                    .read(chatTranslationProvider.notifier)
+                    .toggleOriginal,
               ),
             ),
             ChatMessageInputBar(

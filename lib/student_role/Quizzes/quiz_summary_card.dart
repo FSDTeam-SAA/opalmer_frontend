@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import '../../core/models/student_models.dart';
 import '../../core/theme/app_colors.dart';
+import '../../core/widgets/resource_attachments.dart';
 import 'student_quiz_questions_screen.dart';
 
 class QuizSummaryCard extends StatelessWidget {
@@ -20,11 +21,22 @@ class QuizSummaryCard extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text(
-              quiz.title,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    quiz.title,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ),
+                // Teacher attachments (PDF, photos, Word): tap to view/open.
+                AssessmentAttachmentsButton(attachments: quiz.attachments),
+              ],
             ),
             if (quiz.metaLine.isNotEmpty) ...[
               const SizedBox(height: 4),

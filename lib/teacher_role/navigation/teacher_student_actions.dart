@@ -10,6 +10,7 @@ import '../Classes_Screen/grading_progress.dart';
 import '../Classes_Screen/student_attendence.dart';
 import '../Quiz_Screen/student_detail.dart';
 import 'teacher_workspace.dart';
+import '../Classes_Screen/widgets/class_content_shared.dart';
 
 class TeacherStudentActions extends ConsumerWidget {
   final Map<String, dynamic> student;
@@ -44,13 +45,16 @@ class TeacherStudentActions extends ConsumerWidget {
                   padding: const EdgeInsets.symmetric(vertical: 14),
                 ),
                 icon: const Icon(Icons.menu_book_outlined, size: 20),
-                label: const Text('Homework'),
+                label: const Text(
+                  'Assignments & Homework',
+                  textAlign: TextAlign.center,
+                ),
                 onPressed: () {
                   if (cls == null) {
                     ScaffoldMessenger.of(context).showSnackBar(
                       const SnackBar(
                         content: Text(
-                          'Open this student from a class to view homework.',
+                          'Open this student from a class to view assignments and homework.',
                         ),
                       ),
                     );
@@ -170,7 +174,7 @@ class StudentAssignmentsScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) => Scaffold(
     appBar: AppBar(
       actions: [const AppHomeButton()],
-      title: const Text('Student Homework'),
+      title: const Text('Assignments & Homework'),
     ),
     body: ResponsiveBody(
       child: ref
@@ -181,11 +185,13 @@ class StudentAssignmentsScreen extends ConsumerWidget {
               child: TextButton(
                 onPressed: () =>
                     ref.invalidate(classHomeworkProvider(classData.id)),
-                child: const Text('Unable to load homework. Retry'),
+                child: const Text(
+                  'Unable to load assignments and homework. Retry',
+                ),
               ),
             ),
             data: (rows) {
-              final items = rows.where((hw) {
+              final items = sortNewestFirst(rows, workDate).where((hw) {
                 final ids = hw['studentIds'] as List? ?? [];
                 return ids.isEmpty ||
                     ids.any(
@@ -198,12 +204,16 @@ class StudentAssignmentsScreen extends ConsumerWidget {
                 children: [
                   if (items.isEmpty)
                     const ListTile(
-                      title: Text('No homework for this student.'),
+                      title: Text(
+                        'No assignments or homework for this student.',
+                      ),
                     ),
                   ...items.map(
                     (item) => ListTile(
                       title: Text('${item['title']}'),
-                      subtitle: Text('${item['status'] ?? 'published'}'),
+                      subtitle: Text(
+                        '${workKindLabel(workKind(item))} · ${item['status'] ?? 'published'}',
+                      ),
                       trailing: const Icon(Icons.chevron_right),
                       onTap: () => Navigator.push(
                         context,

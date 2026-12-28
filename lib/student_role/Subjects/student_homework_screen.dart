@@ -5,6 +5,9 @@ import 'package:opalmer_education/core/models/student_models.dart';
 import 'package:opalmer_education/core/providers/student_provider.dart';
 import 'package:opalmer_education/core/theme/app_colors.dart';
 import 'package:opalmer_education/student_role/Subjects/widgets/homework_card.dart';
+import 'package:opalmer_education/student_role/Work/work_item.dart';
+import 'package:opalmer_education/student_role/Work/work_list_screen.dart';
+import 'package:opalmer_education/core/services/api_client.dart';
 import 'package:opalmer_education/student_role/Subjects/widgets/group_member_card.dart';
 import 'package:opalmer_education/student_role/widgets/student_page.dart';
 import 'package:opalmer_education/core/utils/date_format.dart';
@@ -22,7 +25,6 @@ class _StudentHomeworkScreenState extends ConsumerState<StudentHomeworkScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final homeworkAsync = ref.watch(studentHomeworkProvider);
     final groupWorkAsync = ref.watch(studentGroupWorkProvider);
 
     return Scaffold(
@@ -33,69 +35,57 @@ class _StudentHomeworkScreenState extends ConsumerState<StudentHomeworkScreen> {
           children: [
             const SizedBox(height: 16),
             _buildTabToggle(),
-            const SizedBox(height: 24),
+            const SizedBox(height: 8),
             Expanded(
-              child: RefreshIndicator(
-                onRefresh: () async {
-                  if (isClassSelected) {
-                    ref.invalidate(studentHomeworkProvider);
-                    try {
-                      await ref.read(studentHomeworkProvider.future);
-                    } catch (_) {}
-                  } else {
-                    ref.invalidate(studentGroupWorkProvider);
-                    try {
-                      await ref.read(studentGroupWorkProvider.future);
-                    } catch (_) {}
-                  }
-                },
-                child: ListView(
-                  key: const ValueKey('homework_main_list'),
-                  padding: const EdgeInsets.symmetric(horizontal: 24),
-                  physics: const AlwaysScrollableScrollPhysics(),
-                  children: [
-                    if (isClassSelected)
-                      ...homeworkAsync.maybeWhen(
-                        data: (homework) => _buildClassHomeworkItems(homework),
-                        loading: () => [
-                          const Padding(
-                            padding: EdgeInsets.symmetric(vertical: 60),
-                            child: Center(child: CircularProgressIndicator()),
-                          ),
-                        ],
-                        orElse: () => [
-                          if (homeworkAsync.hasError)
-                            Padding(
-                              padding: const EdgeInsets.symmetric(vertical: 60),
-                              child: Center(
-                                child: Text('Error: ${homeworkAsync.error}'),
+              child: isClassSelected
+                  // Assignments only: homework has its own screen.
+                  ? const WorkListView(
+                      kind: WorkKind.assignment,
+                      allowTypeChange: false,
+                    )
+                  : RefreshIndicator(
+                      onRefresh: () async {
+                        ref.invalidate(studentGroupWorkProvider);
+                        try {
+                          await ref.read(studentGroupWorkProvider.future);
+                        } catch (_) {}
+                      },
+                      child: ListView(
+                        key: const ValueKey('homework_main_list'),
+                        padding: const EdgeInsets.symmetric(horizontal: 24),
+                        physics: const AlwaysScrollableScrollPhysics(),
+                        children: [
+                          ...groupWorkAsync.maybeWhen(
+                            data: (groupWork) =>
+                                _buildGroupsHomeworkItems(groupWork),
+                            loading: () => [
+                              const Padding(
+                                padding: EdgeInsets.symmetric(vertical: 60),
+                                child: Center(
+                                  child: CircularProgressIndicator(),
+                                ),
                               ),
-                            ),
-                        ],
-                      )
-                    else
-                      ...groupWorkAsync.maybeWhen(
-                        data: (groupWork) =>
-                            _buildGroupsHomeworkItems(groupWork),
-                        loading: () => [
-                          const Padding(
-                            padding: EdgeInsets.symmetric(vertical: 60),
-                            child: Center(child: CircularProgressIndicator()),
+                            ],
+                            orElse: () => [
+                              if (groupWorkAsync.hasError)
+                                Padding(
+                                  padding: const EdgeInsets.symmetric(
+                                    vertical: 60,
+                                  ),
+                                  child: Center(
+                                    child: Text(
+                                      ApiClient.errorMessage(
+                                        groupWorkAsync.error!,
+                                        fallback: 'Could not load group work.',
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                            ],
                           ),
-                        ],
-                        orElse: () => [
-                          if (groupWorkAsync.hasError)
-                            Padding(
-                              padding: const EdgeInsets.symmetric(vertical: 60),
-                              child: Center(
-                                child: Text('Error: ${groupWorkAsync.error}'),
-                              ),
-                            ),
                         ],
                       ),
-                  ],
-                ),
-              ),
+                    ),
             ),
           ],
         ),
@@ -110,7 +100,7 @@ class _StudentHomeworkScreenState extends ConsumerState<StudentHomeworkScreen> {
   Widget _buildTabToggle() {
     return Center(
       child: Container(
-        width: 250,
+        width: 280,
         height: 48,
         decoration: BoxDecoration(
           color: const Color(0xFFF1F1F1),
@@ -130,7 +120,7 @@ class _StudentHomeworkScreenState extends ConsumerState<StudentHomeworkScreen> {
                   ),
                   alignment: Alignment.center,
                   child: Text(
-                    "Class",
+                    "Assignments",
                     style: TextStyle(
                       color: isClassSelected
                           ? Colors.white
@@ -155,7 +145,7 @@ class _StudentHomeworkScreenState extends ConsumerState<StudentHomeworkScreen> {
                   ),
                   alignment: Alignment.center,
                   child: Text(
-                    "Groups",
+                    "Group Work",
                     style: TextStyle(
                       color: !isClassSelected
                           ? Colors.white
@@ -172,102 +162,6 @@ class _StudentHomeworkScreenState extends ConsumerState<StudentHomeworkScreen> {
         ),
       ),
     );
-  }
-
-  List<Widget> _buildClassHomeworkItems(List<HomeworkModel> homework) {
-    final activeHomework = homework.where((h) => h.archived == false).toList();
-    final archivedHomework = homework.where((h) => h.archived == true).toList();
-
-    return [
-      const Text(
-        "Today's Homework",
-        style: TextStyle(
-          fontSize: 18,
-          fontWeight: FontWeight.bold,
-          color: AppColors.textPrimary,
-        ),
-      ),
-      const SizedBox(height: 16),
-      if (activeHomework.isEmpty)
-        Padding(
-          padding: const EdgeInsets.symmetric(vertical: 40),
-          child: Center(
-            child: Column(
-              children: [
-                Icon(
-                  Icons.assignment_outlined,
-                  size: 48,
-                  color: Colors.grey.shade300,
-                ),
-                const SizedBox(height: 16),
-                const Text(
-                  "No active homework found for your classes.",
-                  style: TextStyle(color: Colors.grey, fontSize: 14),
-                ),
-              ],
-            ),
-          ),
-        )
-      else
-        ...activeHomework.map(
-          (h) => HomeworkCard(
-            homeworkId: h.id,
-            title: h.title,
-            description:
-                h.description ??
-                (h.fileUrls.isNotEmpty
-                    ? "${h.fileUrls.length} file(s) attached"
-                    : "No additional description."),
-            dueDate: h.dueDate != null
-                ? "Due: ${_formatDate(h.dueDate!)}"
-                : (h.createdAt != null
-                      ? "Assigned: ${_formatDate(h.createdAt!)}"
-                      : "Assigned: N/A"),
-          ),
-        ),
-      const SizedBox(height: 32),
-      Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: const [
-          Text(
-            "Archived Homework",
-            style: TextStyle(
-              fontSize: 18,
-              fontWeight: FontWeight.bold,
-              color: AppColors.textPrimary,
-            ),
-          ),
-          Icon(
-            Icons.calendar_month_outlined,
-            color: AppColors.primaryMid,
-            size: 24,
-          ),
-        ],
-      ),
-      const SizedBox(height: 16),
-      if (archivedHomework.isEmpty)
-        const Padding(
-          padding: EdgeInsets.symmetric(vertical: 20),
-          child: Text(
-            "No archived homework",
-            style: TextStyle(color: Colors.grey),
-          ),
-        )
-      else
-        ...archivedHomework.map(
-          (h) => HomeworkCard(
-            homeworkId: h.id,
-            title: h.title,
-            description: h.description ?? "Archived assignment",
-            dueDate: h.dueDate != null
-                ? "Due: ${_formatDate(h.dueDate!)}"
-                : (h.createdAt != null
-                      ? "Assigned: ${_formatDate(h.createdAt!)}"
-                      : "N/A"),
-          ),
-        ),
-      const SizedBox(height: 20),
-    ];
   }
 
   List<Widget> _buildGroupsHomeworkItems(List<GroupWorkModel> groupWork) {
@@ -330,7 +224,7 @@ class _StudentHomeworkScreenState extends ConsumerState<StudentHomeworkScreen> {
     // 2. Today's Homework (Active)
     items.add(
       const Text(
-        "Today's Homework",
+        "Current Group Work",
         style: TextStyle(
           fontSize: 18,
           fontWeight: FontWeight.bold,
@@ -345,7 +239,7 @@ class _StudentHomeworkScreenState extends ConsumerState<StudentHomeworkScreen> {
           padding: EdgeInsets.symmetric(vertical: 20),
           child: Center(
             child: Text(
-              "No active group homework.",
+              "No active group work.",
               style: TextStyle(color: Colors.grey, fontSize: 14),
             ),
           ),
@@ -378,7 +272,7 @@ class _StudentHomeworkScreenState extends ConsumerState<StudentHomeworkScreen> {
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: const [
           Text(
-            "Archived Homework",
+            "Archived Group Work",
             style: TextStyle(
               fontSize: 18,
               fontWeight: FontWeight.bold,
@@ -399,7 +293,7 @@ class _StudentHomeworkScreenState extends ConsumerState<StudentHomeworkScreen> {
         const Padding(
           padding: EdgeInsets.symmetric(vertical: 20),
           child: Text(
-            "No archived group homework.",
+            "No archived group work.",
             style: TextStyle(color: Colors.grey),
           ),
         ),
@@ -409,7 +303,7 @@ class _StudentHomeworkScreenState extends ConsumerState<StudentHomeworkScreen> {
         archivedHomework.map(
           (gw) => HomeworkCard(
             title: gw.title,
-            description: gw.description ?? "Archived assignment",
+            description: gw.description ?? "Archived group work",
             dueDate: gw.dueDate != null
                 ? "Due: ${_formatDate(gw.dueDate!)}"
                 : (gw.createdAt != null

@@ -8,9 +8,9 @@ import '../../core/constants/api_constants.dart';
 
 import 'student_profile.dart';
 import '../navigation/teacher_workspace.dart';
-import 'lessons_screen.dart';
-import 'homework_screen.dart';
+import 'class_content_hub.dart';
 import 'lesson_overview_screen.dart';
+import 'widgets/class_content_shared.dart';
 import 'assign_students_screen.dart';
 import 'add_class.dart';
 import 'package:opalmer_education/core/utils/date_format.dart';
@@ -42,6 +42,20 @@ class _ClassDetailsScreenState extends ConsumerState<ClassDetailsScreen> {
     );
     final performanceAsync = ref.watch(classPerformanceProvider(classData.id));
     final String todayDate = formatDate(DateTime.now());
+    final String hubLabel = 'Grade ${classData.grade} · ${classData.subject}';
+    void openHub(ClassSection section) => Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => TeacherContextFrame(
+          classData: classData,
+          child: ClassContentHubScreen(
+            classId: classData.id,
+            initialSection: section,
+            classLabel: hubLabel,
+          ),
+        ),
+      ),
+    );
 
     return Scaffold(
       backgroundColor: const Color(0xFFFAFAFA),
@@ -114,28 +128,25 @@ class _ClassDetailsScreenState extends ConsumerState<ClassDetailsScreen> {
                         ),
                       ),
                       const SizedBox(width: 12),
-                      GestureDetector(
-                        onTap: () {
-                          Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder: (_) =>
-                                  HomeworkScreen(classId: classData.id),
+                      // Client: the middle icon opens the Assignments page
+                      // (Daily Lessons, Assignments, Homework, Assessments).
+                      Tooltip(
+                        message: 'Assignments',
+                        child: GestureDetector(
+                          key: const ValueKey('class-detail-assignments-hub'),
+                          onTap: () => openHub(ClassSection.assignments),
+                          child: Container(
+                            width: 36,
+                            height: 36,
+                            decoration: const BoxDecoration(
+                              color: Color(0xFF904BBB),
+                              shape: BoxShape.circle,
                             ),
-                          );
-                        },
-
-                        child: Container(
-                          width: 36,
-                          height: 36,
-                          decoration: const BoxDecoration(
-                            color: Color(0xFF904BBB),
-                            shape: BoxShape.circle,
-                          ),
-                          padding: const EdgeInsets.all(8),
-                          child: Image.asset(
-                            'assets/images/classes/home_book.png',
-                            fit: BoxFit.contain,
+                            child: const Icon(
+                              Icons.assignment_outlined,
+                              color: Colors.white,
+                              size: 20,
+                            ),
                           ),
                         ),
                       ),
@@ -261,28 +272,43 @@ class _ClassDetailsScreenState extends ConsumerState<ClassDetailsScreen> {
 
                       const SizedBox(height: 28),
 
-                      // ── Lessons Section ──
+                      // ── Quick Actions: the four class sections ──
+                      ClassSectionQuickActions(
+                        classId: classData.id,
+                        classLabel: hubLabel,
+                      ),
+
+                      const SizedBox(height: 28),
+
+                      // ── Daily Lessons Section ──
                       Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          const Text(
-                            "Lessons",
-                            style: TextStyle(
-                              fontSize: 18,
-                              fontWeight: FontWeight.bold,
-                              color: Color(0xFF222222),
+                          const Expanded(
+                            child: Text(
+                              "Daily Lessons",
+                              style: TextStyle(
+                                fontSize: 18,
+                                fontWeight: FontWeight.bold,
+                                color: Color(0xFF222222),
+                              ),
+                            ),
+                          ),
+                          IconButton(
+                            key: const ValueKey('class-detail-add-lesson'),
+                            tooltip: 'Add lesson',
+                            icon: const Icon(
+                              Icons.add_circle,
+                              color: Color(0xFF871DAD),
+                            ),
+                            onPressed: () => openClassSectionCreate(
+                              context,
+                              ref,
+                              classData.id,
+                              ClassSection.lessons,
                             ),
                           ),
                           GestureDetector(
-                            onTap: () {
-                              Navigator.push(
-                                context,
-                                MaterialPageRoute(
-                                  builder: (_) =>
-                                      LessonsScreen(classId: classData.id),
-                                ),
-                              );
-                            },
+                            onTap: () => openHub(ClassSection.lessons),
                             child: const Text(
                               "View All",
                               style: TextStyle(
@@ -300,10 +326,19 @@ class _ClassDetailsScreenState extends ConsumerState<ClassDetailsScreen> {
                       SizedBox(
                         height: 136,
                         child: lessonsAsync.when(
-                          data: (lessons) {
+                          data: (rows) {
+                            final lessons = sortNewestFirst(
+                              rows.where(
+                                (row) =>
+                                    row is Map && row['isArchived'] != true,
+                              ),
+                              lessonDay,
+                            );
                             if (lessons.isEmpty) {
                               return const Center(
-                                child: Text("No lessons found."),
+                                child: Text(
+                                  "No lessons yet. Tap + to add today's lesson.",
+                                ),
                               );
                             }
                             return ListView.builder(
@@ -329,9 +364,12 @@ class _ClassDetailsScreenState extends ConsumerState<ClassDetailsScreen> {
                                         lesson['objective'] ??
                                         'No Title',
                                     description:
-                                        lesson['note'] ?? 'No Description',
+                                        lessonSummaryText(lesson).trim().isEmpty
+                                        ? (lesson['objective']?.toString() ??
+                                              'No summary')
+                                        : lessonSummaryText(lesson),
                                     dueDate:
-                                        "Date: ${formatDate(lesson['created_at'], fallback: 'TBD')}",
+                                        "Date: ${formatDate(lessonDay(lesson), fallback: 'TBD')}",
                                   ),
                                 );
                               },
@@ -454,6 +492,8 @@ class _ClassDetailsScreenState extends ConsumerState<ClassDetailsScreen> {
         children: [
           Text(
             title,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
             style: const TextStyle(
               fontWeight: FontWeight.bold,
               fontSize: 16,
@@ -477,9 +517,12 @@ class _ClassDetailsScreenState extends ConsumerState<ClassDetailsScreen> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(
-                dueDate,
-                style: TextStyle(fontSize: 12, color: Colors.grey.shade500),
+              Flexible(
+                child: Text(
+                  dueDate,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(fontSize: 12, color: Colors.grey.shade500),
+                ),
               ),
               const Text(
                 "View",

@@ -23,6 +23,7 @@ import '../student_role/Feed/student_resources_screen.dart';
 import '../student_role/Quizzes/student_quiz_main_screen.dart';
 import '../student_role/Quizzes/student_quiz_result_screen.dart';
 import '../student_role/Subjects/student_attendance_screen.dart' as student;
+import '../student_role/Work/work_item_detail_screen.dart';
 import '../teacher_role/Classes_Screen/behavior_record.dart' as teacher;
 import '../teacher_role/Classes_Screen/student_attendence.dart' as teacher;
 import '../teacher_role/Quiz_Screen/student_detail.dart';
@@ -195,14 +196,14 @@ Future<Widget> _parentPage(
   switch (kind) {
     case 'grade':
       if (_isHomeworkGrade(n)) {
-        return AssignmentDetailsScreen(
+        return WorkItemDetailScreen(
           homeworkId: refId,
           childId: childId.isEmpty ? null : childId,
         );
       }
       return _quizResult(ref, n);
     case 'homework':
-      return AssignmentDetailsScreen(
+      return WorkItemDetailScreen(
         homeworkId: refId,
         childId: childId.isEmpty ? null : childId,
       );
@@ -267,11 +268,11 @@ Future<Widget> _studentPage(
   switch (kind) {
     case 'grade':
       if (_isHomeworkGrade(n)) {
-        return AssignmentDetailsScreen(homeworkId: refId);
+        return WorkItemDetailScreen(homeworkId: refId);
       }
       return _quizResult(ref, n);
     case 'homework':
-      return AssignmentDetailsScreen(homeworkId: refId);
+      return WorkItemDetailScreen(homeworkId: refId);
     case 'message':
       return _chat(ref, n, userId, ChatRole.student);
     case 'announcement':

@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_webrtc/flutter_webrtc.dart';
 import 'package:opalmer_education/chat/models/call_models.dart';
+import 'package:opalmer_education/chat/services/call_ice_config.dart';
 import 'package:opalmer_education/chat/services/call_socket_service.dart';
 
 class CallSessionController {
@@ -198,11 +199,9 @@ class CallSessionController {
       _peerConnection = null;
     }
 
+    // STUN by default; a TURN relay can be added via WEBRTC_ICE_SERVERS.
     final configuration = <String, dynamic>{
-      'iceServers': [
-        {'urls': 'stun:stun.l.google.com:19302'},
-        {'urls': 'stun:stun1.l.google.com:19302'},
-      ],
+      'iceServers': CallIceConfig.iceServers,
     };
 
     final peerConnection = await _createPeerConnection(configuration);

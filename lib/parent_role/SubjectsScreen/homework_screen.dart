@@ -1,20 +1,22 @@
 import 'package:opalmer_education/core/services/realtime_bus.dart';
 import 'package:opalmer_education/core/responsive/responsive.dart';
 import 'package:opalmer_education/core/widgets/app_home_button.dart';
-import 'package:opalmer_education/core/widgets/assignment_details_screen.dart';
+import 'package:opalmer_education/student_role/Work/work_item_detail_screen.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:opalmer_education/core/constants/api_constants.dart';
 import 'package:opalmer_education/core/services/api_client.dart';
 import 'package:opalmer_education/core/theme/app_colors.dart';
 import 'package:opalmer_education/parent_role/SubjectsScreen/models/homework.dart';
 
-enum HomeworkTab { classTab, groupsTab }
+/// Assignments and Homework are separate tabs (client request).
+enum HomeworkTab { classTab, homeworkTab, groupsTab }
 
 class HomeworkScreen extends StatefulWidget {
   final String classId;
   final String childId;
   final String subjectName;
   final ApiClient? apiClient;
+  final HomeworkTab initialTab;
 
   const HomeworkScreen({
     super.key,
@@ -22,6 +24,7 @@ class HomeworkScreen extends StatefulWidget {
     required this.classId,
     required this.subjectName,
     this.apiClient,
+    this.initialTab = HomeworkTab.classTab,
   });
 
   @override
@@ -32,7 +35,12 @@ class _HomeworkScreenState extends State<HomeworkScreen>
     with RealtimeRefresh<HomeworkScreen> {
   // Realtime: reload as soon as the teacher changes something.
   @override
-  Set<String> get realtimeTypes => const {'homework', 'submission', 'assignment_grade', 'homework_help'};
+  Set<String> get realtimeTypes => const {
+    'homework',
+    'submission',
+    'assignment_grade',
+    'homework_help',
+  };
 
   @override
   String? get realtimeStudentId => widget.childId;
@@ -42,7 +50,7 @@ class _HomeworkScreenState extends State<HomeworkScreen>
 
   late final ApiClient _api;
 
-  HomeworkTab activeTab = HomeworkTab.classTab;
+  late HomeworkTab activeTab = widget.initialTab;
   List<Homework> _classHomework = [];
   List<GroupHomework> _groupHomework = [];
   bool _isLoading = true;
@@ -134,8 +142,12 @@ class _HomeworkScreenState extends State<HomeworkScreen>
                       ),
                     ),
                     const SizedBox(width: 16),
-                    const Text(
-                      "Assignments",
+                    Text(
+                      widget.subjectName.isEmpty
+                          ? "Class Work"
+                          : "${widget.subjectName} Work",
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                       style: TextStyle(
                         fontSize: 22,
                         fontWeight: FontWeight.bold,
@@ -149,7 +161,7 @@ class _HomeworkScreenState extends State<HomeworkScreen>
               // ── Segmented Control (Toggle) ──
               const SizedBox(height: 8),
               Container(
-                margin: const EdgeInsets.symmetric(horizontal: 40),
+                margin: const EdgeInsets.symmetric(horizontal: 20),
                 padding: const EdgeInsets.all(4),
                 decoration: BoxDecoration(
                   color: const Color(0xFFF3F3F3),
@@ -157,7 +169,8 @@ class _HomeworkScreenState extends State<HomeworkScreen>
                 ),
                 child: Row(
                   children: [
-                    _buildTabButton("Class", HomeworkTab.classTab),
+                    _buildTabButton("Assignments", HomeworkTab.classTab),
+                    _buildTabButton("Homework", HomeworkTab.homeworkTab),
                     _buildTabButton("Groups", HomeworkTab.groupsTab),
                   ],
                 ),
@@ -181,18 +194,27 @@ class _HomeworkScreenState extends State<HomeworkScreen>
   }
 
   Widget _buildBody() {
-    if (activeTab == HomeworkTab.classTab) {
-      final today = _classHomework.where((h) => !h.isArchived).toList();
-      final archived = _classHomework.where((h) => h.isArchived).toList();
+    if (activeTab != HomeworkTab.groupsTab) {
+      final homework = activeTab == HomeworkTab.homeworkTab;
+      final label = homework ? "Homework" : "Assignments";
+      final items = _classHomework
+          .where((h) => h.isHomework == homework)
+          .toList();
+      final today = items.where((h) => !h.isArchived).toList();
+      final archived = items.where((h) => h.isArchived).toList();
 
-      if (_classHomework.isEmpty) {
-        return _emptyState("No homework assigned to this class yet.");
+      if (items.isEmpty) {
+        return _emptyState(
+          homework
+              ? "No homework assigned to this class yet."
+              : "No assignments for this class yet.",
+        );
       }
 
       return ListView(
         padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
         children: [
-          _sectionHeader("Today's Homework"),
+          _sectionHeader("Current $label"),
           const SizedBox(height: 12),
           if (today.isEmpty)
             _inlineEmpty("Nothing active right now.")
@@ -200,7 +222,7 @@ class _HomeworkScreenState extends State<HomeworkScreen>
             ...today.map(_buildHomeworkCard),
           const SizedBox(height: 24),
           _sectionHeader(
-            "Archived Homework",
+            "Archived $label",
             trailing: const Icon(
               Icons.calendar_month_rounded,
               color: AppColors.primaryMid,
@@ -209,7 +231,7 @@ class _HomeworkScreenState extends State<HomeworkScreen>
           ),
           const SizedBox(height: 12),
           if (archived.isEmpty)
-            _inlineEmpty("No archived homework.")
+            _inlineEmpty("No archived ${label.toLowerCase()}.")
           else
             ...archived.map(_buildHomeworkCard),
         ],
@@ -220,13 +242,13 @@ class _HomeworkScreenState extends State<HomeworkScreen>
     final archivedGroups = _groupHomework.where((h) => h.isArchived).toList();
 
     if (_groupHomework.isEmpty) {
-      return _emptyState("No group homework assigned to this class yet.");
+      return _emptyState("No group work assigned to this class yet.");
     }
 
     return ListView(
       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
       children: [
-        _sectionHeader("Today's Homework"),
+        _sectionHeader("Current Group Work"),
         const SizedBox(height: 12),
         if (todayGroups.isEmpty)
           _inlineEmpty("Nothing active right now.")
@@ -234,7 +256,7 @@ class _HomeworkScreenState extends State<HomeworkScreen>
           ...todayGroups.map(_buildGroupHomeworkCard),
         const SizedBox(height: 24),
         _sectionHeader(
-          "Archived Homework",
+          "Archived Group Work",
           trailing: const Icon(
             Icons.calendar_month_rounded,
             color: AppColors.primaryMid,
@@ -243,7 +265,7 @@ class _HomeworkScreenState extends State<HomeworkScreen>
         ),
         const SizedBox(height: 12),
         if (archivedGroups.isEmpty)
-          _inlineEmpty("No archived group homework.")
+          _inlineEmpty("No archived group work.")
         else
           ...archivedGroups.map(_buildGroupHomeworkCard),
       ],
@@ -310,10 +332,12 @@ class _HomeworkScreenState extends State<HomeworkScreen>
           child: Text(
             label,
             textAlign: TextAlign.center,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
             style: TextStyle(
               color: isSelected ? Colors.white : Colors.grey.shade500,
               fontWeight: FontWeight.bold,
-              fontSize: 14,
+              fontSize: 13,
             ),
           ),
         ),
@@ -326,10 +350,8 @@ class _HomeworkScreenState extends State<HomeworkScreen>
       onTap: () => Navigator.push(
         context,
         MaterialPageRoute(
-          builder: (_) => AssignmentDetailsScreen(
-            homeworkId: hw.id,
-            childId: widget.childId,
-          ),
+          builder: (_) =>
+              WorkItemDetailScreen(homeworkId: hw.id, childId: widget.childId),
         ),
       ),
       child: Container(

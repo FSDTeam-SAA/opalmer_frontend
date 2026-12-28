@@ -390,7 +390,10 @@ class _AssignmentDetailsScreenState
                         title: Text(
                           '${item['studentId']?['username']} · ${item['studentId']?['Id']}',
                         ),
-                        subtitle: Text('${item['status']}'),
+                        // Late work (e.g. absent students) is accepted and flagged.
+                        subtitle: Text(
+                          '${item['status']}${item['late'] == true ? ' · Late' : ''}',
+                        ),
                         trailing: const Icon(Icons.chevron_right),
                         onTap: item['status'] == 'draft'
                             ? null

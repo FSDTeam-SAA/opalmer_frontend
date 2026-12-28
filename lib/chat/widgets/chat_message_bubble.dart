@@ -8,13 +8,24 @@ class ChatMessageBubble extends StatelessWidget {
   final bool isMe;
   final MessageDeliveryStatus status;
 
+  /// Automatic translation of [text] into the reader's language. Only used
+  /// for other people's messages.
+  final String? translatedText;
+  final bool showOriginal;
+  final VoidCallback? onToggleTranslation;
+
   const ChatMessageBubble({
     super.key,
     required this.text,
     required this.time,
     required this.isMe,
     required this.status,
+    this.translatedText,
+    this.showOriginal = false,
+    this.onToggleTranslation,
   });
+
+  bool get _translated => !isMe && translatedText != null;
 
   @override
   Widget build(BuildContext context) {
@@ -39,13 +50,45 @@ class ChatMessageBubble extends StatelessWidget {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Text(
-                      text,
+                      _translated && !showOriginal ? translatedText! : text,
                       style: TextStyle(
                         fontSize: 15,
                         color: isMe ? const Color(0xFF222222) : Colors.white,
                         height: 1.4,
                       ),
                     ),
+                    if (_translated) ...[
+                      const SizedBox(height: 4),
+                      GestureDetector(
+                        behavior: HitTestBehavior.opaque,
+                        onTap: onToggleTranslation,
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 2),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              const Icon(
+                                Icons.translate,
+                                size: 12,
+                                color: Colors.white70,
+                              ),
+                              const SizedBox(width: 4),
+                              Text(
+                                showOriginal
+                                    ? 'Original · Show translation'
+                                    : 'Translated · Show original',
+                                style: const TextStyle(
+                                  fontSize: 11,
+                                  color: Colors.white70,
+                                  decoration: TextDecoration.underline,
+                                  decorationColor: Colors.white70,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ],
                     const SizedBox(height: 4),
                     Row(
                       mainAxisSize: MainAxisSize.min,

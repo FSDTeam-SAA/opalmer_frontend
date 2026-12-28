@@ -5,7 +5,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:opalmer_education/core/models/student_models.dart';
 import 'package:opalmer_education/core/theme/app_colors.dart';
 import 'package:fl_chart/fl_chart.dart';
-import 'package:opalmer_education/student_role/Subjects/student_homework_screen.dart';
+import 'package:opalmer_education/student_role/Work/work_item.dart';
+import 'package:opalmer_education/student_role/Work/work_list_screen.dart';
 import 'package:opalmer_education/student_role/Subjects/student_attendance_screen.dart';
 import 'package:opalmer_education/student_role/Subjects/student_lessons_screen.dart';
 import 'package:opalmer_education/student_role/Subjects/student_academic_notes_screen.dart';
@@ -640,8 +641,13 @@ class _SubjectDetailScreenState extends ConsumerState<SubjectDetailScreen> {
     final options = [
       {
         "title": "Assignments",
-        "icon": Icons.home_work_rounded,
+        "icon": Icons.assignment_rounded,
         "color": const Color(0xFF6C5CE7),
+      },
+      {
+        "title": "Homework",
+        "icon": Icons.home_work_rounded,
+        "color": const Color(0xFF258679),
       },
       {
         "title": "Attendance",
@@ -649,7 +655,7 @@ class _SubjectDetailScreenState extends ConsumerState<SubjectDetailScreen> {
         "color": const Color(0xFF00B894),
       },
       {
-        "title": "Lessons",
+        "title": "Daily Lessons",
         "icon": Icons.auto_stories_rounded,
         "color": const Color(0xFF0984E3),
       },
@@ -727,7 +733,10 @@ class _SubjectDetailScreenState extends ConsumerState<SubjectDetailScreen> {
             Navigator.push(
               context,
               MaterialPageRoute(
-                builder: (context) => const StudentHomeworkScreen(),
+                builder: (context) => WorkListScreen(
+                  kind: WorkKind.assignment,
+                  classId: widget.studentClass?.id ?? widget.lesson?.classId,
+                ),
               ),
             );
           } else if (title == "Attendance") {
@@ -737,7 +746,17 @@ class _SubjectDetailScreenState extends ConsumerState<SubjectDetailScreen> {
                 builder: (context) => const StudentAttendanceScreen(),
               ),
             );
-          } else if (title == "Lessons") {
+          } else if (title == "Homework") {
+            Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (context) => WorkListScreen(
+                  kind: WorkKind.homework,
+                  classId: widget.studentClass?.id ?? widget.lesson?.classId,
+                ),
+              ),
+            );
+          } else if (title == "Daily Lessons") {
             Navigator.push(
               context,
               MaterialPageRoute(

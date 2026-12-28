@@ -10,9 +10,16 @@ class RoleNavigation extends NavigatorObserver {
   Route<dynamic>? _shell;
   String? role;
   VoidCallback? _selectHome;
+  ValueChanged<int>? _selectTab;
   bool _returning = false;
 
   bool get available => _shell != null && _routes.contains(_shell);
+
+  /// The role dashboard route (bottom bar visible) while a shell is attached.
+  Route<dynamic>? get shellRoute => _shell;
+
+  /// Whether the shell can switch tabs from a pushed page (the "Menu" action).
+  bool get canSelectTabs => available && _selectTab != null;
   bool get dialogOpen => _routes.isNotEmpty && _routes.last is PopupRoute;
 
   void _notify() => WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -23,12 +30,14 @@ class RoleNavigation extends NavigatorObserver {
     Object owner,
     Route<dynamic> route,
     String value,
-    VoidCallback select,
-  ) {
+    VoidCallback select, {
+    ValueChanged<int>? selectTab,
+  }) {
     _owner = owner;
     _shell = route;
     role = value;
     _selectHome = select;
+    _selectTab = selectTab;
     _notify();
   }
 
@@ -37,6 +46,7 @@ class RoleNavigation extends NavigatorObserver {
     _owner = null;
     _shell = null;
     _selectHome = null;
+    _selectTab = null;
     role = null;
     _notify();
   }
@@ -102,6 +112,39 @@ class RoleNavigation extends NavigatorObserver {
         if (_routes.last == top) return;
       }
       if (available && _shell == shell) _selectHome?.call();
+    } finally {
+      _returning = false;
+    }
+  }
+
+  /// Jumps straight to a section from any pushed page: closes the open pages
+  /// (each still honours its own PopScope, e.g. an assessment in progress),
+  /// then selects the dashboard [tab] or opens [page] on top of the dashboard.
+  /// Returns false when a page refused to close.
+  Future<bool> goTo({int? tab, Widget? page}) async {
+    assert((tab == null) != (page == null));
+    if (_returning || !available || dialogOpen) return false;
+    _returning = true;
+    final shell = _shell;
+    final nav = navigator!;
+    try {
+      while (available && _shell == shell && _routes.last != shell) {
+        final top = _routes.last;
+        if (!await nav.maybePop()) return false;
+        if (_routes.last == top) return false;
+      }
+      if (!available || _shell != shell) return false;
+      if (tab != null) {
+        final selectTab = _selectTab;
+        if (selectTab != null) {
+          selectTab(tab);
+        } else if (tab == 0) {
+          _selectHome?.call();
+        }
+      } else {
+        nav.push(MaterialPageRoute<void>(builder: (_) => page!));
+      }
+      return true;
     } finally {
       _returning = false;
     }

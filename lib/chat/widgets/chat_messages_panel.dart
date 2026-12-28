@@ -10,6 +10,11 @@ class ChatMessagesPanel extends StatelessWidget {
   final String? currentUserId;
   final ScrollController scrollController;
 
+  /// Translated text to show for another person's message, or null.
+  final String? Function(MessageModel message)? translationOf;
+  final bool Function(String messageId)? isShowingOriginal;
+  final ValueChanged<String>? onToggleTranslation;
+
   const ChatMessagesPanel({
     super.key,
     required this.isLoading,
@@ -17,6 +22,9 @@ class ChatMessagesPanel extends StatelessWidget {
     required this.messages,
     required this.currentUserId,
     required this.scrollController,
+    this.translationOf,
+    this.isShowingOriginal,
+    this.onToggleTranslation,
   });
 
   @override
@@ -60,11 +68,18 @@ class ChatMessagesPanel extends StatelessWidget {
         final message = messages[messages.length - 1 - index];
         final isMe = message.senderId == currentUserId;
         return ChatMessageBubble(
-          text: message.text,
+          text: message.isDeleted ? 'This message was deleted' : message.text,
           time:
               '${message.timestamp.hour}:${message.timestamp.minute.toString().padLeft(2, '0')}',
           isMe: isMe,
           status: message.deliveryStatus,
+          translatedText: isMe || message.isDeleted
+              ? null
+              : translationOf?.call(message),
+          showOriginal: isShowingOriginal?.call(message.id) ?? false,
+          onToggleTranslation: onToggleTranslation == null
+              ? null
+              : () => onToggleTranslation!(message.id),
         );
       },
     );

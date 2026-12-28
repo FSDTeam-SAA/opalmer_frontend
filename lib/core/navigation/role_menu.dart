@@ -21,6 +21,9 @@ import '../../student_role/Profile/student_profile_screen.dart';
 import '../../student_role/Feed/student_announcements_screen.dart';
 import '../../student_role/Feed/student_resources_screen.dart';
 import '../../student_role/Achievements/student_achievements_screen.dart';
+import '../../student_role/Grades/all_grades_screen.dart';
+import '../../student_role/Work/work_item.dart';
+import '../../student_role/Work/work_list_screen.dart';
 
 class RoleMenuItem {
   final String label;
@@ -28,11 +31,53 @@ class RoleMenuItem {
   final String group;
   final int? tab;
   final Widget Function()? page;
-  const RoleMenuItem(this.label, this.icon, this.group, {this.tab, this.page});
+
+  /// Extra words the menu search matches besides [label].
+  final String keywords;
+  const RoleMenuItem(
+    this.label,
+    this.icon,
+    this.group, {
+    this.tab,
+    this.page,
+    this.keywords = '',
+  });
+
+  bool matches(String query) =>
+      '$label $keywords'.toLowerCase().contains(query.toLowerCase());
 }
 
 List<RoleMenuItem> roleMenuItems(String role) {
   if (!['parent', 'student'].contains(role)) throw ArgumentError.value(role);
+  // Assignments and Homework are separate entries for every role (client
+  // request); Daily Lessons and All Grades are one tap away too.
+  final work = [
+    RoleMenuItem(
+      'Homework',
+      WorkKind.homework.icon,
+      'LEARNING',
+      page: () => const WorkListScreen(kind: WorkKind.homework),
+      keywords: 'take-home due',
+    ),
+    RoleMenuItem(
+      'Daily Lessons',
+      Icons.menu_book_outlined,
+      'LEARNING',
+      page: role == 'parent'
+          ? () => const parent.SubjectsScreen(
+              feature: parent.ParentStudyFeature.lessons,
+            )
+          : () => const StudentLessonsScreen(),
+      keywords: 'lesson topic objective summary',
+    ),
+    RoleMenuItem(
+      'All Grades',
+      Icons.table_chart_outlined,
+      'LEARNING',
+      page: () => const AllGradesScreen(),
+      keywords: 'scores report card percent',
+    ),
+  ];
   return [
     const RoleMenuItem('Home', Icons.home_outlined, 'LEARNING', tab: 0),
     if (role == 'parent') ...[
@@ -43,13 +88,22 @@ List<RoleMenuItem> roleMenuItems(String role) {
         'LEARNING',
         page: () => const ChildsProfilesScreen(),
       ),
+      RoleMenuItem(
+        'Assignments',
+        WorkKind.assignment.icon,
+        'LEARNING',
+        page: () => const WorkListScreen(kind: WorkKind.assignment),
+        keywords: 'classwork due',
+      ),
+      ...work,
       for (final feature in parent.ParentStudyFeature.values)
-        RoleMenuItem(
-          feature.title,
-          feature.icon,
-          'LEARNING',
-          page: () => parent.SubjectsScreen(feature: feature),
-        ),
+        if (feature != parent.ParentStudyFeature.lessons)
+          RoleMenuItem(
+            feature.title,
+            feature.icon,
+            'LEARNING',
+            page: () => parent.SubjectsScreen(feature: feature),
+          ),
       RoleMenuItem(
         'Learning Tips',
         Icons.lightbulb_outline,
@@ -70,18 +124,14 @@ List<RoleMenuItem> roleMenuItems(String role) {
         'LEARNING',
         page: () => const SubjectsScreen(),
       ),
-      const RoleMenuItem(
-        'Assignments & Groups',
-        Icons.assignment_outlined,
+      RoleMenuItem(
+        'Assignments',
+        WorkKind.assignment.icon,
         'LEARNING',
         tab: 1,
+        keywords: 'classwork due group work',
       ),
-      RoleMenuItem(
-        'Lessons',
-        Icons.menu_book_outlined,
-        'LEARNING',
-        page: () => const StudentLessonsScreen(),
-      ),
+      ...work,
       RoleMenuItem(
         'Assessments',
         Icons.quiz_outlined,
@@ -196,7 +246,7 @@ class _RoleMenuDrawerState extends ConsumerState<RoleMenuDrawer> {
     final username = name == null || name.isEmpty ? title : name;
     final items = roleMenuItems(
       widget.role,
-    ).where((item) => item.label.toLowerCase().contains(_query)).toList();
+    ).where((item) => item.matches(_query)).toList();
     return Drawer(
       width: (MediaQuery.sizeOf(context).width * .88).clamp(280.0, 360.0),
       backgroundColor: Colors.white,

@@ -15,9 +15,47 @@ const List<String> documentUploadExtensions = [
   'docx',
 ];
 
+/// File types for assignment and homework attachments (client: PDFs,
+/// screenshots/images and Word documents). HEIC/HEIF covers iPhone photos and
+/// screenshots; the backend `upload` filter accepts the same list.
+const List<String> workAttachmentExtensions = [
+  'pdf',
+  'jpg',
+  'jpeg',
+  'png',
+  'heic',
+  'heif',
+  'doc',
+  'docx',
+];
+
+/// What a student may attach to an assignment or homework submission:
+/// everything the backend `upload` filter accepts.
+const List<String> submissionAttachmentExtensions = [
+  ...workAttachmentExtensions,
+  'ppt',
+  'pptx',
+  'mp4',
+  'mov',
+  'webm',
+  'mp3',
+  'm4a',
+  'wav',
+  'ogg',
+];
+
 const String documentUploadHint = 'PDF, image or Word document (up to 10 MB)';
 
-const _imageExtensions = {'jpg', 'jpeg', 'png', 'webp', 'gif', 'bmp', 'heic'};
+const _imageExtensions = {
+  'jpg',
+  'jpeg',
+  'png',
+  'webp',
+  'gif',
+  'bmp',
+  'heic',
+  'heif',
+};
 
 /// Lower-case extension (without the dot) of a file name or URL, or `''`.
 ///

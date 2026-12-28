@@ -38,7 +38,7 @@ class ChatDashboardHeader extends StatelessWidget {
                 const AppBackButton(),
                 const Expanded(
                   child: Text(
-                    'Chat',
+                    'Messages',
                     style: TextStyle(
                       fontSize: 28,
                       fontWeight: FontWeight.bold,

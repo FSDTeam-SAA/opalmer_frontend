@@ -207,7 +207,7 @@ class _ParentProfileScreenState extends ConsumerState<ParentProfileScreen> {
                         ),
                         _buildSettingsTile(
                           icon: Icons.language_rounded,
-                          title: "Language",
+                          title: "Message language",
                           onTap: () {
                             Navigator.push(
                               context,

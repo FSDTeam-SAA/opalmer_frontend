@@ -54,6 +54,8 @@ class _StudentMainShellState extends ConsumerState<StudentMainShell> {
       body: AppShellRoot(
         role: 'student',
         onHome: () => ref.read(studentTabIndexProvider.notifier).state = 0,
+        onSelectTab: (index) =>
+            ref.read(studentTabIndexProvider.notifier).state = index,
         child: IndexedStack(index: currentIndex, children: pages),
       ),
       bottomNavigationBar: StudentBottomNavigationBar(

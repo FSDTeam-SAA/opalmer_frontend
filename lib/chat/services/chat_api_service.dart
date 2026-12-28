@@ -112,6 +112,30 @@ class ChatApiService {
     return response.data['success'] == true;
   }
 
+  /// Translates other people's messages into the reader's saved language.
+  /// The server picks the language from the profile unless [lang] is given.
+  /// Returns messageId -> translated text (messages it skipped are absent).
+  Future<Map<String, String>> translateMessages(
+    List<String> messageIds, {
+    String? lang,
+  }) async {
+    final response = await _apiClient.post(
+      '${ApiConstants.messages}/translate',
+      data: {
+        'messageIds': messageIds,
+        ...?lang != null ? {'lang': lang} : null,
+      },
+    );
+    final data = response.data is Map ? response.data['data'] : null;
+    final items = data is Map ? data['items'] : null;
+    if (response.data['success'] != true || items is! List) return {};
+    return {
+      for (final item in items)
+        if (item is Map && item['messageId'] != null && item['text'] is String)
+          item['messageId'].toString(): item['text'] as String,
+    };
+  }
+
   /// Fetch messageable contacts
   Future<List<Map<String, dynamic>>> getContacts() async {
     final response = await _apiClient.get(

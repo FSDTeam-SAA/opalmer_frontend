@@ -191,7 +191,7 @@ class _StudentProfileScreenState extends ConsumerState<StudentProfileScreen> {
                     const TwoFactorAuthScreen(),
                   ),
                   _buildMenuTile(
-                    "Language",
+                    "Message language",
                     Icons.language_outlined,
                     const LanguageScreen(),
                   ),

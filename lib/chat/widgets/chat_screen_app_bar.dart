@@ -98,7 +98,7 @@ class ChatScreenAppBar extends StatelessWidget implements PreferredSizeWidget {
       actions: [
         if (showActions) ...[
           _ActionIcon(
-            label: 'Language preference',
+            label: 'Message language',
             icon: Icons.language,
             onTap: onOpenLanguage,
           ),

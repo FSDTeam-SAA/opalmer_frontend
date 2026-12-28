@@ -11,6 +11,9 @@ import 'package:opalmer_education/student_role/Subjects/student_attendance_scree
 import 'package:opalmer_education/student_role/Subjects/student_lessons_screen.dart';
 import 'package:opalmer_education/student_role/Subjects/subjects_screen.dart';
 import 'package:opalmer_education/student_role/widgets/student_page.dart';
+import 'package:opalmer_education/student_role/Grades/all_grades_screen.dart';
+import 'package:opalmer_education/student_role/Work/work_item.dart';
+import 'package:opalmer_education/student_role/Work/work_list_screen.dart';
 
 class StudentMoreItem {
   final String label;
@@ -25,10 +28,26 @@ final studentMoreItems = <StudentMoreItem>[
     Icons.quiz_outlined,
     () => const StudentQuizMainScreen(),
   ),
+  // Assignments and Homework are separate (client request).
   StudentMoreItem(
-    'Lessons',
+    'Assignments',
+    Icons.assignment_outlined,
+    () => const WorkListScreen(kind: WorkKind.assignment),
+  ),
+  StudentMoreItem(
+    'Homework',
+    Icons.home_work_outlined,
+    () => const WorkListScreen(kind: WorkKind.homework),
+  ),
+  StudentMoreItem(
+    'Daily Lessons',
     Icons.menu_book_outlined,
     () => const StudentLessonsScreen(),
+  ),
+  StudentMoreItem(
+    'All Grades',
+    Icons.table_chart_outlined,
+    () => const AllGradesScreen(),
   ),
   StudentMoreItem(
     'My Classes',

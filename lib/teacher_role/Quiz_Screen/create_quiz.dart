@@ -4,6 +4,10 @@ import 'package:opalmer_education/core/widgets/app_dropdown_field.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:file_picker/file_picker.dart';
+import 'package:opalmer_education/core/services/api_client.dart';
+import 'package:opalmer_education/core/services/resource_content_service.dart';
+import 'package:opalmer_education/core/widgets/resource_attachments.dart';
 import 'package:opalmer_education/core/constants/api_constants.dart';
 import 'package:opalmer_education/core/providers/grading_provider.dart';
 import 'package:opalmer_education/core/providers/teacher_provider.dart';
@@ -12,7 +16,11 @@ import 'edit_quiz.dart';
 import 'results_mode_selector.dart';
 
 class CreateQuizScreen extends ConsumerStatefulWidget {
-  const CreateQuizScreen({super.key});
+  /// Class to pre-select, for example when opened from a class hub. The
+  /// teacher can still change it.
+  final String? classId;
+
+  const CreateQuizScreen({super.key, this.classId});
 
   @override
   ConsumerState<CreateQuizScreen> createState() => _CreateQuizScreenState();
@@ -25,11 +33,38 @@ class _CreateQuizScreenState extends ConsumerState<CreateQuizScreen> {
   List<dynamic> _generatedQuestions = [];
   bool _isGenerating = false;
   bool _isCreatingManual = false;
-  String? _selectedClassId;
+  late String? _selectedClassId = _initialClassId(widget.classId);
   String _resultsMode = ResultsMode.teacherReview;
   final ImagePicker _imagePicker = ImagePicker();
   String _coverImageUrl = '';
   bool _isUploadingCover = false;
+
+  static String? _initialClassId(String? id) =>
+      id == null || id.trim().isEmpty ? null : id;
+
+  /// PDFs, photos/screenshots and Word files uploaded once the assessment exists.
+  final List<PlatformFile> _attachments = [];
+
+  /// Uploads the chosen attachments to a saved assessment. Returns an error
+  /// message, or null when everything was uploaded.
+  Future<String?> _uploadAttachments(String sessionId) async {
+    if (_attachments.isEmpty) return null;
+    try {
+      await ref
+          .read(resourceContentServiceProvider)
+          .addQuizAttachments(sessionId, List.of(_attachments));
+      return null;
+    } catch (error) {
+      final reason = error is FormatException
+          ? error.message
+          : ApiClient.errorMessage(
+              error,
+              fallback: 'Attachments could not be uploaded.',
+            );
+      return 'Assessment saved, but the attachments were not uploaded: '
+          '$reason Open the assessment and add them again.';
+    }
+  }
 
   Future<void> _pickCoverImage(ImageSource source) async {
     final picked = await _imagePicker.pickImage(
@@ -195,8 +230,17 @@ class _CreateQuizScreenState extends ConsumerState<CreateQuizScreen> {
         );
 
     if (success != null && mounted) {
+      final messenger = ScaffoldMessenger.of(context);
+      final attachmentError = await _uploadAttachments(
+        success['_id'].toString(),
+      );
+      if (!mounted) return;
       ref.invalidate(teacherQuizzesProvider);
+      ref.invalidate(teacherSessionsProvider);
       Navigator.pop(context);
+      if (attachmentError != null) {
+        messenger.showSnackBar(SnackBar(content: Text(attachmentError)));
+      }
     } else if (mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text("Failed to save assessment")),
@@ -232,8 +276,16 @@ class _CreateQuizScreenState extends ConsumerState<CreateQuizScreen> {
             image: _coverImageUrl,
             resultsMode: _resultsMode,
           );
+      final attachmentError = await _uploadAttachments(
+        session['_id'].toString(),
+      );
       ref.invalidate(teacherSessionsProvider);
       if (!mounted) return;
+      if (attachmentError != null) {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(attachmentError)));
+      }
       Navigator.pushReplacement(
         context,
         MaterialPageRoute(
@@ -303,7 +355,10 @@ class _CreateQuizScreenState extends ConsumerState<CreateQuizScreen> {
                 const SizedBox(height: 8),
                 classesAsync.when(
                   data: (classes) => AppDropdownField<String>(
-                    value: _selectedClassId,
+                    // Only show a pre-selected class the teacher actually has.
+                    value: classes.any((cls) => cls.id == _selectedClassId)
+                        ? _selectedClassId
+                        : null,
                     hintText: classes.isEmpty
                         ? "No classes available"
                         : "Choose a class",
@@ -386,6 +441,17 @@ class _CreateQuizScreenState extends ConsumerState<CreateQuizScreen> {
                           ),
                           onPressed: _generateQuestions,
                         ),
+                ),
+
+                const SizedBox(height: 16),
+                _buildInputLabel("Attachments (optional)"),
+                const SizedBox(height: 8),
+                AttachmentsEditor(
+                  key: const Key('create-quiz-attachments'),
+                  pending: _attachments,
+                  onAdd: (files) => setState(() => _attachments.addAll(files)),
+                  onRemovePending: (file) =>
+                      setState(() => _attachments.remove(file)),
                 ),
 
                 const SizedBox(height: 24),

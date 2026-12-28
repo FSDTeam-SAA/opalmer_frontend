@@ -102,7 +102,7 @@ class StudentLessonsScreen extends ConsumerWidget {
         const SizedBox(height: 16),
         const Center(
           child: Text(
-            'No lessons yet',
+            'No daily lessons yet',
             style: TextStyle(
               fontSize: 17,
               fontWeight: FontWeight.w600,
@@ -187,7 +187,7 @@ class StudentLessonsScreen extends ConsumerWidget {
         ),
       ),
       title: const Text(
-        "Lessons",
+        "Daily Lessons",
         style: TextStyle(
           fontSize: 22,
           fontWeight: FontWeight.bold,
@@ -198,9 +198,16 @@ class StudentLessonsScreen extends ConsumerWidget {
   }
 
   Widget _buildLessonCard(BuildContext context, {required LessonModel lesson}) {
-    final dateStr = lesson.createdAt != null
-        ? "Created: ${formatDate(lesson.createdAt)}"
-        : "Open Date";
+    final date = lesson.displayDate;
+    final dateStr = date != null ? "Date: ${formatDate(date)}" : "No date";
+    final heading = lesson.title.trim().isNotEmpty
+        ? lesson.title
+        : (lesson.objective.trim().isNotEmpty
+              ? lesson.objective
+              : 'Untitled lesson');
+    final showObjective =
+        lesson.title.trim().isNotEmpty && lesson.objective.trim().isNotEmpty;
+    final summary = lesson.displaySummary.trim();
 
     return Container(
       margin: const EdgeInsets.only(bottom: 16),
@@ -220,28 +227,40 @@ class StudentLessonsScreen extends ConsumerWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            lesson.title.isEmpty ? lesson.objective : lesson.title,
+            heading,
             style: const TextStyle(
               fontSize: 17,
               fontWeight: FontWeight.bold,
               color: AppColors.textPrimary,
             ),
           ),
-          const SizedBox(height: 8),
-          if (lesson.title.isNotEmpty) ...[
-            Text(lesson.objective),
+          if (showObjective) ...[
             const SizedBox(height: 8),
-          ],
-          Text(
-            lesson.note,
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
-            style: TextStyle(
-              fontSize: 14,
-              color: Colors.grey.shade600,
-              height: 1.4,
+            Text(
+              'Objective: ${lesson.objective}',
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(
+                fontSize: 14,
+                color: Color(0xFF444444),
+                fontWeight: FontWeight.w500,
+                height: 1.4,
+              ),
             ),
-          ),
+          ],
+          if (summary.isNotEmpty) ...[
+            const SizedBox(height: 8),
+            Text(
+              summary,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                fontSize: 14,
+                color: Colors.grey.shade600,
+                height: 1.4,
+              ),
+            ),
+          ],
           const SizedBox(height: 16),
           Divider(color: Colors.grey.shade200, height: 1),
           const SizedBox(height: 14),

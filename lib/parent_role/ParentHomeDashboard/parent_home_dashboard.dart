@@ -11,6 +11,7 @@ import 'package:opalmer_education/core/services/secure_storage_service.dart';
 import 'package:opalmer_education/core/services/api_client.dart';
 import 'package:opalmer_education/core/theme/app_colors.dart';
 import '../widgets/parent_child_overview_card.dart';
+import 'package:opalmer_education/student_role/Work/work_home_sections.dart';
 import 'package:opalmer_education/core/widgets/dashboard_header.dart';
 import 'package:opalmer_education/notification/notification.dart';
 import 'package:opalmer_education/parent_role/ChildsProfilesScreen/add_child.dart';
@@ -105,7 +106,7 @@ class _ParentHomeDashboardState extends ConsumerState<ParentHomeDashboard>
           DashboardHeader(
             name: _isLoading ? '...' : user?.username ?? 'Parent',
             workspace: 'Parent workspace',
-            subtitle: "Grades, behavior and assignments at a glance.",
+            subtitle: "Grades, assignments and homework at a glance.",
             onOpenMenu: widget.onOpenMenu,
             unreadCount: ref.watch(unreadNotificationCountProvider),
             onNotifications: () => Navigator.of(context).push(
@@ -126,14 +127,19 @@ class _ParentHomeDashboardState extends ConsumerState<ParentHomeDashboard>
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        const Text(
-                          "My Student",
-                          style: TextStyle(
-                            fontSize: 18,
-                            fontWeight: FontWeight.bold,
-                            color: Colors.black87,
+                        const Flexible(
+                          child: Text(
+                            "My Student",
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontSize: 18,
+                              fontWeight: FontWeight.bold,
+                              color: Colors.black87,
+                            ),
                           ),
                         ),
+                        const SizedBox(width: 8),
                         GestureDetector(
                           onTap: children.isEmpty
                               ? () => showLinkStudentDialog(context, ref)
@@ -188,13 +194,18 @@ class _ParentHomeDashboardState extends ConsumerState<ParentHomeDashboard>
                           ),
                         ),
                       )
-                    else
+                    else ...[
                       ParentChildOverviewCard(
                         key: ValueKey(selected.mongoId),
                         childId: selected.mongoId!,
                         childName: selected.name,
                         avatarUrl: selected.imageUrl,
                       ),
+                      const SizedBox(height: 20),
+                      // Client: dedicated Assignments and Homework sections
+                      // right on the dashboard, for the selected child.
+                      const WorkHomeSections(padding: EdgeInsets.zero),
+                    ],
                   ],
                 ),
               ),

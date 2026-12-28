@@ -121,8 +121,7 @@ class _SendToScreenState extends ConsumerState<SendToScreen> {
 
       var message = error.toString();
       if (message.contains('403')) {
-        message =
-            'Access denied. You can only message students in your classes.';
+        message = widget.role.accessDeniedLabel;
       }
 
       ScaffoldMessenger.of(
@@ -143,7 +142,7 @@ class _SendToScreenState extends ConsumerState<SendToScreen> {
         .toList();
     return Scaffold(
       backgroundColor: Colors.white,
-      appBar: const ChatSimpleAppBar(title: 'Send To'),
+      appBar: ChatSimpleAppBar(title: widget.role.composeTitle),
       body: ResponsiveBody(
         child: Column(
           children: [
@@ -155,7 +154,15 @@ class _SendToScreenState extends ConsumerState<SendToScreen> {
               child: _isLoading
                   ? const Center(child: CircularProgressIndicator())
                   : visibleContacts.isEmpty
-                  ? const Center(child: Text('No contacts found'))
+                  ? Center(
+                      child: Padding(
+                        padding: const EdgeInsets.all(24),
+                        child: Text(
+                          widget.role.noContactsLabel,
+                          textAlign: TextAlign.center,
+                        ),
+                      ),
+                    )
                   : SendToContactList(
                       contacts: visibleContacts,
                       selectedIds: _selectedIds,

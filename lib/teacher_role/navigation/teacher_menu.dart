@@ -8,6 +8,7 @@ import '../../chat/screens/chat_dashboard.dart';
 import '../../core/providers/auth_provider.dart';
 import '../../core/theme/app_colors.dart';
 import '../../notification/notification.dart';
+import '../../parent_role/LearningTipsScreen/learning_tips_screen.dart';
 import '../Classes_Screen/classes_screen.dart';
 import '../Quiz_Screen/create_quiz.dart';
 import '../Quiz_Screen/grading_tool.dart';
@@ -83,7 +84,14 @@ class _TeacherMenuScreenState extends ConsumerState<TeacherMenuScreen> {
         tab: 2,
         page: () =>
             const TeacherClassPicker(feature: TeacherFeature.assignments),
-        keywords: 'homework submissions',
+        keywords: 'classwork submissions lesson history',
+      ),
+      // Client: Homework has its own section, separate from Assignments.
+      _MenuItem(
+        'Homework',
+        Icons.home_work_outlined,
+        page: () => const TeacherClassPicker(feature: TeacherFeature.homework),
+        keywords: 'homework take home ai prompt',
       ),
       _MenuItem(
         'Gradebook',
@@ -99,9 +107,10 @@ class _TeacherMenuScreenState extends ConsumerState<TeacherMenuScreen> {
         keywords: 'assessments quizzes answer keys',
       ),
       _MenuItem(
-        'Lessons',
+        'Daily Lessons',
         Icons.menu_book_outlined,
         page: () => const TeacherClassPicker(feature: TeacherFeature.lessons),
+        keywords: 'lessons standard objective summary archive',
       ),
       _MenuItem(
         'Groups',
@@ -126,6 +135,15 @@ class _TeacherMenuScreenState extends ConsumerState<TeacherMenuScreen> {
         Icons.support_agent_outlined,
         page: () => const TeacherClassPicker(feature: TeacherFeature.help),
         keywords: 'pdf video assistance',
+      ),
+      // Client: teachers add Parent-page Learning Tips with (+) directly,
+      // without going through a class. Same screen the Homework Help page
+      // links to; the (+) shows for teachers.
+      _MenuItem(
+        'Learning Tips',
+        Icons.lightbulb_outline,
+        page: () => const LearningTipsScreen(),
+        keywords: 'parent page tips families home learning resources',
       ),
       _MenuItem(
         'Resources',
@@ -440,6 +458,16 @@ class _TeacherMenuScreenState extends ConsumerState<TeacherMenuScreen> {
       Icons.assignment_outlined,
       page: () =>
           const TeacherClassPicker(feature: TeacherFeature.newAssignment),
+    ),
+    _MenuItem(
+      'New homework',
+      Icons.home_work_outlined,
+      page: () => const TeacherClassPicker(feature: TeacherFeature.newHomework),
+    ),
+    _MenuItem(
+      'New daily lesson',
+      Icons.today_outlined,
+      page: () => const TeacherClassPicker(feature: TeacherFeature.newLesson),
     ),
     _MenuItem(
       'New assessment',

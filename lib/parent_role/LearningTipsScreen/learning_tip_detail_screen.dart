@@ -1,12 +1,54 @@
 import 'package:opalmer_education/core/responsive/responsive.dart';
 import 'package:opalmer_education/core/widgets/app_home_button.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:opalmer_education/core/services/api_client.dart';
+import 'package:opalmer_education/core/widgets/resource_attachments.dart';
 import 'package:opalmer_education/parent_role/LearningTipsScreen/models/learning_tip.dart';
 
 class LearningTipDetailScreen extends StatelessWidget {
   final LearningTip tip;
 
-  const LearningTipDetailScreen({super.key, required this.tip});
+  /// Set for the author and school staff; pops with `true` once deleted.
+  final Future<void> Function()? onDelete;
+
+  const LearningTipDetailScreen({super.key, required this.tip, this.onDelete});
+
+  Future<void> _confirmDelete(BuildContext context) async {
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (dialog) => AlertDialog(
+        title: const Text('Delete learning tip?'),
+        content: const Text('Families will no longer see this tip.'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialog, false),
+            child: const Text('Cancel'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(dialog, true),
+            child: const Text('Delete', style: TextStyle(color: Colors.red)),
+          ),
+        ],
+      ),
+    );
+    if (ok != true || !context.mounted) return;
+    try {
+      await onDelete!();
+      if (context.mounted) Navigator.pop(context, true);
+    } catch (error) {
+      if (!context.mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            ApiClient.errorMessage(
+              error,
+              fallback: 'Could not delete the tip.',
+            ),
+          ),
+        ),
+      );
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -43,14 +85,26 @@ class LearningTipDetailScreen extends StatelessWidget {
                         ),
                       ),
                       const SizedBox(width: 16),
-                      const Text(
-                        "Detail",
-                        style: TextStyle(
-                          fontSize: 22,
-                          fontWeight: FontWeight.bold,
-                          color: Color(0xFF222222),
+                      const Expanded(
+                        child: Text(
+                          "Detail",
+                          style: TextStyle(
+                            fontSize: 22,
+                            fontWeight: FontWeight.bold,
+                            color: Color(0xFF222222),
+                          ),
                         ),
                       ),
+                      if (onDelete != null)
+                        IconButton(
+                          key: const Key('learning-tip-delete'),
+                          tooltip: 'Delete tip',
+                          icon: const Icon(
+                            Icons.delete_outline,
+                            color: Colors.red,
+                          ),
+                          onPressed: () => _confirmDelete(context),
+                        ),
                     ],
                   ),
                 ),
@@ -71,6 +125,13 @@ class LearningTipDetailScreen extends StatelessWidget {
                     ),
                   ),
                 ),
+
+                // Date (automatically filled in when the tip was added)
+                if (tip.date != null)
+                  ResourceContentView(
+                    date: tip.date,
+                    padding: const EdgeInsets.symmetric(horizontal: 20),
+                  ),
 
                 // Hero Image
                 if (tip.imageUrl.isNotEmpty)
@@ -177,6 +238,14 @@ class LearningTipDetailScreen extends StatelessWidget {
                       ],
                     );
                   }),
+
+                // Videos (YouTube), links/educational resources and files
+                if (tip.links.isNotEmpty || tip.files.isNotEmpty)
+                  ResourceContentView(
+                    links: tip.links,
+                    files: tip.files,
+                    padding: const EdgeInsets.fromLTRB(20, 8, 20, 0),
+                  ),
 
                 const SizedBox(height: 40),
               ],

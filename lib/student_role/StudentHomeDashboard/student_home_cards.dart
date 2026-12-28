@@ -53,7 +53,7 @@ class StudentHomeCards extends ConsumerWidget {
         ? '…'
         : '${due?.length ?? 0}';
     final dueDetail = homeworkAsync.hasError && due == null
-        ? 'Could not load assignments'
+        ? 'Could not load work due today'
         : (due == null || due.isEmpty)
         ? 'Nothing due today'
         : due.map((h) => h.title).take(2).join(', ');

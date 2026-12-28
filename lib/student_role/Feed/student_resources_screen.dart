@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:opalmer_education/core/constants/api_constants.dart';
 import 'package:opalmer_education/core/responsive/responsive.dart';
 import 'package:opalmer_education/core/theme/app_colors.dart';
+import 'package:opalmer_education/core/widgets/resource_attachments.dart';
 import 'package:opalmer_education/student_role/Feed/student_feed.dart';
 import 'package:opalmer_education/student_role/widgets/student_page.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -92,7 +93,64 @@ class StudentResourceTile extends StatelessWidget {
   final FeedResource resource;
   const StudentResourceTile(this.resource, {super.key});
 
+  /// Posts with text or several links/files open a details sheet.
+  void _showDetails(BuildContext context) {
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      showDragHandle: true,
+      builder: (sheetContext) => SafeArea(
+        child: ConstrainedBox(
+          constraints: BoxConstraints(
+            maxHeight: MediaQuery.of(sheetContext).size.height * .85,
+          ),
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  resource.title,
+                  style: const TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.bold,
+                    color: AppColors.textPrimary,
+                  ),
+                ),
+                if (resource.homeworkTitle != null ||
+                    resource.className != null) ...[
+                  const SizedBox(height: 4),
+                  Text(
+                    [
+                      if (resource.homeworkTitle != null)
+                        resource.homeworkTitle!,
+                      if (resource.className != null) resource.className!,
+                    ].join(' · '),
+                    style: TextStyle(fontSize: 13, color: Colors.grey.shade600),
+                  ),
+                ],
+                const SizedBox(height: 8),
+                ResourceContentView(
+                  date: resource.date,
+                  text: resource.description,
+                  links: resource.links,
+                  files: resource.files,
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
   Future<void> _open(BuildContext context) async {
+    if (resource.hasDetails ||
+        (resource.url.isEmpty &&
+            (resource.links.isNotEmpty || resource.files.isNotEmpty))) {
+      _showDetails(context);
+      return;
+    }
     final messenger = ScaffoldMessenger.of(context);
     final url = ApiConstants.buildImageUrl(resource.url);
     final uri = Uri.tryParse(url);

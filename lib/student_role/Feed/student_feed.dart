@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:opalmer_education/core/constants/api_constants.dart';
 import 'package:opalmer_education/core/providers/auth_provider.dart';
 import 'package:opalmer_education/core/services/api_client.dart';
+import 'package:opalmer_education/core/services/resource_content_service.dart';
 
 String? _name(dynamic ref, List<String> keys) {
   if (ref is! Map) return null;
@@ -56,6 +57,12 @@ class FeedResource {
   final String? className;
   final String? homeworkTitle;
 
+  /// Newer Homework Help posts: written text, several links and files.
+  final String description;
+  final List<ResourceLink> links;
+  final List<ResourceAttachment> files;
+  final dynamic date;
+
   const FeedResource({
     required this.id,
     required this.title,
@@ -65,7 +72,15 @@ class FeedResource {
     this.createdAt,
     this.className,
     this.homeworkTitle,
+    this.description = '',
+    this.links = const [],
+    this.files = const [],
+    this.date,
   });
+
+  /// True when the post has more than a single file or link to open.
+  bool get hasDetails =>
+      description.trim().isNotEmpty || links.length + files.length > 1;
 
   factory FeedResource.fromJson(Map<String, dynamic> json) {
     final type = json['type']?.toString().toLowerCase() ?? '';
@@ -82,6 +97,10 @@ class FeedResource {
       createdAt: _date(json['createdAt']),
       className: _name(json['classId'], ['name', 'className', 'subject']),
       homeworkTitle: _name(json['homework'], ['title']),
+      description: json['description']?.toString() ?? '',
+      links: ResourceLink.listFrom(json['links']),
+      files: ResourceAttachment.listFrom(json['files']),
+      date: json['date'] ?? json['createdAt'],
     );
   }
 

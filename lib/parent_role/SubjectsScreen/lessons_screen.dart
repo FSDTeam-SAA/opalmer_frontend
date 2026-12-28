@@ -115,8 +115,8 @@ class _LessonsScreenState extends ConsumerState<LessonsScreen> {
                     Expanded(
                       child: Text(
                         widget.subjectName.isEmpty
-                            ? 'Lessons'
-                            : '${widget.subjectName} Lessons',
+                            ? 'Daily Lessons'
+                            : '${widget.subjectName} Daily Lessons',
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
                           fontSize: 22,
@@ -145,7 +145,7 @@ class _LessonsScreenState extends ConsumerState<LessonsScreen> {
 
   Widget _buildBody(List<Lesson> activeLessons, List<Lesson> archivedLessons) {
     if (_lessons.isEmpty) {
-      return _emptyState('No lessons available for this class yet.');
+      return _emptyState('No daily lessons available for this class yet.');
     }
 
     return ListView(
@@ -240,17 +240,33 @@ class _LessonsScreenState extends ConsumerState<LessonsScreen> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            lesson.objective.isEmpty ? 'Untitled lesson' : lesson.objective,
+            lesson.displayTitle,
             style: const TextStyle(
               fontSize: 16,
               fontWeight: FontWeight.bold,
               color: Color(0xFF222222),
             ),
           ),
-          if (lesson.note.isNotEmpty) ...[
+          // Old lessons have no title, so the objective is already the
+          // heading; only repeat it when a real title exists.
+          if (lesson.title.isNotEmpty && lesson.objective.isNotEmpty) ...[
             const SizedBox(height: 6),
             Text(
-              lesson.note,
+              'Objective: ${lesson.objective}',
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(
+                fontSize: 13,
+                color: Color(0xFF444444),
+                fontWeight: FontWeight.w500,
+                height: 1.4,
+              ),
+            ),
+          ],
+          if (lesson.displaySummary.isNotEmpty) ...[
+            const SizedBox(height: 6),
+            Text(
+              lesson.displaySummary,
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
@@ -266,9 +282,9 @@ class _LessonsScreenState extends ConsumerState<LessonsScreen> {
             children: [
               Expanded(
                 child: Text(
-                  lesson.createdAt.isEmpty
+                  lesson.displayDate.isEmpty
                       ? 'No date available'
-                      : 'Created: ${lesson.createdAt}',
+                      : 'Date: ${lesson.displayDate}',
                   style: TextStyle(
                     fontSize: 12,
                     color: Colors.grey.shade400,

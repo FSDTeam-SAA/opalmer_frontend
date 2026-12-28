@@ -61,7 +61,9 @@ class ChatRoomList extends StatelessWidget {
   String get _emptyLabel {
     switch (tab) {
       case 0:
-        return 'No chats found';
+        return role == ChatRole.student
+            ? 'No messages yet. Tap + to message one of your teachers.'
+            : 'No chats found';
       case 1:
         return 'No drafts found';
       default:
