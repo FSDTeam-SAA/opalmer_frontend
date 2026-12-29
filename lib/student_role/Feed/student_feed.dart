@@ -4,6 +4,7 @@ import 'package:opalmer_education/core/constants/api_constants.dart';
 import 'package:opalmer_education/core/providers/auth_provider.dart';
 import 'package:opalmer_education/core/services/api_client.dart';
 import 'package:opalmer_education/core/services/resource_content_service.dart';
+import 'package:opalmer_education/core/widgets/announcement_attachments.dart';
 
 String? _name(dynamic ref, List<String> keys) {
   if (ref is! Map) return null;
@@ -25,6 +26,9 @@ class FeedAnnouncement {
   final String? className;
   final String? teacherName;
 
+  /// PDFs, images, documents, audio files and voice notes.
+  final List<AnnouncementAttachment> attachments;
+
   const FeedAnnouncement({
     required this.id,
     required this.title,
@@ -32,6 +36,7 @@ class FeedAnnouncement {
     this.createdAt,
     this.className,
     this.teacherName,
+    this.attachments = const [],
   });
 
   factory FeedAnnouncement.fromJson(Map<String, dynamic> json) =>
@@ -42,6 +47,7 @@ class FeedAnnouncement {
         createdAt: _date(json['createdAt']),
         className: _name(json['classId'], ['className', 'name', 'subject']),
         teacherName: _name(json['teacherId'], ['username', 'name']),
+        attachments: AnnouncementAttachment.listFrom(json['attachments']),
       );
 }
 

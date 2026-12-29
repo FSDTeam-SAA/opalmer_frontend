@@ -11,6 +11,7 @@ import '../../core/providers/auth_provider.dart';
 import '../../core/services/attachment_service.dart';
 import 'teacher_workspace.dart';
 import 'package:opalmer_education/core/utils/document_kind.dart';
+import 'package:opalmer_education/core/widgets/announcement_attachments.dart';
 
 final teacherMaterialsProvider = FutureProvider.autoDispose
     .family<List<dynamic>, String>((ref, key) async {
@@ -453,6 +454,9 @@ class _TeacherAnnouncementsScreenState
   bool _students = true, _parents = true, _busy = false;
   String? _error;
 
+  /// Optional files and voice notes, sent with each class's announcement.
+  final List<PendingAnnouncementFile> _files = [];
+
   /// Selected class IDs, kept in the order the teacher's classes are listed.
   final Set<String> _selected = {};
 
@@ -511,15 +515,18 @@ class _TeacherAnnouncementsScreenState
     // One announcement per class keeps per-class history and retry intact.
     for (final classId in targets) {
       try {
+        // A fresh body per class: multipart streams cannot be re-sent.
+        final body = await announcementRequestBody({
+          'classId': classId,
+          'title': _title.text.trim(),
+          'message': _message.text.trim(),
+          'notifyStudent': _students,
+          'notifyParent': _parents,
+        }, _files);
         final result = await api.post(
           '/teacher-tools/announcements',
-          data: {
-            'classId': classId,
-            'title': _title.text.trim(),
-            'message': _message.text.trim(),
-            'notifyStudent': _students,
-            'notifyParent': _parents,
-          },
+          data: body,
+          options: _files.isEmpty ? null : AttachmentService.uploadOptions,
         );
         sent.add(classId);
         final warning = result.data is Map
@@ -543,6 +550,7 @@ class _TeacherAnnouncementsScreenState
       if (failed.isEmpty) {
         _title.clear();
         _message.clear();
+        _files.clear();
       } else {
         // Keep the text and only the classes that still need it, so the
         // teacher can simply tap Send again.
@@ -739,6 +747,11 @@ class _TeacherAnnouncementsScreenState
                     style: Theme.of(context).textTheme.titleMedium,
                   ),
                   Text('${item['message']}'),
+                  AnnouncementAttachmentsView(
+                    attachments: AnnouncementAttachment.listFrom(
+                      item['attachments'],
+                    ),
+                  ),
                   Text(
                     '${item['deliveryStatus']} · ${item['notifyStudent'] == true ? 'Students ' : ''}${item['notifyParent'] == true ? 'Parents' : ''}',
                   ),
@@ -762,55 +775,68 @@ class _TeacherAnnouncementsScreenState
       title: const Text('Announcements'),
     ),
     body: ResponsiveBody(
-      child: ListView(
+      // Not lazy: the form grows with attachments and must stay scrollable.
+      child: SingleChildScrollView(
         padding: const EdgeInsets.all(20),
-        children: [
-          _classSelector(),
-          const SizedBox(height: 12),
-          TextField(
-            controller: _title,
-            maxLength: 200,
-            enabled: !_busy,
-            decoration: const InputDecoration(labelText: 'Title'),
-          ),
-          TextField(
-            controller: _message,
-            maxLines: 4,
-            maxLength: 10000,
-            enabled: !_busy,
-            decoration: const InputDecoration(labelText: 'Message'),
-          ),
-          CheckboxListTile(
-            title: const Text('Send to students'),
-            value: _students,
-            onChanged: _busy
-                ? null
-                : (value) => setState(() => _students = value ?? false),
-          ),
-          CheckboxListTile(
-            title: const Text('Send to parents'),
-            value: _parents,
-            onChanged: _busy
-                ? null
-                : (value) => setState(() => _parents = value ?? false),
-          ),
-          if (_error != null)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 8),
-              child: Text(_error!, style: const TextStyle(color: Colors.red)),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            _classSelector(),
+            const SizedBox(height: 12),
+            TextField(
+              controller: _title,
+              maxLength: 200,
+              enabled: !_busy,
+              decoration: const InputDecoration(labelText: 'Title'),
             ),
-          FilledButton.icon(
-            onPressed: _busy ? null : _send,
-            icon: const Icon(Icons.send_outlined),
-            label: Text(_busy ? 'Sending...' : 'Send announcement'),
-          ),
-          const SizedBox(height: 24),
-          Text(
-            'Announcement history',
-            style: Theme.of(context).textTheme.titleLarge,
-          ),
-          _history(),
-        ],
+            TextField(
+              controller: _message,
+              maxLines: 4,
+              maxLength: 10000,
+              enabled: !_busy,
+              decoration: const InputDecoration(labelText: 'Message'),
+            ),
+            CheckboxListTile(
+              title: const Text('Send to students'),
+              value: _students,
+              onChanged: _busy
+                  ? null
+                  : (value) => setState(() => _students = value ?? false),
+            ),
+            CheckboxListTile(
+              title: const Text('Send to parents'),
+              value: _parents,
+              onChanged: _busy
+                  ? null
+                  : (value) => setState(() => _parents = value ?? false),
+            ),
+            AnnouncementAttachmentsEditor(
+              files: _files,
+              busy: _busy,
+              onAdd: (files) => setState(() {
+                _files.addAll(files);
+                _error = null;
+              }),
+              onRemove: (file) => setState(() => _files.remove(file)),
+            ),
+            if (_error != null)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 8),
+                child: Text(_error!, style: const TextStyle(color: Colors.red)),
+              ),
+            FilledButton.icon(
+              onPressed: _busy ? null : _send,
+              icon: const Icon(Icons.send_outlined),
+              label: Text(_busy ? 'Sending...' : 'Send announcement'),
+            ),
+            const SizedBox(height: 24),
+            Text(
+              'Announcement history',
+              style: Theme.of(context).textTheme.titleLarge,
+            ),
+            _history(),
+          ],
+        ),
       ),
     ),
   );

@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:opalmer_education/core/responsive/responsive.dart';
 import 'package:opalmer_education/core/theme/app_colors.dart';
+import 'package:opalmer_education/core/widgets/announcement_attachments.dart';
 import 'package:opalmer_education/student_role/Feed/student_feed.dart';
 import 'package:opalmer_education/student_role/widgets/student_page.dart';
 
@@ -108,6 +109,7 @@ class _AnnouncementCard extends StatelessWidget {
                     style: const TextStyle(fontSize: 14, height: 1.4),
                   ),
                 ],
+                AnnouncementAttachmentsView(attachments: item.attachments),
               ],
             ),
           ),

@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:opalmer_education/core/responsive/responsive.dart';
 import 'package:opalmer_education/core/services/api_client.dart';
 import 'package:opalmer_education/core/theme/app_colors.dart';
+import 'package:opalmer_education/core/widgets/announcement_attachments.dart';
 import 'package:opalmer_education/parent_role/providers/selected_child_provider.dart';
 import 'package:opalmer_education/parent_role/widgets/parent_page_header.dart';
 import 'feed_providers.dart';
@@ -211,6 +212,9 @@ class _AnnouncementCard extends StatelessWidget {
               ),
             ),
           ],
+          AnnouncementAttachmentsView(
+            attachments: AnnouncementAttachment.listFrom(item['attachments']),
+          ),
           if (meta.isNotEmpty) ...[
             const SizedBox(height: 10),
             Text(

@@ -45,12 +45,23 @@ void studentLinked(WidgetRef ref, String childId) {
 
 /// Opens the Link Student form. Returns true when a student was linked; the
 /// new student is then selected and every children list refreshed.
-Future<bool> showLinkStudentDialog(BuildContext context, WidgetRef ref) async {
+/// [initialStudentId] / [initialCode] prefill the form (invitation email
+/// "Open in AchieverPlus" link); the parent still taps Link Student.
+Future<bool> showLinkStudentDialog(
+  BuildContext context,
+  WidgetRef ref, {
+  String? initialStudentId,
+  String? initialCode,
+}) async {
   final api = ref.read(apiClientProvider);
   final childId = await showDialog<String>(
     context: context,
     barrierDismissible: false,
-    builder: (_) => AddChildDialog(apiClient: api),
+    builder: (_) => AddChildDialog(
+      apiClient: api,
+      initialStudentId: initialStudentId,
+      initialCode: initialCode,
+    ),
   );
   if (childId == null || !context.mounted) return false;
   studentLinked(ref, childId);
@@ -65,6 +76,11 @@ class LinkStudentForm extends StatefulWidget {
   final VoidCallback? onCancel;
   final String cancelLabel;
   final ValueChanged<bool>? onBusyChanged;
+
+  /// Prefilled values, e.g. from the invitation email link. Never submitted
+  /// automatically.
+  final String? initialStudentId;
+  final String? initialCode;
   const LinkStudentForm({
     super.key,
     this.apiClient,
@@ -72,6 +88,8 @@ class LinkStudentForm extends StatefulWidget {
     this.onCancel,
     this.cancelLabel = 'Cancel',
     this.onBusyChanged,
+    this.initialStudentId,
+    this.initialCode,
   });
 
   @override
@@ -80,8 +98,12 @@ class LinkStudentForm extends StatefulWidget {
 
 class _LinkStudentFormState extends State<LinkStudentForm> {
   final _formKey = GlobalKey<FormState>();
-  final _student = TextEditingController();
-  final _invitation = TextEditingController();
+  late final _student = TextEditingController(
+    text: normalizeStudentId(widget.initialStudentId ?? ''),
+  );
+  late final _invitation = TextEditingController(
+    text: normalizeInvitationCode(widget.initialCode ?? ''),
+  );
   bool _busy = false;
   String? _error;
 
@@ -287,7 +309,14 @@ class _LinkStudentFormState extends State<LinkStudentForm> {
 /// student's id (empty if the server did not return one), or null on cancel.
 class AddChildDialog extends StatefulWidget {
   final ApiClient? apiClient;
-  const AddChildDialog({super.key, this.apiClient});
+  final String? initialStudentId;
+  final String? initialCode;
+  const AddChildDialog({
+    super.key,
+    this.apiClient,
+    this.initialStudentId,
+    this.initialCode,
+  });
   @override
   State<AddChildDialog> createState() => _AddChildDialogState();
 }
@@ -337,6 +366,8 @@ class _AddChildDialogState extends State<AddChildDialog> {
                 const SizedBox(height: 24),
                 LinkStudentForm(
                   apiClient: widget.apiClient,
+                  initialStudentId: widget.initialStudentId,
+                  initialCode: widget.initialCode,
                   onBusyChanged: (busy) => setState(() => _busy = busy),
                   onLinked: (childId) => Navigator.pop(context, childId),
                   onCancel: () => Navigator.pop(context),

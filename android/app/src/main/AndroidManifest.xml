@@ -45,6 +45,16 @@
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
+            <!-- Invitation email "Open in AchieverPlus":
+                 achieverplus://link-child?sid=...&code=... (handled by app_links). -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="achieverplus" android:host="link-child" />
+            </intent-filter>
+            <!-- Links are routed by app_links, not Flutter's default deep linking. -->
+            <meta-data android:name="flutter_deeplinking_enabled" android:value="false" />
         </activity>
         <!-- Hint to Google Play Services to download OCR model on install -->
         <meta-data

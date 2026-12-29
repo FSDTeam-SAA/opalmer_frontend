@@ -12,6 +12,14 @@ import 'package:opalmer_education/parent_role/parent_main_shell.dart';
 import 'package:opalmer_education/student_role/student_main_shell.dart';
 import 'package:opalmer_education/core/providers/auth_provider.dart';
 
+/// Heading of the sign-in page, naming the portal the user is entering.
+String loginTitleFor(UserRole role) => switch (role) {
+  UserRole.teacher => 'Teacher Login',
+  UserRole.parent => 'Parent Login',
+  UserRole.student => 'Student Login',
+  UserRole.guest => 'Log In',
+};
+
 class LoginScreen extends ConsumerStatefulWidget {
   final bool isRegistrationFlow;
 
@@ -377,12 +385,19 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
                                     MainAxisAlignment.spaceBetween,
                                 crossAxisAlignment: CrossAxisAlignment.center,
                                 children: [
-                                  const Text(
-                                    "Log In",
-                                    style: TextStyle(
-                                      fontSize: 36,
-                                      fontWeight: FontWeight.bold,
-                                      color: Colors.white,
+                                  Flexible(
+                                    child: FittedBox(
+                                      fit: BoxFit.scaleDown,
+                                      alignment: Alignment.centerLeft,
+                                      child: Text(
+                                        loginTitleFor(ref.watch(roleProvider)),
+                                        key: const Key('login-title'),
+                                        style: const TextStyle(
+                                          fontSize: 36,
+                                          fontWeight: FontWeight.bold,
+                                          color: Colors.white,
+                                        ),
+                                      ),
                                     ),
                                   ),
                                   // Back button
