@@ -1,3 +1,4 @@
+import 'package:opalmer_education/core/widgets/whole_word_text.dart';
 import 'package:opalmer_education/core/responsive/responsive.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:opalmer_education/core/theme/app_colors.dart';
@@ -29,7 +30,7 @@ class StudentBottomNavigationBar extends StatelessWidget {
         child: ResponsiveBody(
           maxWidth: 640,
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+            padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
@@ -77,25 +78,27 @@ class StudentBottomNavigationBar extends StatelessWidget {
         ? AppColors.primaryMid
         : Colors.grey.shade400;
 
-    return GestureDetector(
-      onTap: () => onTap(index),
-      behavior: HitTestBehavior.opaque,
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(isSelected ? filledIcon : outlineIcon, color: color, size: 26),
-          if (isSelected) ...[
-            const SizedBox(height: 4),
-            Text(
-              label,
-              style: TextStyle(
-                color: color,
-                fontSize: 11,
-                fontWeight: FontWeight.bold,
+    return Expanded(
+      child: GestureDetector(
+        onTap: () => onTap(index),
+        behavior: HitTestBehavior.opaque,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(isSelected ? filledIcon : outlineIcon, color: color, size: 26),
+            if (isSelected) ...[
+              const SizedBox(height: 4),
+              WholeWordText(
+                label,
+                style: TextStyle(
+                  color: color,
+                  fontSize: 11,
+                  fontWeight: FontWeight.bold,
+                ),
               ),
-            ),
+            ],
           ],
-        ],
+        ),
       ),
     );
   }

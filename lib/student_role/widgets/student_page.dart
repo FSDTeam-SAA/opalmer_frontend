@@ -1,3 +1,4 @@
+import 'package:opalmer_education/core/widgets/whole_word_text.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:opalmer_education/core/services/api_client.dart';
 import 'package:opalmer_education/core/theme/app_colors.dart';
@@ -18,9 +19,8 @@ PreferredSizeWidget studentAppBar(String title) => AppBar(
     children: [
       const AppBackButton(color: AppColors.textPrimary),
       Expanded(
-        child: Text(
+        child: WholeWordText(
           title,
-          overflow: TextOverflow.ellipsis,
           style: const TextStyle(
             fontSize: 22,
             fontWeight: FontWeight.bold,

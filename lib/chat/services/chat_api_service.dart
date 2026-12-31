@@ -5,6 +5,7 @@ import 'package:opalmer_education/core/constants/api_constants.dart';
 import 'package:opalmer_education/core/services/api_client.dart';
 import 'package:opalmer_education/chat/models/chat_session_model.dart';
 import 'package:opalmer_education/chat/models/message_model.dart';
+import 'package:opalmer_education/chat/providers/chat_translation_provider.dart';
 
 class ChatApiService {
   final ApiClient _apiClient = ApiClient();
@@ -71,8 +72,13 @@ class ChatApiService {
     String roomId,
     String text, {
     List<File>? files,
+    String? originalText,
   }) async {
-    FormData formData = FormData.fromMap({'roomId': roomId, 'message': text});
+    FormData formData = FormData.fromMap({
+      'roomId': roomId,
+      'message': text,
+      'originalText': ?originalText,
+    });
 
     if (files != null && files.isNotEmpty) {
       for (var file in files) {
@@ -114,8 +120,8 @@ class ChatApiService {
 
   /// Translates other people's messages into the reader's saved language.
   /// The server picks the language from the profile unless [lang] is given.
-  /// Returns messageId -> translated text (messages it skipped are absent).
-  Future<Map<String, String>> translateMessages(
+  /// Returns messageId -> translation (messages it skipped are absent).
+  Future<Map<String, TranslatedText>> translateMessages(
     List<String> messageIds, {
     String? lang,
   }) async {
@@ -132,8 +138,23 @@ class ChatApiService {
     return {
       for (final item in items)
         if (item is Map && item['messageId'] != null && item['text'] is String)
-          item['messageId'].toString(): item['text'] as String,
+          item['messageId'].toString(): TranslatedText(
+            item['text'] as String,
+            sourceLang: item['sourceLang']?.toString() ?? '',
+          ),
     };
+  }
+
+  /// Translates a message that is still being written; nothing is sent.
+  Future<String> translateDraft(String text, String lang) async {
+    final response = await _apiClient.post(
+      '${ApiConstants.messages}/translate-text',
+      data: {'text': text, 'lang': lang},
+    );
+    final data = response.data is Map ? response.data['data'] : null;
+    final translated = data is Map ? data['text']?.toString() ?? '' : '';
+    if (translated.isEmpty) throw StateError('No translation');
+    return translated;
   }
 
   /// Fetch messageable contacts

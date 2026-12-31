@@ -1,3 +1,5 @@
+import 'package:opalmer_education/library/exemplar_library_screen.dart';
+import 'package:opalmer_education/library/library_screen.dart';
 import 'package:opalmer_education/core/responsive/responsive.dart';
 import '../../core/widgets/access_guide_screen.dart';
 import '../../core/widgets/drawer_logout_button.dart';
@@ -147,6 +149,19 @@ class _TeacherMenuScreenState extends ConsumerState<TeacherMenuScreen> {
       ),
       _MenuItem(
         'Resources',
+        Icons.local_library_outlined,
+        page: () => const LibraryScreen(),
+        keywords: 'library videos worksheets practice exemplars suggest',
+      ),
+      _MenuItem(
+        'Exemplar Library',
+        Icons.star_outline,
+        page: () => const ExemplarLibraryScreen(),
+        keywords:
+            'model answers standards teks objective saved my library upload',
+      ),
+      _MenuItem(
+        'Class resources',
         Icons.folder_open_outlined,
         page: () => const TeacherClassPicker(feature: TeacherFeature.resources),
         keywords: 'files materials upload',

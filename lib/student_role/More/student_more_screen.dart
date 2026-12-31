@@ -1,7 +1,10 @@
+import 'package:opalmer_education/library/exemplar_library_screen.dart';
+import 'package:opalmer_education/library/library_screen.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:opalmer_education/core/responsive/responsive.dart';
 import 'package:opalmer_education/core/theme/app_colors.dart';
 import 'package:opalmer_education/notification/notification.dart';
+import 'package:opalmer_education/parent_role/LearningTipsScreen/learning_tips_screen.dart';
 import 'package:opalmer_education/student_role/Achievements/student_achievements_screen.dart';
 import 'package:opalmer_education/student_role/Feed/student_announcements_screen.dart';
 import 'package:opalmer_education/student_role/Feed/student_resources_screen.dart';
@@ -61,6 +64,16 @@ final studentMoreItems = <StudentMoreItem>[
   ),
   StudentMoreItem(
     'Resources',
+    Icons.local_library_outlined,
+    () => const LibraryScreen(),
+  ),
+  StudentMoreItem(
+    'Exemplar Library',
+    Icons.star_outline,
+    () => const ExemplarLibraryScreen(),
+  ),
+  StudentMoreItem(
+    'Class Resources',
     Icons.folder_open_outlined,
     () => const StudentResourcesScreen(),
   ),
@@ -68,6 +81,11 @@ final studentMoreItems = <StudentMoreItem>[
     'Announcements',
     Icons.campaign_outlined,
     () => const StudentAnnouncementsScreen(),
+  ),
+  StudentMoreItem(
+    'Learning Tips',
+    Icons.lightbulb_outline,
+    () => const LearningTipsScreen(),
   ),
   StudentMoreItem(
     'Homework Help',

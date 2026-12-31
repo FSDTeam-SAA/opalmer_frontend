@@ -1,3 +1,7 @@
+import 'package:opalmer_education/library/exemplar_library_screen.dart';
+import 'package:opalmer_education/library/library_screen.dart';
+import 'package:opalmer_education/library/library_widgets.dart';
+import 'package:opalmer_education/core/widgets/whole_word_text.dart';
 import 'package:opalmer_education/core/responsive/responsive.dart';
 import '../../core/widgets/dashboard_header.dart';
 import 'package:material_ui/material_ui.dart';
@@ -357,6 +361,27 @@ class _HomeDashboardState extends ConsumerState<HomeDashboard>
 
                     // ── Quick actions: gradebook, add behavior/assignment ──
                     const TeacherQuickActions(),
+                    const SizedBox(height: 16),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 20),
+                      child: DashboardLinkCard(
+                        icon: Icons.local_library_outlined,
+                        title: 'Resources',
+                        detail:
+                            'Videos, worksheets, reading and practice, Pre-K to 12',
+                        page: () => const LibraryScreen(),
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 20),
+                      child: DashboardLinkCard(
+                        icon: Icons.star_outline,
+                        title: 'Exemplar Library',
+                        detail: 'See it. Understand it. Achieve it.',
+                        page: () => const ExemplarLibraryScreen(),
+                      ),
+                    ),
                     const SizedBox(height: 24),
 
                     // ── Recent submissions, auto-graded, messages ──
@@ -370,10 +395,8 @@ class _HomeDashboardState extends ConsumerState<HomeDashboard>
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
                           const Expanded(
-                            child: Text(
+                            child: WholeWordText(
                               "Assessments",
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
                               style: TextStyle(
                                 fontSize: 20,
                                 fontWeight: FontWeight.bold,

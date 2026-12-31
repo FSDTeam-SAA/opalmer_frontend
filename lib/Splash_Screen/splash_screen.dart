@@ -70,7 +70,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
     _navigationTimer = Timer(const Duration(seconds: 3), () async {
       if (!mounted) return;
       final storage = SecureStorageService();
-      final token = await storage.getToken();
+      final token = await storage.restoreSession();
       final userDataStr = await storage.getUserData();
 
       if (token != null && userDataStr != null && mounted) {

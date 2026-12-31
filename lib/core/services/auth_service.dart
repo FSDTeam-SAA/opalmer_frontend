@@ -17,12 +17,13 @@ class AuthService {
     String password, {
     Future<String?> Function()? requestOtp,
     String? expectedType,
+    bool remember = false,
   }) async {
     debugPrint('AuthService: Attempting login for ID: $id');
     try {
       final response = await _apiClient.post(
         ApiConstants.login,
-        data: {'Id': id, 'password': password},
+        data: {'Id': id, 'password': password, 'remember': remember},
       );
 
       debugPrint(
@@ -35,7 +36,7 @@ class AuthService {
         if (otp == null || otp.isEmpty) return null;
         final verified = await Dio().post(
           '${ApiConstants.baseUrl}/users/verify-otp',
-          data: {'otp': otp},
+          data: {'otp': otp, 'remember': remember},
           options: Options(
             headers: {'Authorization': 'Bearer ${challenge["challengeToken"]}'},
           ),

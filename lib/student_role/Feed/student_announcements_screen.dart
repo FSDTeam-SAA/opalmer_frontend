@@ -1,3 +1,4 @@
+import 'package:opalmer_education/core/widgets/translated_announcement.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:opalmer_education/core/responsive/responsive.dart';
@@ -35,7 +36,21 @@ class StudentAnnouncementsScreen extends ConsumerWidget {
                     padding: const EdgeInsets.all(20),
                     itemCount: items.length,
                     separatorBuilder: (_, _) => const SizedBox(height: 12),
-                    itemBuilder: (_, i) => _AnnouncementCard(items[i]),
+                    itemBuilder: (_, i) => TranslatedAnnouncement(
+                      key: ValueKey(items[i].id),
+                      id: items[i].id,
+                      title: items[i].title,
+                      message: items[i].message,
+                      batchIds: announcementBatchIds([
+                        for (final item in items) item.id,
+                      ], i),
+                      builder: (title, message, action) => _AnnouncementCard(
+                        items[i],
+                        title: title,
+                        message: message,
+                        action: action,
+                      ),
+                    ),
                   ),
             loading: () => const Center(child: CircularProgressIndicator()),
             error: (error, _) => StudentStateMessage.error(
@@ -52,7 +67,15 @@ class StudentAnnouncementsScreen extends ConsumerWidget {
 
 class _AnnouncementCard extends StatelessWidget {
   final FeedAnnouncement item;
-  const _AnnouncementCard(this.item);
+  final String title;
+  final String message;
+  final Widget? action;
+  const _AnnouncementCard(
+    this.item, {
+    required this.title,
+    required this.message,
+    this.action,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -88,7 +111,7 @@ class _AnnouncementCard extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  item.title.isEmpty ? 'Announcement' : item.title,
+                  title.isEmpty ? 'Announcement' : title,
                   style: const TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.bold,
@@ -102,13 +125,14 @@ class _AnnouncementCard extends StatelessWidget {
                     style: TextStyle(fontSize: 12, color: Colors.grey.shade600),
                   ),
                 ],
-                if (item.message.isNotEmpty) ...[
+                if (message.isNotEmpty) ...[
                   const SizedBox(height: 8),
                   Text(
-                    item.message,
+                    message,
                     style: const TextStyle(fontSize: 14, height: 1.4),
                   ),
                 ],
+                ?action,
                 AnnouncementAttachmentsView(attachments: item.attachments),
               ],
             ),

@@ -1,3 +1,8 @@
+import 'package:opalmer_education/library/exemplar_library_screen.dart';
+import 'package:opalmer_education/library/library_screen.dart';
+import 'package:opalmer_education/library/library_widgets.dart';
+import 'package:opalmer_education/parent_role/LearningTipsScreen/learning_tips_screen.dart';
+import 'package:opalmer_education/core/widgets/whole_word_text.dart';
 import 'package:opalmer_education/core/responsive/responsive.dart';
 import '../../core/widgets/dashboard_header.dart';
 import 'package:material_ui/material_ui.dart';
@@ -42,6 +47,37 @@ class StudentHomeDashboard extends ConsumerWidget {
                 children: [
                   const SizedBox(height: 10),
                   const StudentHomeCards(),
+                  const SizedBox(height: 12),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 24),
+                    child: ResponsiveWrapGrid(
+                      minTileWidth: 300,
+                      maxColumns: 2,
+                      spacing: 12,
+                      runSpacing: 12,
+                      children: [
+                        DashboardLinkCard(
+                          icon: Icons.local_library_outlined,
+                          title: 'Resources',
+                          detail:
+                              'Videos, worksheets, reading and practice, Pre-K to 12',
+                          page: () => const LibraryScreen(),
+                        ),
+                        DashboardLinkCard(
+                          icon: Icons.star_outline,
+                          title: 'Exemplar Library',
+                          detail: 'See it. Understand it. Achieve it.',
+                          page: () => const ExemplarLibraryScreen(),
+                        ),
+                        DashboardLinkCard(
+                          icon: Icons.lightbulb_outline,
+                          title: 'Learning Tips',
+                          detail: 'Advice and study ideas from your school',
+                          page: () => const LearningTipsScreen(),
+                        ),
+                      ],
+                    ),
+                  ),
                   const SizedBox(height: 18),
                   // Client: dedicated Assignments and Homework sections on
                   // the home page (current, upcoming, previous, due dates).
@@ -87,10 +123,8 @@ class StudentHomeDashboard extends ConsumerWidget {
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
           Flexible(
-            child: Text(
+            child: WholeWordText(
               title,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
               style: const TextStyle(
                 fontSize: 22,
                 fontWeight: FontWeight.bold,

@@ -169,11 +169,20 @@ class ChatNotifier extends StateNotifier<ChatState> {
     }
   }
 
-  Future<bool> sendMessage(String roomId, String text) async {
+  /// [originalText] is what the person typed when [text] is a translation.
+  Future<bool> sendMessage(
+    String roomId,
+    String text, {
+    String? originalText,
+  }) async {
     final userId = _ref.read(authStateProvider)?.id;
     if (userId == null) return false;
     try {
-      final newMessage = await _apiService.sendMessage(roomId, text);
+      final newMessage = await _apiService.sendMessage(
+        roomId,
+        text,
+        originalText: originalText,
+      );
       if (_ref.read(authStateProvider)?.id != userId) return false;
       if (newMessage != null) {
         // Optimistically add to local state if socket didn't beat us to it

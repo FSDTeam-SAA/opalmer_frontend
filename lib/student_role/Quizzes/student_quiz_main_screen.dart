@@ -1,3 +1,4 @@
+import 'package:opalmer_education/core/widgets/whole_word_text.dart';
 import 'package:opalmer_education/core/responsive/responsive.dart';
 import 'package:opalmer_education/core/widgets/app_home_button.dart';
 import 'package:material_ui/material_ui.dart';
@@ -126,12 +127,14 @@ class _StudentQuizMainScreenState extends ConsumerState<StudentQuizMainScreen> {
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const Text(
-                "Assessments",
-                style: TextStyle(
-                  fontSize: 20,
-                  fontWeight: FontWeight.bold,
-                  color: AppColors.textPrimary,
+              const Expanded(
+                child: WholeWordText(
+                  "Assessments",
+                  style: TextStyle(
+                    fontSize: 20,
+                    fontWeight: FontWeight.bold,
+                    color: AppColors.textPrimary,
+                  ),
                 ),
               ),
               GestureDetector(

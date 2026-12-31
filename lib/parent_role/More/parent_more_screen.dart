@@ -1,3 +1,5 @@
+import 'package:opalmer_education/library/exemplar_library_screen.dart';
+import 'package:opalmer_education/library/library_screen.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:opalmer_education/core/responsive/responsive.dart';
 import 'package:opalmer_education/core/theme/app_colors.dart';
@@ -76,6 +78,16 @@ final List<ParentMoreItem> parentMoreItems = [
     'Academic Documents',
     Icons.folder_open_outlined,
     () => const SubjectsScreen(feature: ParentStudyFeature.documents),
+  ),
+  ParentMoreItem(
+    'Resources',
+    Icons.local_library_outlined,
+    () => const LibraryScreen(),
+  ),
+  ParentMoreItem(
+    'Exemplar Library',
+    Icons.star_outline,
+    () => const ExemplarLibraryScreen(),
   ),
   ParentMoreItem(
     'Learning Tips',

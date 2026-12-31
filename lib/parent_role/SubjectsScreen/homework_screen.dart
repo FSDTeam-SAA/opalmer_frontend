@@ -1,3 +1,4 @@
+import 'package:opalmer_education/core/widgets/whole_word_text.dart';
 import 'package:opalmer_education/core/services/realtime_bus.dart';
 import 'package:opalmer_education/core/responsive/responsive.dart';
 import 'package:opalmer_education/core/widgets/app_home_button.dart';
@@ -329,11 +330,9 @@ class _HomeworkScreenState extends State<HomeworkScreen>
             color: isSelected ? AppColors.primaryMid : Colors.transparent,
             borderRadius: BorderRadius.circular(10),
           ),
-          child: Text(
+          child: WholeWordText(
             label,
             textAlign: TextAlign.center,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
             style: TextStyle(
               color: isSelected ? Colors.white : Colors.grey.shade500,
               fontWeight: FontWeight.bold,

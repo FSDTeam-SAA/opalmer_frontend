@@ -1,3 +1,4 @@
+import 'package:opalmer_education/core/widgets/whole_word_text.dart';
 import 'package:opalmer_education/core/responsive/responsive.dart';
 import 'package:opalmer_education/core/widgets/app_home_button.dart';
 import 'package:material_ui/material_ui.dart';
@@ -45,8 +46,9 @@ class TeacherStudentActions extends ConsumerWidget {
                   padding: const EdgeInsets.symmetric(vertical: 14),
                 ),
                 icon: const Icon(Icons.menu_book_outlined, size: 20),
-                label: const Text(
+                label: const WholeWordText(
                   'Assignments & Homework',
+                  maxLines: 2,
                   textAlign: TextAlign.center,
                 ),
                 onPressed: () {

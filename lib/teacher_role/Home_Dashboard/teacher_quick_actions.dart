@@ -1,3 +1,4 @@
+import 'package:opalmer_education/core/widgets/whole_word_text.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:opalmer_education/chat/models/chat_role.dart';
@@ -179,10 +180,9 @@ class _TeacherQuickActionsState extends ConsumerState<TeacherQuickActions> {
           children: [
             Icon(icon, color: AppColors.primaryMid, size: 26),
             const SizedBox(height: 6),
-            Text(
+            WholeWordText(
               label,
               maxLines: 2,
-              overflow: TextOverflow.ellipsis,
               textAlign: TextAlign.center,
               style: const TextStyle(
                 fontSize: 13,

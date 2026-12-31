@@ -39,6 +39,9 @@ class MessageModel {
   final String chatSessionId;
   final String senderId;
   final String text;
+
+  /// What the sender typed when they sent a translation of it; else ''.
+  final String originalText;
   final DateTime timestamp;
   final List<MessageAttachment> attachments;
   final MessageDeliveryStatus deliveryStatus;
@@ -52,6 +55,7 @@ class MessageModel {
     required this.chatSessionId,
     required this.senderId,
     required this.text,
+    this.originalText = '',
     required this.timestamp,
     this.attachments = const [],
     this.deliveryStatus = MessageDeliveryStatus.sent,
@@ -67,6 +71,7 @@ class MessageModel {
       chatSessionId: json['roomId'] ?? '',
       senderId: json['userId'] ?? '',
       text: json['message'] ?? '',
+      originalText: json['originalText']?.toString() ?? '',
       timestamp: json['created_at'] != null
           ? DateTime.parse(json['created_at'].toString())
           : DateTime.now(),
@@ -102,6 +107,7 @@ class MessageModel {
     String? chatSessionId,
     String? senderId,
     String? text,
+    String? originalText,
     DateTime? timestamp,
     List<MessageAttachment>? attachments,
     MessageDeliveryStatus? deliveryStatus,
@@ -115,6 +121,7 @@ class MessageModel {
       chatSessionId: chatSessionId ?? this.chatSessionId,
       senderId: senderId ?? this.senderId,
       text: text ?? this.text,
+      originalText: originalText ?? this.originalText,
       timestamp: timestamp ?? this.timestamp,
       attachments: attachments ?? this.attachments,
       deliveryStatus: deliveryStatus ?? this.deliveryStatus,

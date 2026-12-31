@@ -1,3 +1,6 @@
+import 'package:opalmer_education/library/exemplar_library_screen.dart';
+import 'package:opalmer_education/library/library_screen.dart';
+import 'package:opalmer_education/library/library_widgets.dart';
 import 'package:opalmer_education/core/responsive/responsive.dart';
 import 'dart:convert';
 import '../providers/parent_children_provider.dart';
@@ -200,6 +203,21 @@ class _ParentHomeDashboardState extends ConsumerState<ParentHomeDashboard>
                         childId: selected.mongoId!,
                         childName: selected.name,
                         avatarUrl: selected.imageUrl,
+                      ),
+                      const SizedBox(height: 16),
+                      DashboardLinkCard(
+                        icon: Icons.local_library_outlined,
+                        title: 'Resources',
+                        detail:
+                            'Videos, worksheets, reading and practice, Pre-K to 12',
+                        page: () => const LibraryScreen(),
+                      ),
+                      const SizedBox(height: 12),
+                      DashboardLinkCard(
+                        icon: Icons.star_outline,
+                        title: 'Exemplar Library',
+                        detail: 'See it. Understand it. Achieve it.',
+                        page: () => const ExemplarLibraryScreen(),
                       ),
                       const SizedBox(height: 20),
                       // Client: dedicated Assignments and Homework sections

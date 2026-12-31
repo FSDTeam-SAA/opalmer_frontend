@@ -14,6 +14,15 @@ class ChatMessageBubble extends StatelessWidget {
   final bool showOriginal;
   final VoidCallback? onToggleTranslation;
 
+  /// Name of the language [text] was written in, when known.
+  final String sourceLanguage;
+
+  /// For the sender's own message sent as a translation: what they typed.
+  final String originalText;
+
+  /// Offers a translation when automatic translation is off.
+  final VoidCallback? onTranslate;
+
   const ChatMessageBubble({
     super.key,
     required this.text,
@@ -23,12 +32,47 @@ class ChatMessageBubble extends StatelessWidget {
     this.translatedText,
     this.showOriginal = false,
     this.onToggleTranslation,
+    this.sourceLanguage = '',
+    this.originalText = '',
+    this.onTranslate,
   });
 
   bool get _translated => !isMe && translatedText != null;
+  bool get _sentAsTranslation =>
+      isMe && originalText.isNotEmpty && originalText != text;
+
+  String get _shown {
+    if (_translated) return showOriginal ? text : translatedText!;
+    return _sentAsTranslation && showOriginal ? originalText : text;
+  }
+
+  /// The small line under the message, or null when there is nothing to offer.
+  (String, VoidCallback?)? get _action {
+    if (_translated) {
+      final from = sourceLanguage.isEmpty ? '' : ' from $sourceLanguage';
+      return (
+        showOriginal
+            ? 'Original · Show translation'
+            : 'Translated$from · Show original',
+        onToggleTranslation,
+      );
+    }
+    if (_sentAsTranslation) {
+      return (
+        showOriginal
+            ? 'What you wrote · Show what was sent'
+            : 'Sent translated · Show what you wrote',
+        onToggleTranslation,
+      );
+    }
+    if (!isMe && onTranslate != null) return ('Translate', onTranslate);
+    return null;
+  }
 
   @override
   Widget build(BuildContext context) {
+    final action = _action;
+    final quiet = isMe ? Colors.grey.shade600 : Colors.white70;
     return Padding(
       padding: const EdgeInsets.only(bottom: 16),
       child: Row(
@@ -50,38 +94,34 @@ class ChatMessageBubble extends StatelessWidget {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Text(
-                      _translated && !showOriginal ? translatedText! : text,
+                      _shown,
                       style: TextStyle(
                         fontSize: 15,
                         color: isMe ? const Color(0xFF222222) : Colors.white,
                         height: 1.4,
                       ),
                     ),
-                    if (_translated) ...[
+                    if (action != null) ...[
                       const SizedBox(height: 4),
                       GestureDetector(
                         behavior: HitTestBehavior.opaque,
-                        onTap: onToggleTranslation,
+                        onTap: action.$2,
                         child: Padding(
                           padding: const EdgeInsets.symmetric(vertical: 2),
                           child: Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              const Icon(
-                                Icons.translate,
-                                size: 12,
-                                color: Colors.white70,
-                              ),
+                              Icon(Icons.translate, size: 12, color: quiet),
                               const SizedBox(width: 4),
-                              Text(
-                                showOriginal
-                                    ? 'Original · Show translation'
-                                    : 'Translated · Show original',
-                                style: const TextStyle(
-                                  fontSize: 11,
-                                  color: Colors.white70,
-                                  decoration: TextDecoration.underline,
-                                  decorationColor: Colors.white70,
+                              Flexible(
+                                child: Text(
+                                  action.$1,
+                                  style: TextStyle(
+                                    fontSize: 11,
+                                    color: quiet,
+                                    decoration: TextDecoration.underline,
+                                    decorationColor: quiet,
+                                  ),
                                 ),
                               ),
                             ],

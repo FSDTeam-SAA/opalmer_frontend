@@ -98,7 +98,10 @@ void main() {
       final calls = <List<String>>[];
       final notifier = ChatTranslationNotifier((ids) async {
         calls.add(ids);
-        return {'t1': 'Hola', 't2': 'Already Spanish'};
+        return {
+          't1': const TranslatedText('Hola', sourceLang: 'en'),
+          't2': const TranslatedText('Already Spanish', sourceLang: 'es'),
+        };
       });
       final messages = [
         message('m1', me, 'My own'),
@@ -140,7 +143,7 @@ void main() {
     });
 
     test(
-      'a 503 falls back to originals silently and pauses requests',
+      'a 503 shows the originals with a notice, pauses, and Try again works',
       () async {
         var calls = 0;
         final notifier = ChatTranslationNotifier((ids) async {
@@ -156,6 +159,9 @@ void main() {
         expect(notifier.state.translationFor(first), isNull);
         await notifier.translateIncoming([message('t2', teacher, 'Bye')], me);
         expect(calls, 1, reason: 'no retry spam while unavailable');
+        expect(notifier.state.problem, contains('not available'));
+        await notifier.translateIncoming([first], me, retry: true);
+        expect(calls, 2, reason: 'a failed message is asked for again');
       },
     );
 

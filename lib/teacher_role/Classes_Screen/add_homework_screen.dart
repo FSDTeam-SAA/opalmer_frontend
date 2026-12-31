@@ -1,3 +1,5 @@
+import 'package:opalmer_education/library/homework_suggestions.dart';
+import 'package:opalmer_education/library/library_api.dart';
 import 'dart:convert';
 
 import 'package:opalmer_education/core/responsive/responsive.dart';
@@ -67,6 +69,7 @@ class _AddHomeworkScreenState extends ConsumerState<AddHomeworkScreen> {
       _draft = false,
       _busy = false,
       _generating = false;
+  final _suggestions = GlobalKey<HomeworkSuggestionsState>();
   String? _error;
   bool get _editing => widget.homework != null;
   late final String _kind;
@@ -261,6 +264,26 @@ class _AddHomeworkScreenState extends ConsumerState<AddHomeworkScreen> {
     });
   }
 
+  void _addResource(LibraryResource resource) {
+    final fresh = resource.links
+        .where((link) => !_links.any((added) => added.url == link.url))
+        .map(
+          (link) => HomeworkLink(
+            url: link.url,
+            title: link.title.isEmpty ? resource.title : link.title,
+            kind: link.isYoutube ? 'youtube' : 'link',
+          ),
+        )
+        .toList();
+    setState(() {
+      if (_links.length + fresh.length > 20) {
+        _error = 'Add at most 20 links.';
+      } else {
+        _links.addAll(fresh);
+      }
+    });
+  }
+
   Future<void> _generate() async {
     final prompt = _aiPrompt.text.trim();
     if (prompt.isEmpty) {
@@ -297,6 +320,7 @@ class _AddHomeworkScreenState extends ConsumerState<AddHomeworkScreen> {
           content: Text('Draft added. Review and edit it before saving.'),
         ),
       );
+      _suggestions.currentState?.find();
     } catch (error) {
       if (mounted) {
         setState(
@@ -795,6 +819,18 @@ class _AddHomeworkScreenState extends ConsumerState<AddHomeworkScreen> {
             ContentLinkChips(
               links: _links,
               onRemove: (link) => setState(() => _links.remove(link)),
+            ),
+            const SizedBox(height: 8),
+            HomeworkSuggestions(
+              key: _suggestions,
+              classId: widget.classId,
+              text: () =>
+                  '${_title.text}\n${_aiPrompt.text}\n${_instructions.text}',
+              standards: () => _standardLines,
+              isAdded: (resource) => resource.links.every(
+                (link) => _links.any((added) => added.url == link.url),
+              ),
+              onAdd: _addResource,
             ),
             const SizedBox(height: 8),
             SwitchListTile(

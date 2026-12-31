@@ -56,7 +56,9 @@ class _LearningTipsScreenState extends ConsumerState<LearningTipsScreen> {
       final user = ref.read(authStateProvider);
       final service = ref.read(resourceContentServiceProvider);
       final List<Map<String, dynamic>> rows;
-      if (canAddParentResources(user)) {
+      // Staff and students read their own school's tips; parents read the
+      // tips of every school their children attend.
+      if (canAddParentResources(user) || user?.type == 'student') {
         final schoolId = user?.schoolId ?? '';
         rows = schoolId.isEmpty
             ? const []

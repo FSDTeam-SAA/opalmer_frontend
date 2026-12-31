@@ -96,13 +96,13 @@ class ChatScreenAppBar extends StatelessWidget implements PreferredSizeWidget {
         ),
       ),
       actions: [
+        _ActionIcon(
+          label: 'Message language',
+          icon: Icons.language,
+          onTap: onOpenLanguage,
+        ),
+        const SizedBox(width: 4),
         if (showActions) ...[
-          _ActionIcon(
-            label: 'Message language',
-            icon: Icons.language,
-            onTap: onOpenLanguage,
-          ),
-          const SizedBox(width: 4),
           _ActionIcon(
             label: 'Start audio call',
             icon: Icons.phone_outlined,

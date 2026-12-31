@@ -14,6 +14,10 @@ class ChatMessagesPanel extends StatelessWidget {
   final String? Function(MessageModel message)? translationOf;
   final bool Function(String messageId)? isShowingOriginal;
   final ValueChanged<String>? onToggleTranslation;
+  final String Function(MessageModel message)? sourceLanguageOf;
+
+  /// Null when [message] needs no "Translate" link.
+  final VoidCallback? Function(MessageModel message)? onTranslateOf;
 
   const ChatMessagesPanel({
     super.key,
@@ -25,6 +29,8 @@ class ChatMessagesPanel extends StatelessWidget {
     this.translationOf,
     this.isShowingOriginal,
     this.onToggleTranslation,
+    this.sourceLanguageOf,
+    this.onTranslateOf,
   });
 
   @override
@@ -76,6 +82,11 @@ class ChatMessagesPanel extends StatelessWidget {
           translatedText: isMe || message.isDeleted
               ? null
               : translationOf?.call(message),
+          sourceLanguage: sourceLanguageOf?.call(message) ?? '',
+          originalText: message.isDeleted ? '' : message.originalText,
+          onTranslate: isMe || message.isDeleted || message.text.trim().isEmpty
+              ? null
+              : onTranslateOf?.call(message),
           showOriginal: isShowingOriginal?.call(message.id) ?? false,
           onToggleTranslation: onToggleTranslation == null
               ? null

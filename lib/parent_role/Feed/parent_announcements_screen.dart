@@ -1,3 +1,4 @@
+import 'package:opalmer_education/core/widgets/translated_announcement.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:opalmer_education/core/responsive/responsive.dart';
@@ -99,11 +100,24 @@ class _ParentAnnouncementsScreenState
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  for (final item in items)
-                    _AnnouncementCard(
-                      key: _isHighlighted(item) ? _highlightKey : null,
-                      item: item,
-                      highlighted: _isHighlighted(item),
+                  for (final (i, item) in items.indexed)
+                    TranslatedAnnouncement(
+                      key: ValueKey('$childId-${item['_id']}'),
+                      id: item['_id']?.toString() ?? '',
+                      title: item['title']?.toString() ?? 'Announcement',
+                      message: item['message']?.toString() ?? '',
+                      studentId: childId,
+                      batchIds: announcementBatchIds([
+                        for (final row in items) row['_id']?.toString() ?? '',
+                      ], i),
+                      builder: (title, message, action) => _AnnouncementCard(
+                        key: _isHighlighted(item) ? _highlightKey : null,
+                        item: item,
+                        title: title,
+                        message: message,
+                        action: action,
+                        highlighted: _isHighlighted(item),
+                      ),
                     ),
                 ],
               ),
@@ -132,10 +146,16 @@ class _ParentAnnouncementsScreenState
 
 class _AnnouncementCard extends StatelessWidget {
   final Map<String, dynamic> item;
+  final String title;
+  final String message;
+  final Widget? action;
   final bool highlighted;
   const _AnnouncementCard({
     super.key,
     required this.item,
+    required this.title,
+    required this.message,
+    this.action,
     required this.highlighted,
   });
 
@@ -191,7 +211,7 @@ class _AnnouncementCard extends StatelessWidget {
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
-                  item['title']?.toString() ?? 'Announcement',
+                  title,
                   style: const TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.w600,
@@ -201,10 +221,10 @@ class _AnnouncementCard extends StatelessWidget {
               ),
             ],
           ),
-          if ((item['message']?.toString() ?? '').isNotEmpty) ...[
+          if (message.isNotEmpty) ...[
             const SizedBox(height: 8),
             Text(
-              item['message'].toString(),
+              message,
               style: const TextStyle(
                 fontSize: 14,
                 height: 1.4,
@@ -212,6 +232,7 @@ class _AnnouncementCard extends StatelessWidget {
               ),
             ),
           ],
+          ?action,
           AnnouncementAttachmentsView(
             attachments: AnnouncementAttachment.listFrom(item['attachments']),
           ),

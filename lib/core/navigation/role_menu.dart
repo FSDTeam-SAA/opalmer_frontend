@@ -1,3 +1,5 @@
+import 'package:opalmer_education/library/exemplar_library_screen.dart';
+import 'package:opalmer_education/library/library_screen.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../providers/auth_provider.dart';
@@ -78,6 +80,20 @@ List<RoleMenuItem> roleMenuItems(String role) {
       keywords: 'scores report card percent',
     ),
   ];
+  final library = RoleMenuItem(
+    'Resources',
+    Icons.local_library_outlined,
+    'LEARNING',
+    page: () => const LibraryScreen(),
+    keywords: 'library videos worksheets practice games reading',
+  );
+  final exemplars = RoleMenuItem(
+    'Exemplar Library',
+    Icons.star_outline,
+    'LEARNING',
+    page: () => const ExemplarLibraryScreen(),
+    keywords: 'model answers standards teks objective saved my library',
+  );
   return [
     const RoleMenuItem('Home', Icons.home_outlined, 'LEARNING', tab: 0),
     if (role == 'parent') ...[
@@ -96,6 +112,8 @@ List<RoleMenuItem> roleMenuItems(String role) {
         keywords: 'classwork due',
       ),
       ...work,
+      library,
+      exemplars,
       for (final feature in parent.ParentStudyFeature.values)
         if (feature != parent.ParentStudyFeature.lessons)
           RoleMenuItem(
@@ -132,6 +150,8 @@ List<RoleMenuItem> roleMenuItems(String role) {
         keywords: 'classwork due group work',
       ),
       ...work,
+      library,
+      exemplars,
       RoleMenuItem(
         'Assessments',
         Icons.quiz_outlined,
@@ -146,10 +166,18 @@ List<RoleMenuItem> roleMenuItems(String role) {
         page: () => const StudentGradingProgressScreen(),
       ),
       RoleMenuItem(
-        'Resources',
+        'Class Resources',
         Icons.folder_shared_outlined,
         'LEARNING',
         page: () => const StudentResourcesScreen(),
+        keywords: 'files from my teacher',
+      ),
+      RoleMenuItem(
+        'Learning Tips',
+        Icons.lightbulb_outline,
+        'LEARNING',
+        page: () => const LearningTipsScreen(),
+        keywords: 'study advice',
       ),
       RoleMenuItem(
         'Homework Help',

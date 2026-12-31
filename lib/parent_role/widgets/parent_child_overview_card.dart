@@ -1,3 +1,4 @@
+import 'package:opalmer_education/core/widgets/whole_word_text.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:opalmer_education/chat/models/chat_role.dart';
@@ -393,11 +394,7 @@ class _ParentChildOverviewCardState
                 style: buttonStyle,
                 onPressed: () => _openWork(WorkKind.assignment),
                 icon: const Icon(Icons.assignment_outlined, size: 18),
-                label: const Text(
-                  'Assignments',
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
+                label: const WholeWordText('Assignments'),
               ),
             ),
             const SizedBox(width: 10),

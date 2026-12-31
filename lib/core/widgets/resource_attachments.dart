@@ -48,6 +48,7 @@ Color resourceFileColor(String kind) => switch (kind) {
 Future<List<PlatformFile>> pickResourceFiles(
   BuildContext context, {
   required int remaining,
+  List<String> extensions = kResourceFileExtensions,
 }) async {
   if (remaining <= 0) {
     ScaffoldMessenger.of(context).showSnackBar(
@@ -66,7 +67,11 @@ Future<List<PlatformFile>> pickResourceFiles(
           ListTile(
             leading: const Icon(Icons.upload_file_outlined),
             title: const Text('Choose files'),
-            subtitle: const Text('PDF, Word (DOC, DOCX), JPG, PNG or HEIC'),
+            subtitle: Text(
+              extensions.contains('pptx')
+                  ? 'PDF, Word, PowerPoint, JPG, PNG or HEIC'
+                  : 'PDF, Word (DOC, DOCX), JPG, PNG or HEIC',
+            ),
             onTap: () => Navigator.pop(sheet, 'files'),
           ),
           if (!kIsWeb)
@@ -92,7 +97,7 @@ Future<List<PlatformFile>> pickResourceFiles(
       final result = await FilePicker.platform.pickFiles(
         allowMultiple: true,
         type: FileType.custom,
-        allowedExtensions: kResourceFileExtensions,
+        allowedExtensions: extensions,
         withData: kIsWeb,
       );
       picked.addAll(result?.files ?? const []);
@@ -122,10 +127,7 @@ Future<List<PlatformFile>> pickResourceFiles(
 
   final valid = <PlatformFile>[];
   for (final file in picked) {
-    final error = AttachmentService.validate(
-      file,
-      extensions: kResourceFileExtensions,
-    );
+    final error = AttachmentService.validate(file, extensions: extensions);
     if (error != null) {
       if (context.mounted) {
         ScaffoldMessenger.of(

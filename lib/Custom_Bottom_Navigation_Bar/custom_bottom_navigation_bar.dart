@@ -1,3 +1,4 @@
+import 'package:opalmer_education/core/widgets/whole_word_text.dart';
 import 'package:opalmer_education/core/responsive/responsive.dart';
 import 'package:material_ui/material_ui.dart';
 import '../core/theme/app_colors.dart';
@@ -78,10 +79,8 @@ class CustomBottomNavigationBar extends StatelessWidget {
                               ),
                             ),
                             const SizedBox(height: 4),
-                            Text(
+                            WholeWordText(
                               item.$3,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
                               style: TextStyle(
                                 fontSize: 10,
                                 fontWeight: selected

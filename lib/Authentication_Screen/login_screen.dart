@@ -11,6 +11,7 @@ import 'package:opalmer_education/custom_bottom_navigation_bar/main_shell.dart';
 import 'package:opalmer_education/parent_role/parent_main_shell.dart';
 import 'package:opalmer_education/student_role/student_main_shell.dart';
 import 'package:opalmer_education/core/providers/auth_provider.dart';
+import 'package:opalmer_education/core/services/secure_storage_service.dart';
 
 /// Heading of the sign-in page, naming the portal the user is entering.
 String loginTitleFor(UserRole role) => switch (role) {
@@ -34,7 +35,8 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
   final TextEditingController _schoolIdController = TextEditingController();
   final TextEditingController _passwordController = TextEditingController();
   bool _obscurePassword = true;
-  bool _rememberMe = false;
+  // On by default: the app has always kept people signed in.
+  bool _rememberMe = true;
 
   // Animation controllers
   late AnimationController _headerController;
@@ -167,6 +169,22 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
 
     // Start animations in sequence
     _startAnimations();
+    _loadRememberedId();
+  }
+
+  /// Each portal (teacher, parent, student) remembers its own ID.
+  String get _portal => ref.read(roleProvider).name;
+
+  Future<void> _loadRememberedId() async {
+    try {
+      final id = await SecureStorageService().rememberedId(_portal);
+      if (!mounted || id == null || _schoolIdController.text.isNotEmpty) {
+        return;
+      }
+      _schoolIdController.text = id;
+    } catch (_) {
+      // Storage can be unavailable; the person simply types their ID.
+    }
   }
 
   Future<void> _startAnimations() async {
@@ -208,6 +226,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
           .login(
             schoolId,
             password,
+            remember: _rememberMe,
             expectedType: ref.read(roleProvider) == UserRole.guest
                 ? null
                 : ref.read(roleProvider).name,
@@ -274,6 +293,13 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
           );
           return;
         }
+
+        await SecureStorageService().saveRememberMe(
+          selectedRole.name,
+          schoolId,
+          _rememberMe,
+        );
+        if (!mounted) return;
 
         // Update global state
         ref.read(authStateProvider.notifier).state = loginResponse.user;
